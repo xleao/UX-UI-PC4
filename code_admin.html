@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA 2026™ | Centro de Comando Operativo</title>
+    <script src="auth.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004788",
+                        "primary-container": "#0b5fb0",
+                        "secondary": "#bc0005",
+                        "tertiary": "#005322",
+                        "surface": "#f4f7fb",
+                        "surface-container": "#ffffff",
+                        "surface-container-low": "#ffffff",
+                        "on-surface": "#1e293b",
+                        "on-surface-variant": "#64748b",
+                        "outline": "#94a3b8",
+                        "outline-variant": "#e2e8f0",
+                        "error": "#ba1a1a"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "label-md": ["Noto Sans"],
+                        "body-md": ["Noto Sans"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #004788;
+            --primary-container: #0b5fb0;
+            --secondary: #bc0005;
+            --tertiary: #005322;
+            --surface: #f4f7fb;
+            --surface-container: #ffffff;
+            --surface-container-low: #ffffff;
+            --on-surface: #1e293b;
+            --on-surface-variant: #64748b;
+            --outline: #94a3b8;
+            --outline-variant: #e2e8f0;
+        }
+        .dark {
+            --primary: #38bdf8;
+            --primary-container: #0284c7;
+            --secondary: #f43f5e;
+            --tertiary: #10b981;
+            --surface: #0f172a;
+            --surface-container: #1e293b;
+            --surface-container-low: #0f172a;
+            --on-surface: #f8fafc;
+            --on-surface-variant: #94a3b8;
+            --outline: #475569;
+            --outline-variant: #334155;
+        }
+
+        body {
+            background-color: var(--surface) !important;
+            color: var(--on-surface) !important;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .la-ola-strip { height: 4px; width: 100%; background: linear-gradient(90deg, #004788, #bc0005, #11A14A); border-radius: 4px 4px 0 0; }
+        
+        /* Lower navbar title adjustment & general padding */
+        #fn-bar {
+            padding-top: 6px !important;
+        }
+        main {
+            margin-top: 36px !important;
+        }
+
+        /* View sections display state */
+        .view-section { display: none; }
+        .view-section.active { display: flex; }
+        
+        /* CSS Bar Chart */
+        .chart-bar { display: flex; align-items: flex-end; gap: 12px; height: 190px; }
+        .bar-wrapper { flex: 1; display: flex; align-items: flex-end; gap: 4px; height: 100%; }
+        .bar { width: 100%; border-radius: 6px 6px 0 0; transition: all 0.4s ease; cursor: pointer; position: relative; }
+        .bar:hover { opacity: 0.85; }
+        .bar::after {
+            content: attr(data-val); position: absolute; bottom: calc(100% + 4px);
+            left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 700;
+            color: var(--on-surface); white-space: nowrap; opacity: 0; transition: opacity 0.2s;
+        }
+        .bar:hover::after { opacity: 1; }
+
+        /* Dynamic dots animations */
+        .sim-node { transition: all 0.3s ease; }
+        .sim-dot { transition: all 1.2s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        
+        /* Sidebar nav buttons */
+        .cfg-nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+            border-radius: 12px; cursor: pointer; transition: all 0.15s;
+            font-size: 14px; font-weight: 600; color: var(--on-surface-variant); border: none;
+            background: none; width: 100%; text-align: left;
+        }
+        .cfg-nav-item:hover { background: var(--outline-variant); color: var(--on-surface); }
+        .cfg-nav-item.active { background: var(--primary); color: #fff; font-weight: 700; }
+        
+        /* Toggles */
+        .toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; border-radius: 12px; background: var(--outline); cursor: pointer; transition: 0.2s; }
+        .slider::before {
+            content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+            background: #fff; bottom: 3px; left: 3px; transition: 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        input:checked + .slider { background: var(--primary); }
+        input:checked + .slider::before { transform: translateX(20px); }
+
+        .glass-panel {
+            background-color: var(--surface-container);
+            border: 1px solid var(--outline-variant);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.02);
+            transition: all 0.3s ease;
+        }
+        .dark .glass-panel {
+            box-shadow: 0 6px 36px rgba(0, 0, 0, 0.18);
+            border-color: rgba(255,255,255,0.05);
+        }
+        
+        .sparkline-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 24px;
+            width: 64px;
+        }
+        .spark-bar {
+            flex: 1;
+            background-color: var(--primary);
+            transition: height 0.3s ease;
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+    </style>
+</head>
+<body class="font-body-md min-h-screen flex flex-col relative transition-all duration-500 pb-20 md:pb-12">
+
+    <main class="w-full max-w-[1600px] mx-auto p-5 md:p-10 flex-1 flex flex-col justify-start gap-8">
+        
+        <!-- Persistent Live Telemetry Simulation Control Bar -->
+        <div class="w-full glass-panel rounded-3xl p-6 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-6 mb-8 transition-all duration-300">
+            <div class="flex items-center gap-4">
+                <span class="relative flex h-4 w-4">
+                    <span id="sim-status-pulse" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                    <span id="sim-status-dot" class="relative inline-flex rounded-full h-4 w-4 bg-secondary"></span>
+                </span>
+                <div>
+                    <h3 class="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px] text-primary">sensors</span>
+                        Consola de Comando FIFA 2026™
+                    </h3>
+                    <p class="text-xs text-on-surface-variant mt-0.5" id="sim-status-text"><strong>🔴 SIMULACIÓN DE TELEMETRÍA ACTIVA:</strong> Monitoreando movimientos de transporte y afluencia en vivo.</p>
+                </div>
+            </div>
+            
+            <!-- Quick Command Scenarios -->
+            <div class="flex flex-wrap items-center gap-2 bg-surface/80 dark:bg-slate-800/80 p-2 rounded-2xl border border-outline-variant/40">
+                <span class="text-[10px] font-extrabold uppercase text-on-surface-variant px-2">Escenarios Operativos:</span>
+                <button onclick="triggerScenario('normal')" class="px-3.5 py-1.5 bg-white dark:bg-slate-700 hover:bg-outline-variant/30 text-[10px] font-bold rounded-lg transition-all border border-outline-variant/20 shadow-sm">🔄 Reset</button>
+                <button onclick="triggerScenario('storm')" class="px-3.5 py-1.5 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-[10px] font-bold rounded-lg transition-all border border-sky-400/20 shadow-sm">🌦️ Lluvia</button>
+                <button onclick="triggerScenario('congestion')" class="px-3.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-bold rounded-lg transition-all border border-amber-400/20 shadow-sm">🚨 Tráfico</button>
+                <button onclick="triggerScenario('delay')" class="px-3.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-bold rounded-lg transition-all border border-rose-400/20 shadow-sm">✈️ Retraso</button>
+            </div>
+
+            <!-- Install and Play Controllers -->
+            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
+                <!-- PWA Install trigger button -->
+                <button id="btn-pwa-install" onclick="installPWA()" class="hidden bg-tertiary text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">download</span> Descargar App
+                </button>
+                <div class="flex items-center gap-2 bg-surface/80 dark:bg-slate-800/80 rounded-xl px-3 py-2.5 text-xs font-semibold border border-outline-variant/40 shadow-sm">
+                    <span>Ticker:</span>
+                    <select id="sim-speed-select" onchange="changeSimSpeed(this.value)" class="bg-transparent border-none p-0 text-xs font-bold text-primary dark:text-sky-400 focus:ring-0 cursor-pointer">
+                        <option value="1200" selected>Rápido (1.2s)</option>
+                        <option value="2500">Normal (2.5s)</option>
+                        <option value="4000">Lento (4.0s)</option>
+                    </select>
+                </div>
+                <!-- Dark Mode selector -->
+                <button onclick="toggleDarkMode()" class="p-3 bg-surface/80 dark:bg-slate-800/80 rounded-xl text-on-surface-variant hover:bg-outline-variant/20 transition-all flex items-center justify-center border border-outline-variant/40 shadow-sm" aria-label="Cambiar tema">
+                    <span id="theme-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic PWA Installation Banner -->
+        <div id="pwa-banner" class="hidden w-full bg-gradient-to-r from-primary to-primary-container text-white rounded-3xl p-6 shadow-lg flex flex-col md:flex-row justify-between items-center gap-6 mb-8 transition-all animate-pulse">
+            <div class="flex items-center gap-4">
+                <span class="material-symbols-outlined text-[36px] text-sky-200">download_for_offline</span>
+                <div>
+                    <h4 class="font-bold text-sm">¿Deseas descargar la app en tu dispositivo?</h4>
+                    <p class="text-xs text-white/80">Instala el panel de control FIFA para utilizarlo con velocidad máxima y soporte offline en Laptop y Celular.</p>
+                </div>
+            </div>
+            <div class="flex gap-3 w-full md:w-auto">
+                <button onclick="installPWA()" class="flex-1 md:flex-none bg-white text-primary px-5 py-3 rounded-xl font-bold text-xs shadow-md hover:bg-slate-100 transition-all">Instalar Ahora</button>
+                <button onclick="dismissPwaBanner()" class="flex-1 md:flex-none text-white/85 hover:text-white px-3 py-3 text-xs font-bold transition-all">Cerrar</button>
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 1: DASHBOARD / GENERAL (#dashboard o vacío) -->
+        <!-- ======================================================== -->
+        <section id="view-dashboard" class="view-section active flex-col gap-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pt-4 pb-6 border-b border-outline-variant/30">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary dark:text-sky-400 font-extrabold tracking-tight">Centro de Comando</h1>
+                    <p class="text-on-surface-variant flex items-center gap-2 mt-1.5 text-xs font-medium">
+                        <span class="inline-block w-2.5 h-2.5 bg-tertiary rounded-full animate-pulse"></span>
+                        Estadio Azteca, CDMX • Partido Inaugural (MEX vs CAN) • Telemetría General
+                    </p>
+                </div>
+                <button onclick="showToast('Aviso global transmitido a todas las sedes y canales...','success')" class="w-full md:w-auto bg-primary text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">campaign</span> Emitir Aviso Global
+                </button>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- KPI 1 -->
+                <div class="glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-center relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="flex flex-col">
+                        <span class="text-xs text-on-surface-variant font-bold uppercase tracking-wider mb-1">Aforo General</span>
+                        <span class="text-3xl font-extrabold text-primary dark:text-sky-400" id="kpi-aforo">78%</span>
+                        <span class="text-tertiary dark:text-emerald-400 text-[10px] font-bold mt-3 flex items-center gap-0.5" id="kpi-aforo-trend">
+                            <span class="material-symbols-outlined text-[12px]">trending_up</span> +12% última hora
+                        </span>
+                    </div>
+                    <div class="sparkline-container" id="spark-aforo">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+                <!-- KPI 2 -->
+                <div class="glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-center relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="flex flex-col">
+                        <span class="text-xs text-on-surface-variant font-bold uppercase tracking-wider mb-1">Ingresos / Min</span>
+                        <span class="text-3xl font-extrabold text-on-surface" id="kpi-rpm">342</span>
+                        <span class="text-on-surface-variant text-[10px] mt-3 font-semibold" id="kpi-rpm-status">Ingresos estables</span>
+                    </div>
+                    <div class="sparkline-container" id="spark-rpm">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+                <!-- KPI 3 -->
+                <div id="kpi-inc-card" class="glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-start transition-all duration-300">
+                    <div class="flex flex-col">
+                        <span class="text-xs text-on-surface-variant font-bold uppercase tracking-wider mb-1" id="kpi-inc-title">Incidentes Activos</span>
+                        <span class="text-3xl font-extrabold text-on-surface" id="kpi-incidentes">1</span>
+                        <span class="text-on-surface-variant text-[10px] mt-3 font-semibold flex items-center gap-1" id="kpi-inc-status">
+                            <span class="material-symbols-outlined text-[12px] text-amber-500">warning</span> Bajo control
+                        </span>
+                    </div>
+                    <span class="material-symbols-outlined text-[28px] text-amber-500 p-2 bg-amber-500/10 rounded-xl" id="kpi-inc-icon">warning</span>
+                </div>
+                <!-- KPI 4 -->
+                <div class="glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-center relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="flex flex-col">
+                        <span class="text-xs text-on-surface-variant font-bold uppercase tracking-wider mb-1">Personal Operativo</span>
+                        <span class="text-3xl font-extrabold text-tertiary dark:text-emerald-400" id="kpi-personal">412</span>
+                        <span class="text-on-surface-variant text-[10px] mt-3 font-semibold" id="kpi-staff-status">310 Seg. | 102 Vols.</span>
+                    </div>
+                    <span class="material-symbols-outlined text-[28px] text-tertiary dark:text-emerald-400 p-2 bg-tertiary/10 rounded-xl">badge</span>
+                </div>
+            </div>
+
+            <!-- Global Logistics & Supplies Dashboard Section (Logísticas de Todo) -->
+            <div class="w-full glass-panel rounded-3xl p-8 shadow-sm flex flex-col gap-6">
+                <div class="flex items-center justify-between border-b border-outline-variant/30 pb-4">
+                    <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-extrabold flex items-center gap-2">
+                        <span class="material-symbols-outlined">inventory_2</span>
+                        Tablero de Suministros y Logística Operativa Global
+                    </h2>
+                    <span class="text-[10px] bg-tertiary/10 text-tertiary dark:text-emerald-400 font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Monitoreo Central</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Catering & Concessions -->
+                    <div class="bg-surface dark:bg-slate-800/40 p-5 rounded-2xl border border-outline-variant/20">
+                        <h3 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-4 flex justify-between">
+                            <span>Suministros Concesiones</span>
+                            <span class="material-symbols-outlined text-[18px] text-amber-500">restaurant</span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-[10px] font-bold mb-1.5">
+                                    <span>Bebidas & Refrescos</span>
+                                    <span id="supply-drinks-pct">94%</span>
+                                </div>
+                                <div class="w-full bg-surface-container dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                                    <div id="supply-drinks-bar" class="bg-tertiary h-full rounded-full transition-all duration-500" style="width: 94%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] font-bold mb-1.5">
+                                    <span>Comidas & Snacks</span>
+                                    <span id="supply-food-pct">82%</span>
+                                </div>
+                                <div class="w-full bg-surface-container dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                                    <div id="supply-food-bar" class="bg-tertiary h-full rounded-full transition-all duration-500" style="width: 82%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] font-bold mb-1.5">
+                                    <span>Vasos Conmemorativos FIFA</span>
+                                    <span id="supply-cups-pct">60%</span>
+                                </div>
+                                <div class="w-full bg-surface-container dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                                    <div id="supply-cups-bar" class="bg-primary dark:bg-sky-500 h-full rounded-full transition-all duration-500" style="width: 60%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="restockSupplies()" class="w-full mt-5 py-2.5 bg-primary/10 text-primary dark:text-sky-300 dark:bg-sky-500/10 rounded-xl text-[10px] font-bold hover:bg-primary/20 transition-all border border-primary/25">Reabastecer Todo</button>
+                    </div>
+
+                    <!-- Match Ball Tracker -->
+                    <div class="bg-surface dark:bg-slate-800/40 p-5 rounded-2xl border border-outline-variant/20 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-3 flex justify-between">
+                                <span>Match Ball Tracker (Balón Trionda)</span>
+                                <span class="material-symbols-outlined text-[18px] text-primary dark:text-sky-400">sports_soccer</span>
+                            </h3>
+                            <div class="flex items-center gap-4 py-3">
+                                <span class="material-symbols-outlined text-[42px] text-primary dark:text-sky-400 animate-spin" style="animation-duration: 8s">sports_soccer</span>
+                                <div>
+                                    <p class="text-base font-extrabold text-on-surface" id="ball-in-play">Balón Oficial N° 4</p>
+                                    <p class="text-[10px] text-on-surface-variant mt-0.5">En Juego (Presión de aire: 12.8 PSI OK)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold mb-2 text-on-surface-variant">Estado en Perímetro de Cancha:</p>
+                            <div class="grid grid-cols-6 gap-2">
+                                <span class="w-full py-1 text-center rounded bg-tertiary text-white font-bold text-[8px]" title="Balón 1: OK">B1</span>
+                                <span class="w-full py-1 text-center rounded bg-tertiary text-white font-bold text-[8px]" title="Balón 2: OK">B2</span>
+                                <span class="w-full py-1 text-center rounded bg-tertiary text-white font-bold text-[8px]" title="Balón 3: OK">B3</span>
+                                <span class="w-full py-1 text-center rounded bg-primary text-white font-bold text-[8px] animate-pulse" title="Balón 4: En uso">B4</span>
+                                <span class="w-full py-1 text-center rounded bg-tertiary text-white font-bold text-[8px]" title="Balón 5: OK">B5</span>
+                                <span class="w-full py-1 text-center rounded bg-secondary text-white font-bold text-[8px]" id="ball-replace-status" title="Balón 6: Requiere inflado">B6</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Fleet Status -->
+                    <div class="bg-surface dark:bg-slate-800/40 p-5 rounded-2xl border border-outline-variant/20 flex flex-col justify-between border-t">
+                        <div>
+                            <h3 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-3 flex justify-between">
+                                <span>Seguridad & Emergencias</span>
+                                <span class="material-symbols-outlined text-[18px] text-secondary">local_hospital</span>
+                            </h3>
+                            <div class="space-y-3 py-1">
+                                <div class="flex justify-between items-center text-[11px] font-bold">
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span> Ambulancias Sede</span>
+                                    <span id="fleet-ambulances" class="text-primary dark:text-sky-400">3 Activas | 0 Desp.</span>
+                                </div>
+                                <div class="flex justify-between items-center text-[11px] font-bold">
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span> Patrullas Escolta</span>
+                                    <span id="fleet-patrols" class="text-primary dark:text-sky-400">5 Activas | 2 Desp.</span>
+                                </div>
+                                <div class="flex justify-between items-center text-[11px] font-bold">
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Brigadas Bomberos</span>
+                                    <span id="fleet-fire" class="text-on-surface-variant">1 En Espera</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="deployEmergencyFleet()" class="w-full mt-4 py-2.5 bg-secondary/15 text-secondary rounded-xl text-[10px] font-bold hover:bg-secondary/20 transition-all border border-secondary/20">Simular Emergencia Médica</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid (2 columns: left gates flow, right event logs) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-4">
+                <!-- Gate Control list -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-extrabold">Flujo de Entrada a Puertas (En Vivo)</h2>
+                        <span class="px-3 py-1 bg-surface dark:bg-slate-800 rounded-full text-xs font-bold text-on-surface-variant">Ticker: <span id="dash-update-time">2</span>s</span>
+                    </div>
+                    <div class="space-y-4" id="dash-gates-list">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Eventos Recientes -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-6 shadow-sm flex flex-col h-[420px] justify-between">
+                    <div>
+                        <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-bold mb-4">Registro Operacional de Eventos</h2>
+                        <div class="overflow-y-auto space-y-4 pr-1 text-xs max-h-[280px]" id="dash-events-feed">
+                            <!-- Simulated events list -->
+                            <div class="flex gap-3 items-start">
+                                <span class="material-symbols-outlined text-secondary text-[18px]">error</span>
+                                <div>
+                                    <p class="font-bold text-on-surface">Boleto Duplicado Detectado</p>
+                                    <p class="text-on-surface-variant mt-0.5">Puerta Este 2. El escáner rechazó el código QR. Personal alertado.</p>
+                                    <p class="text-[10px] text-outline mt-1 font-semibold">17:52:15</p>
+                                </div>
+                            </div>
+                            <div class="w-full h-[1px] bg-outline-variant/30"></div>
+                            <div class="flex gap-3 items-start">
+                                <span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
+                                <div>
+                                    <p class="font-bold text-on-surface">Apertura de Accesos</p>
+                                    <p class="text-on-surface-variant mt-0.5">Todas las puertas perimetrales y torniquetes han sido abiertas exitosamente.</p>
+                                    <p class="text-[10px] text-outline mt-1 font-semibold">17:00:00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="window.location.hash='#reportes'" class="w-full mt-4 py-3 border border-outline rounded-xl text-xs font-bold hover:bg-outline-variant/30 transition-colors shadow-sm">Ver Historial Completo</button>
+                </div>
+            </div>
+        </section>
+ 
+        <!-- ======================================================== -->
+        <!-- VIEW 2: SEDES (#sedes) -->
+        <!-- ======================================================== -->
+        <section id="view-sedes" class="view-section flex-col gap-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pt-4 pb-6 border-b border-outline-variant/30">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary dark:text-sky-400 font-extrabold tracking-tight">Gestión de Sedes y Logística</h1>
+                    <p class="text-on-surface-variant mt-1.5 text-xs font-medium">Monitoreo y administración de estadios, mapas de calor internos y telemetría de tránsito inter-sede.</p>
+                </div>
+                <div class="flex gap-3 w-full md:w-auto">
+                    <button onclick="showToast('Sincronizando estadios con FIFA Hub...','info')" class="flex-1 md:flex-none bg-primary text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[16px]">sync</span> Sincronizar Hub
+                    </button>
+                </div>
+            </div>
+
+            <!-- SVG Logistics Map and Stadium Active Panel (Grid responsivo) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- SVG map card (Col 7) -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <div>
+                            <h2 class="font-headline-md text-sm text-primary dark:text-sky-400 font-extrabold">Red de Tránsito Multilateral Norteamérica</h2>
+                            <p class="text-[10px] text-on-surface-variant mt-0.5">Selecciona un marcador en el mapa para ver la gestión operativa en vivo de esa sede.</p>
+                        </div>
+                        <span class="px-3 py-1 bg-tertiary/10 text-tertiary dark:text-emerald-400 rounded-full text-[10px] font-bold flex items-center gap-0.5 animate-pulse">
+                            <span class="material-symbols-outlined text-[12px]">sensors</span> Telemetría Activa
+                        </span>
+                    </div>
+                    <div class="w-full flex items-center justify-center p-3 bg-[#0b1322] rounded-2xl overflow-hidden relative border border-outline-variant/30 shadow-inner">
+                        <svg viewBox="0 0 800 450" class="w-full h-auto drop-shadow-md" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+                                </pattern>
+                            </defs>
+                            <rect width="100%" height="100%" fill="#0a101e" rx="12"/>
+                            <rect width="100%" height="100%" fill="url(#map-grid)" rx="12"/>
+                            
+                            <!-- Simplified country layout paths (vectors) -->
+                            <path d="M 120 70 L 680 50 L 720 180 M 110 180 L 690 190 M 180 290 L 590 320" stroke="rgba(255,255,255,0.06)" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+                            
+                            <!-- Curved Corridors from key cities to Azteca (CDMX) -->
+                            <path d="M 160 80 Q 260 210, 380 340" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="2.5" stroke-dasharray="5 5" class="opacity-80"/>
+                            <path d="M 120 200 Q 230 260, 380 340" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="2.5" stroke-dasharray="5 5" class="opacity-80"/>
+                            <path d="M 710 90 Q 560 220, 380 340" fill="none" stroke="rgba(244, 63, 94, 0.2)" stroke-width="2.5" stroke-dasharray="5 5" class="opacity-80"/>
+                            <path d="M 680 120 Q 520 225, 380 340" fill="none" stroke="rgba(244, 63, 94, 0.2)" stroke-width="2.5" stroke-dasharray="5 5" class="opacity-80"/>
+                            <path d="M 560 220 Q 460 280, 380 340" fill="none" stroke="rgba(16, 185, 129, 0.2)" stroke-width="2.5" stroke-dasharray="5 5" class="opacity-80"/>
+                            
+                            <!-- Static Venue Pins -->
+                            <!-- SoFi Stadium (LA) -->
+                            <g class="cursor-pointer group" onclick="selectSedeFromMap('sofi')">
+                                <circle cx="120" cy="200" r="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2" id="pin-sofi" class="sim-node"/>
+                                <circle cx="120" cy="200" r="4" fill="#38bdf8"/>
+                                <text x="120" y="222" font-size="8" font-weight="bold" fill="#f8fafc" text-anchor="middle">SoFi (LA)</text>
+                            </g>
+                            <!-- MetLife (NY) -->
+                            <g class="cursor-pointer group" onclick="selectSedeFromMap('metlife')">
+                                <circle cx="680" cy="120" r="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2" id="pin-metlife" class="sim-node"/>
+                                <circle cx="680" cy="120" r="4" fill="#38bdf8"/>
+                                <text x="680" y="142" font-size="8" font-weight="bold" fill="#f8fafc" text-anchor="middle">MetLife (NY)</text>
+                            </g>
+                            <!-- BC Place (Vancouver) -->
+                            <g class="cursor-pointer group" onclick="selectSedeFromMap('bcplace')">
+                                <circle cx="160" cy="80" r="12" fill="#1e293b" stroke="#f43f5e" stroke-width="2" id="pin-bcplace" class="sim-node"/>
+                                <circle cx="160" cy="80" r="4" fill="#f43f5e"/>
+                                <text x="160" y="102" font-size="8" font-weight="bold" fill="#f8fafc" text-anchor="middle">BC Place (VAN)</text>
+                            </g>
+                            <!-- Atlanta -->
+                            <g class="cursor-pointer group" onclick="selectSedeFromMap('att')">
+                                <circle cx="560" cy="220" r="12" fill="#1e293b" stroke="#10b981" stroke-width="2" id="pin-att" class="sim-node"/>
+                                <circle cx="560" cy="220" r="4" fill="#10b981"/>
+                                <text x="560" y="242" font-size="8" font-weight="bold" fill="#f8fafc" text-anchor="middle">AT&T (DAL)</text>
+                            </g>
+                            <!-- Boston -->
+                            <g class="cursor-pointer group" onclick="selectSedeFromMap('levis')">
+                                <circle cx="710" cy="90" r="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2" id="pin-levis" class="sim-node"/>
+                                <circle cx="710" cy="90" r="4" fill="#38bdf8"/>
+                                <text x="710" y="112" font-size="8" font-weight="bold" fill="#f8fafc" text-anchor="middle">Gillette (BOS)</text>
+                            </g>
+                            <!-- Estadio Azteca (Central Main Hub) -->
+                            <g class="cursor-pointer group" onclick="selectSedeFromMap('azteca')">
+                                <circle cx="380" cy="340" r="18" fill="#1e293b" stroke="#10b981" stroke-width="3" id="pin-azteca" class="animate-pulse"/>
+                                <circle cx="380" cy="340" r="6" fill="#10b981"/>
+                                <text x="380" y="375" font-size="10" font-weight="extrabold" fill="#ffffff" text-anchor="middle">ESTADIO AZTECA</text>
+                            </g>
+                            
+                            <!-- Telemetry Moving Dots -->
+                            <g id="grp-dot-vancouver">
+                                <circle id="dot-vancouver" cx="160" cy="80" r="5" fill="#38bdf8" class="sim-dot" style="filter: drop-shadow(0 0 6px #38bdf8)"/>
+                                <text id="lbl-dot-vancouver" x="160" y="70" font-size="6" font-weight="bold" fill="#38bdf8">✈️ F-VAN</text>
+                            </g>
+                            <g id="grp-dot-newyork">
+                                <circle id="dot-newyork" cx="680" cy="120" r="5" fill="#38bdf8" class="sim-dot" style="filter: drop-shadow(0 0 6px #38bdf8)"/>
+                                <text id="lbl-dot-newyork" x="680" y="110" font-size="6" font-weight="bold" fill="#38bdf8">✈️ F-NY</text>
+                            </g>
+                            <g id="grp-dot-la">
+                                <circle id="dot-la" cx="120" cy="200" r="5" fill="#f43f5e" class="sim-dot" style="filter: drop-shadow(0 0 6px #f43f5e)"/>
+                                <text id="lbl-dot-la" x="120" y="190" font-size="6" font-weight="bold" fill="#f43f5e">🚌 BUS-LA</text>
+                            </g>
+                            <g id="grp-dot-shuttle">
+                                <circle id="dot-shuttle" cx="560" cy="220" r="4.5" fill="#10b981" class="sim-dot" style="filter: drop-shadow(0 0 6px #10b981)"/>
+                                <text id="lbl-dot-shuttle" x="560" y="210" font-size="6" font-weight="bold" fill="#10b981">🚇 SH-CDMX</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Stadium Active Operational Control (Col 5) - "Bien Mejorado" -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-6" id="stadium-control-panel">
+                    <div class="border-b border-outline-variant/30 pb-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary dark:text-sky-400 uppercase tracking-wider" id="active-sede-country-lbl">🇲🇽 México</span>
+                                <h3 class="font-headline-md text-base text-primary dark:text-sky-400 font-extrabold mt-1.5" id="active-sede-name">Estadio Azteca</h3>
+                                <p class="text-[11px] text-on-surface-variant mt-0.5" id="active-sede-city">Ciudad de México • Partido Inaugural</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-tertiary dark:text-emerald-400 flex items-center gap-0.5" id="active-sede-weather">
+                                <span class="material-symbols-outlined text-[14px]">sunny</span> Despejado 24°C
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Seating Heatmap SVG -->
+                    <div class="py-2 text-center flex flex-col gap-2">
+                        <p class="text-[10px] font-bold uppercase text-on-surface-variant tracking-wider">Mapa de Afluencia de Gradas (Heatmap en Vivo)</p>
+                        <div class="flex items-center justify-center p-3 bg-surface/50 dark:bg-slate-800/80 rounded-2xl border border-outline-variant/20 shadow-inner">
+                            <svg viewBox="0 0 200 150" class="w-full h-auto max-w-[180px]" preserveAspectRatio="xMidYMid meet">
+                                <path id="sector-norte" d="M 40 20 L 160 20 L 140 45 L 60 45 Z" fill="#005322" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" class="transition-colors duration-500 cursor-pointer" onclick="showSectorInfo('Norte')"/>
+                                <path id="sector-sur" d="M 40 130 L 160 130 L 140 105 L 60 105 Z" fill="#005322" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" class="transition-colors duration-500 cursor-pointer" onclick="showSectorInfo('Sur')"/>
+                                <path id="sector-oriente" d="M 170 30 L 170 120 L 145 100 L 145 50 Z" fill="#005322" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" class="transition-colors duration-500 cursor-pointer" onclick="showSectorInfo('Oriente')"/>
+                                <path id="sector-poniente" d="M 30 30 L 30 120 L 55 100 L 55 50 Z" fill="#005322" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" class="transition-colors duration-500 cursor-pointer" onclick="showSectorInfo('Poniente')"/>
+                                <rect id="sector-vip" x="70" y="60" width="60" height="30" rx="4" fill="#004788" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" class="transition-colors duration-500 cursor-pointer" onclick="showSectorInfo('VIP / Palcos')"/>
+                                
+                                <text x="100" y="78" font-size="8" font-weight="bold" fill="#ffffff" text-anchor="middle">VIP</text>
+                                <text x="100" y="37" font-size="7" font-weight="bold" fill="#ffffff" text-anchor="middle">NORTE</text>
+                                <text x="100" y="122" font-size="7" font-weight="bold" fill="#ffffff" text-anchor="middle">SUR</text>
+                                <text x="157" y="78" font-size="7" font-weight="bold" fill="#ffffff" text-anchor="middle">ORI</text>
+                                <text x="43" y="78" font-size="7" font-weight="bold" fill="#ffffff" text-anchor="middle">PON</text>
+                            </svg>
+                        </div>
+                        <p class="text-[9px] text-on-surface-variant mt-1 font-semibold">Toca los sectores para gestionar la capacidad física.</p>
+                    </div>
+
+                    <!-- Stadium parameters details -->
+                    <div class="grid grid-cols-2 gap-4 text-xs">
+                        <div class="p-3 bg-surface/50 dark:bg-slate-800/40 rounded-xl border border-outline-variant/20 shadow-sm">
+                            <span class="text-[8px] font-bold text-on-surface-variant uppercase block">Consumo Red Eléctrica</span>
+                            <span class="font-extrabold text-on-surface text-glow mt-0.5 block" id="active-sede-power">1,420 kW</span>
+                        </div>
+                        <div class="p-3 bg-surface/50 dark:bg-slate-800/40 rounded-xl border border-outline-variant/20 shadow-sm">
+                            <span class="text-[8px] font-bold text-on-surface-variant uppercase block">Humedad Césped</span>
+                            <span class="font-extrabold text-on-surface mt-0.5 block" id="active-sede-humidity">64% (Normal)</span>
+                        </div>
+                        <div class="p-3 bg-surface/50 dark:bg-slate-800/40 rounded-xl border border-outline-variant/20 shadow-sm">
+                            <span class="text-[8px] font-bold text-on-surface-variant uppercase block">Estacionamiento</span>
+                            <span class="font-extrabold text-on-surface mt-0.5 block" id="active-sede-parking">82% Capacidad</span>
+                        </div>
+                        <div class="p-3 bg-surface/50 dark:bg-slate-800/40 rounded-xl border border-outline-variant/20 shadow-sm">
+                            <span class="text-[8px] font-bold text-on-surface-variant uppercase block">Cola Concesiones</span>
+                            <span class="font-extrabold text-on-surface mt-0.5 block" id="active-sede-concessions">Promedio: 6 min</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive control toggles -->
+                    <div class="pt-4 border-t border-outline-variant/30 space-y-3 text-xs">
+                        <p class="font-bold text-[10px] uppercase text-on-surface-variant tracking-wider mb-2">Interruptores de Acción de la Sede</p>
+                        <div class="flex items-center justify-between p-3 bg-surface/50 dark:bg-slate-800/40 rounded-xl border border-outline-variant/10 shadow-sm">
+                            <div>
+                                <p class="font-bold text-[11px]">Acceso Rápido Biométrico</p>
+                                <p class="text-[9px] text-on-surface-variant">Acelera verificación facial en torniquetes.</p>
+                            </div>
+                            <label class="toggle"><input type="checkbox" checked onchange="toggleBiometricSpeed(this)"><span class="slider"></span></label>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-surface/50 dark:bg-slate-800/40 rounded-xl border border-outline-variant/10 shadow-sm">
+                            <div>
+                                <p class="font-bold text-[11px]">Iluminación - Modo Ahorro</p>
+                                <p class="text-[9px] text-on-surface-variant">Atenúa focos decorativos perimetrales.</p>
+                            </div>
+                            <label class="toggle"><input type="checkbox" onchange="toggleEnergySaving(this)"><span class="slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters and Estadios Cards Grid -->
+            <div class="glass-panel rounded-3xl shadow-sm overflow-hidden flex flex-col mt-8">
+                <div class="p-6 border-b border-outline-variant/20 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface/30">
+                    <div class="flex flex-wrap gap-1.5 bg-surface dark:bg-slate-800 p-1.5 rounded-xl w-fit border border-outline-variant/20">
+                        <button id="tab-sedes-all" class="country-tab active px-4 py-2 rounded-lg text-xs font-bold transition-all bg-primary text-white" onclick="filterSedes(this,'all')">Todos</button>
+                        <button id="tab-sedes-usa" class="country-tab px-4 py-2 rounded-lg text-xs font-bold transition-all text-on-surface-variant hover:bg-outline-variant/20" onclick="filterSedes(this,'usa')">🇺🇸 USA</button>
+                        <button id="tab-sedes-mex" class="country-tab px-4 py-2 rounded-lg text-xs font-bold transition-all text-on-surface-variant hover:bg-outline-variant/20" onclick="filterSedes(this,'mex')">🇲🇽 México</button>
+                        <button id="tab-sedes-can" class="country-tab px-4 py-2 rounded-lg text-xs font-bold transition-all text-on-surface-variant hover:bg-outline-variant/20" onclick="filterSedes(this,'can')">🇨🇦 Canadá</button>
+                    </div>
+                    <div class="flex-1 max-w-md relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                        <input type="text" placeholder="Buscar estadio, ciudad o país..." oninput="searchSedes(this.value)"
+                            class="w-full pl-10 pr-4 py-2.5 border border-outline rounded-xl text-xs focus:outline-none focus:border-primary bg-surface dark:bg-slate-800">
+                    </div>
+                </div>
+
+                <div class="p-6 md:p-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="sedes-cards-grid">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+ 
+        <!-- ======================================================== -->
+        <!-- VIEW 3: AFLUENCIA (#afluencia) -->
+        <!-- ======================================================== -->
+        <section id="view-afluencia" class="view-section flex-col gap-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pt-4 pb-6 border-b border-outline-variant/30">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary dark:text-sky-400 font-extrabold tracking-tight">Control de Afluencia y Accesos</h1>
+                    <p class="text-on-surface-variant mt-1.5 text-xs font-medium">Predicción por hora de ingresos y balanceo inteligente de carga.</p>
+                </div>
+                <button onclick="showToast('Exportando informe de afluencia perimetral...','info')" class="w-full md:w-auto bg-primary text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span> Generar Informe
+                </button>
+            </div>
+
+            <!-- Afluencia Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Hourly Bar Chart -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-bold">Ingresos Estimados por Hora (Estadio Azteca)</h2>
+                            <p class="text-xs text-on-surface-variant mt-0.5">Hoy (con simulación activa) vs Promedio Histórico del Recinto</p>
+                        </div>
+                        <div class="flex gap-4 text-[10px] font-bold uppercase tracking-wider">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-primary"></span> Hoy</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-outline"></span> Histórico</span>
+                        </div>
+                    </div>
+                    <div class="chart-bar px-4 py-2" id="afl-hourly-chart">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <div class="flex justify-between text-[11px] text-on-surface-variant mt-4 px-2 font-semibold" id="afl-hour-labels"></div>
+                </div>
+
+                <!-- AI Recommendations -->
+                <div class="lg:col-span-4 bg-primary/5 dark:bg-sky-500/5 rounded-3xl border border-primary/20 dark:border-sky-500/20 p-6 shadow-sm flex flex-col justify-between gap-6">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <span class="material-symbols-outlined text-primary dark:text-sky-400">auto_awesome</span>
+                            <h2 class="font-bold text-primary dark:text-sky-400 text-sm uppercase tracking-wider">Asistente Operativo IA</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-primary/10 shadow-sm">
+                                <p class="text-[9px] font-bold text-primary dark:text-sky-400 mb-1 uppercase tracking-wider">Pico Estimado</p>
+                                <p class="text-lg font-extrabold text-on-surface">17:30 – 18:00</p>
+                                <p class="text-xs text-on-surface-variant mt-1.5">+8,400 personas proyectadas en 30 minutos.</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-primary/10 shadow-sm">
+                                <p class="text-[9px] font-bold text-tertiary dark:text-emerald-400 mb-1 uppercase tracking-wider">Recomendación Sugerida</p>
+                                <p class="text-xs text-on-surface font-semibold">Puerta Este 2 presenta cola saturada. Habilitar desviación hacia accesos Norte N2 y Sur S4. Redirigir autobuses.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="applyAiRecommendations()" class="w-full py-3.5 bg-primary text-white rounded-xl font-bold text-xs hover:opacity-95 active:scale-95 transition-all shadow-md">Aplicar Ajustes Automáticos IA</button>
+                </div>
+            </div>
+
+            <!-- Gates Control grid -->
+            <div class="glass-panel rounded-3xl shadow-sm p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-extrabold">Panel de Control de Accesos y Desvíos de Tráfico</h2>
+                    <span class="text-xs text-on-surface-variant bg-surface dark:bg-slate-800 px-3 py-1 rounded-full font-bold">Actualizado en vivo</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="afl-gates-grid">
+                    <!-- Gates loaded dynamically -->
+                </div>
+            </div>
+        </section>
+ 
+        <!-- ======================================================== -->
+        <!-- VIEW 4: REPORTES (#reportes) -->
+        <!-- ======================================================== -->
+        <section id="view-reportes" class="view-section flex-col gap-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pt-4 pb-6 border-b border-outline-variant/30">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary dark:text-sky-400 font-extrabold tracking-tight">Reportes y Logísticas Consolidadas</h1>
+                    <p class="text-on-surface-variant mt-1.5 text-xs font-medium">Análisis consolidado del mundial 2026: seguridad, transporte inter-sedes y afluencia.</p>
+                </div>
+                <div class="flex gap-3 w-full md:w-auto">
+                    <input type="date" value="2026-06-25" class="border border-outline rounded-xl px-4 py-2.5 text-xs bg-white dark:bg-slate-800 focus:outline-none focus:border-primary">
+                    <button onclick="showToast('Exportando reporte consolidado...','info')" class="bg-primary text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[16px]">download</span> Exportar Todo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report subtabs -->
+            <div class="flex flex-wrap gap-2 bg-surface dark:bg-slate-850 p-1.5 rounded-xl w-fit border border-outline-variant/20 mb-4">
+                <button class="report-tab active px-5 py-2.5 rounded-lg text-xs font-bold transition-all bg-primary text-white shadow-sm" onclick="switchReportTab(this,'resumen')">Aforo Comparativo</button>
+                <button class="report-tab px-5 py-2.5 rounded-lg text-xs font-bold transition-all text-on-surface-variant hover:bg-outline-variant/20" onclick="switchReportTab(this,'seguridad')">Log de Seguridad</button>
+                <button class="report-tab px-5 py-2.5 rounded-lg text-xs font-bold transition-all text-on-surface-variant hover:bg-outline-variant/20" onclick="switchReportTab(this,'transporte')">Log de Logística & Transporte</button>
+            </div>
+
+            <!-- Section Resumen -->
+            <div id="rep-section-resumen" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Sede chart list -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+                    <h2 class="font-headline-md text-base text-primary dark:text-sky-400 font-bold mb-2">Porcentaje de Asistencia por Estadio (Lecturas en Vivo)</h2>
+                    <div class="space-y-5" id="rep-sedes-bars">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Country share -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-6">
+                    <div>
+                        <h2 class="font-headline-md text-base text-primary dark:text-sky-400 font-bold mb-4">Distribución por País Anfitrión</h2>
+                        <div class="space-y-5">
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="flex items-center gap-1.5">🇺🇸 Estados Unidos</span>
+                                    <span>68%</span>
+                                </div>
+                                <div class="w-full bg-surface dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-primary h-full rounded-full" style="width: 68%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="flex items-center gap-1.5">🇲🇽 México</span>
+                                    <span>18%</span>
+                                </div>
+                                <div class="w-full bg-surface dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-tertiary h-full rounded-full" style="width: 18%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="flex items-center gap-1.5">🇨🇦 Canadá</span>
+                                    <span>14%</span>
+                                </div>
+                                <div class="w-full bg-surface dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-secondary h-full rounded-full" style="width: 14%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-outline-variant/30 pt-6 grid grid-cols-3 gap-3 text-center text-xs">
+                        <div><p class="font-extrabold text-primary dark:text-sky-400 text-lg">11</p><p class="text-on-surface-variant text-[10px] mt-0.5">Sedes USA</p></div>
+                        <div><p class="font-extrabold text-tertiary dark:text-emerald-400 text-lg">2</p><p class="text-on-surface-variant text-[10px] mt-0.5">Sedes MEX</p></div>
+                        <div><p class="font-extrabold text-secondary text-lg">3</p><p class="text-on-surface-variant text-[10px] mt-0.5">Sedes CAN</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Seguridad -->
+            <div id="rep-section-seguridad" class="hidden glass-panel rounded-3xl p-8 shadow-sm">
+                <h2 class="font-headline-md text-base text-primary dark:text-sky-400 font-bold mb-6">Registro Operativo de Incidentes y Alarmas</h2>
+                <div class="space-y-4 text-xs" id="rep-security-incidents">
+                    <!-- Dynamic logs -->
+                </div>
+            </div>
+
+            <!-- Section Transporte -->
+            <div id="rep-section-transporte" class="hidden glass-panel rounded-3xl p-8 shadow-sm">
+                <h2 class="font-headline-md text-base text-primary dark:text-sky-400 font-bold mb-6">Telemetría e Historial de Unidades de Transporte</h2>
+                <div class="space-y-4 text-xs" id="rep-transport-telemetry">
+                    <!-- Dynamic logs -->
+                </div>
+            </div>
+        </section>
+ 
+        <!-- ======================================================== -->
+        <!-- VIEW 5: CONFIGURACIÓN (#config) -->
+        <!-- ======================================================== -->
+        <section id="view-config" class="view-section flex-col gap-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pt-4 pb-6 border-b border-outline-variant/30">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary dark:text-sky-400 font-extrabold tracking-tight">Configuración del Sistema</h1>
+                    <p class="text-on-surface-variant mt-1.5 text-xs font-medium">Parámetros operativos globales del mundial y de la telemetría.</p>
+                </div>
+                <button onclick="saveConfigChanges()" class="w-full md:w-auto bg-primary text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">save</span> Guardar Parámetros
+                </button>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Sidebar tabs -->
+                <aside class="w-full lg:w-60 flex-shrink-0">
+                    <div class="glass-panel rounded-3xl shadow-sm p-4 flex flex-col gap-2">
+                        <button class="cfg-nav-item active bg-primary text-white shadow-sm" onclick="switchConfigTab(this,'general')">
+                            <span class="material-symbols-outlined text-[20px]">settings</span> General
+                        </button>
+                        <button class="cfg-nav-item" onclick="switchConfigTab(this,'sede')">
+                            <span class="material-symbols-outlined text-[20px]">stadium</span> Sede Activa
+                        </button>
+                        <button class="cfg-nav-item" onclick="switchConfigTab(this,'usuarios')">
+                            <span class="material-symbols-outlined text-[20px]">group</span> Personal Autorizado
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Config content cards -->
+                <div class="flex-1">
+                    <!-- Tab: General -->
+                    <div id="cfg-section-general" class="glass-panel rounded-3xl p-8 shadow-sm flex flex-col gap-8">
+                        <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-bold">Parámetros Globales PWA</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Nombre del Evento</label>
+                                <input type="text" value="Copa Mundial FIFA 2026™" class="w-full border border-outline rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-primary bg-surface dark:bg-slate-800 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface-variant uppercase mb-2">Frecuencia de Telemetría (s)</label>
+                                <input type="number" value="2" class="w-full border border-outline rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-primary bg-surface dark:bg-slate-800 font-semibold">
+                            </div>
+                        </div>
+                        <div class="h-[1px] bg-outline-variant/30"></div>
+                        <h3 class="font-bold text-sm text-on-surface">Módulos Inteligentes Activos</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="flex items-center justify-between p-5 bg-surface dark:bg-slate-800/40 rounded-2xl border border-outline-variant/20 shadow-sm">
+                                <div>
+                                    <p class="font-bold text-xs text-on-surface">IA Predictiva de Tránsito</p>
+                                    <p class="text-[10px] text-on-surface-variant mt-0.5">Modela flujos y recomienda desvíos perimetrales.</p>
+                                </div>
+                                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                            </div>
+                            <div class="flex items-center justify-between p-5 bg-surface dark:bg-slate-800/40 rounded-2xl border border-outline-variant/20 shadow-sm">
+                                <div>
+                                    <p class="font-bold text-xs text-on-surface">Validación Biométrica Facial</p>
+                                    <p class="text-[10px] text-on-surface-variant mt-0.5">Acceso perimetral rápido en torniquetes oficiales.</p>
+                                </div>
+                                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Sede Activa -->
+                    <div id="cfg-section-sede" class="hidden glass-panel rounded-3xl p-8 shadow-sm flex flex-col gap-8">
+                        <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-bold">Configuración de Sede por Defecto</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="p-5 border border-outline-variant/30 rounded-2xl bg-surface/50 dark:bg-slate-800/40 shadow-sm">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-symbols-outlined text-primary dark:text-sky-400 text-[20px]">stadium</span>
+                                    <span class="font-bold text-xs text-on-surface">Sede Predeterminada</span>
+                                </div>
+                                <p class="text-xs text-on-surface-variant mb-2">Estadio Azteca · CDMX</p>
+                                <span class="text-[9px] bg-tertiary/10 text-tertiary dark:text-emerald-400 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Activo</span>
+                            </div>
+                            <div class="p-5 border border-outline-variant/30 rounded-2xl bg-surface/50 dark:bg-slate-800/40 shadow-sm">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-symbols-outlined text-primary dark:text-sky-400 text-[20px]">schedule</span>
+                                    <span class="font-bold text-xs text-on-surface">Horario de Apertura</span>
+                                </div>
+                                <p class="text-xs text-on-surface-variant mb-2">14:00 Hrs (11 Jun 2026)</p>
+                                <button onclick="showToast('Modificando horario de puertas...','info')" class="text-[9px] bg-surface dark:bg-slate-800 text-on-surface-variant font-bold px-2.5 py-1.5 rounded-lg border border-outline shadow-sm">Cambiar</button>
+                            </div>
+                            <div class="p-5 border border-outline-variant/30 rounded-2xl bg-surface/50 dark:bg-slate-800/40 shadow-sm">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-symbols-outlined text-primary dark:text-sky-400 text-[20px]">group</span>
+                                    <span class="font-bold text-xs text-on-surface">Personal Asignado</span>
+                                </div>
+                                <p class="text-xs text-on-surface-variant mb-2">412 Activos · 28 Reserva</p>
+                                <button onclick="showToast('Asignando nuevo personal...','info')" class="text-[9px] bg-surface dark:bg-slate-800 text-on-surface-variant font-bold px-2.5 py-1.5 rounded-lg border border-outline shadow-sm">Ajustar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Personal -->
+                    <div id="cfg-section-usuarios" class="hidden glass-panel rounded-3xl p-8 shadow-sm flex flex-col">
+                        <h2 class="font-headline-md text-lg text-primary dark:text-sky-400 font-bold mb-6">Personal Autorizado FIFA 2026</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse min-w-[500px]">
+                                <thead>
+                                    <tr class="border-b border-outline-variant/60 text-on-surface-variant uppercase font-bold text-[10px] tracking-wider">
+                                        <th class="py-3 px-2">Nombre</th>
+                                        <th class="py-3 px-2">Usuario / Email</th>
+                                        <th class="py-3 px-2">Rol Asignado</th>
+                                        <th class="py-3 px-2">Sede Principal</th>
+                                        <th class="py-3 px-2 text-right">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-outline-variant/30">
+                                    <tr class="hover:bg-surface/50 transition-colors">
+                                        <td class="py-4 px-2 font-bold text-on-surface">Carlos Méndez</td>
+                                        <td class="py-4 px-2 text-on-surface-variant">admin@fifa26.com</td>
+                                        <td class="py-4 px-2"><span class="bg-primary/10 text-primary dark:text-sky-300 dark:bg-sky-500/10 px-2 py-0.5 rounded font-bold text-[10px]">ADMINISTRADOR</span></td>
+                                        <td class="py-4 px-2 text-on-surface-variant">Estadio Azteca</td>
+                                        <td class="py-4 px-2 text-right text-tertiary dark:text-emerald-400 font-bold">Activo</td>
+                                    </tr>
+                                    <tr class="hover:bg-surface/50 transition-colors">
+                                        <td class="py-4 px-2 font-bold text-on-surface">Sofía Torres</td>
+                                        <td class="py-4 px-2 text-on-surface-variant">seguridad@fifa26.com</td>
+                                        <td class="py-4 px-2"><span class="bg-secondary/10 text-secondary px-2 py-0.5 rounded font-bold text-[10px]">SEGURIDAD TÁCTICA</span></td>
+                                        <td class="py-4 px-2 text-on-surface-variant">Estadio Azteca</td>
+                                        <td class="py-4 px-2 text-right text-tertiary dark:text-emerald-400 font-bold">Activo</td>
+                                    </tr>
+                                    <tr class="hover:bg-surface/50 transition-colors">
+                                        <td class="py-4 px-2 font-bold text-on-surface">Roberto Paz</td>
+                                        <td class="py-4 px-2 text-on-surface-variant">transporte@fifa26.com</td>
+                                        <td class="py-4 px-2"><span class="bg-tertiary/10 text-tertiary dark:text-emerald-300 dark:bg-emerald-500/10 px-2 py-0.5 rounded font-bold text-[10px]">TRANSPORTE & LOGÍSTICA</span></td>
+                                        <td class="py-4 px-2 text-on-surface-variant">Estadio Azteca</td>
+                                        <td class="py-4 px-2 text-right text-tertiary dark:text-emerald-400 font-bold">Activo</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Venue Detail Modal Overlay -->
+    <div id="venue-modal" class="hidden fixed inset-0 z-[10001] flex items-center justify-center p-4" style="background: rgba(14, 23, 38, 0.45); backdrop-filter: blur(4px);">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-outline-variant/30 transition-all duration-300">
+            <div class="la-ola-strip"></div>
+            <div class="p-6 flex flex-col gap-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span id="modal-bandera" class="text-lg"></span>
+                            <span id="modal-pais" class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant"></span>
+                        </div>
+                        <h3 class="font-headline-md text-xl text-primary dark:text-sky-400 font-extrabold" id="modal-nombre"></h3>
+                        <p class="text-xs text-on-surface-variant" id="modal-ciudad"></p>
+                    </div>
+                    <button onclick="closeVenueModal()" class="p-1.5 bg-surface dark:bg-slate-800 rounded-full text-on-surface-variant hover:bg-outline-variant/30 transition-colors border border-outline-variant/30">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-surface dark:bg-slate-800/40 p-3 rounded-xl border border-outline-variant/20">
+                        <span class="text-[9px] font-bold text-on-surface-variant uppercase block mb-0.5">Capacidad Máxima</span>
+                        <p class="text-sm font-bold text-on-surface" id="modal-capacidad"></p>
+                    </div>
+                    <div class="bg-surface dark:bg-slate-800/40 p-3 rounded-xl border border-outline-variant/20">
+                        <span class="text-[9px] font-bold text-on-surface-variant uppercase block mb-0.5">Partidos Oficiales</span>
+                        <p class="text-sm font-bold text-on-surface" id="modal-partidos"></p>
+                    </div>
+                    <div class="bg-surface dark:bg-slate-800/40 p-3 rounded-xl border border-outline-variant/20">
+                        <span class="text-[9px] font-bold text-on-surface-variant uppercase block mb-0.5">Carga de Afluencia</span>
+                        <p class="text-sm font-bold text-primary dark:text-sky-400" id="modal-carga-txt">75%</p>
+                    </div>
+                    <div class="bg-surface dark:bg-slate-800/40 p-3 rounded-xl border border-outline-variant/20">
+                        <span class="text-[9px] font-bold text-on-surface-variant uppercase block mb-0.5">Fase Asignada</span>
+                        <p class="text-xs font-bold text-on-surface" id="modal-fase"></p>
+                    </div>
+                </div>
+
+                <div class="w-full bg-surface dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div class="bg-primary dark:bg-sky-500 h-full rounded-full transition-all duration-500" id="modal-carga-bar" style="width: 75%"></div>
+                </div>
+
+                <div class="flex gap-2 mt-2">
+                    <button onclick="closeVenueModal(); window.location.hash='#afluencia';" class="flex-1 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:opacity-95 transition-colors shadow-sm">Ver Monitoreo Afluencia</button>
+                    <button onclick="closeVenueModal()" class="py-2.5 px-4 bg-surface dark:bg-slate-800 text-on-surface-variant hover:bg-outline-variant/30 rounded-xl text-xs font-bold transition-colors border border-outline-variant/30">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Install Guide Modal Overlay (Non-compatible iOS Safari) -->
+    <div id="pwa-install-modal" class="hidden fixed inset-0 z-[10002] flex items-center justify-center p-4" style="background: rgba(14, 23, 38, 0.45); backdrop-filter: blur(4px);">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-outline-variant/30 transition-all duration-300">
+            <div class="la-ola-strip"></div>
+            <div class="p-6 flex flex-col gap-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="font-headline-md text-base text-primary dark:text-sky-400 font-extrabold flex items-center gap-1">
+                            <span class="material-symbols-outlined">download_for_offline</span> Instalar App FIFA 2026™
+                        </h3>
+                        <p class="text-[11px] text-on-surface-variant mt-0.5">Sigue estos pasos en tu dispositivo para descargar la aplicación:</p>
+                    </div>
+                    <button onclick="closePwaInstallModal()" class="p-1 bg-surface dark:bg-slate-800 rounded-full text-on-surface-variant hover:bg-outline-variant/30 transition-colors border border-outline-variant/30">
+                        <span class="material-symbols-outlined text-[16px]">close</span>
+                    </button>
+                </div>
+
+                <!-- Instructions rendered dynamically by JS -->
+                <div class="flex flex-col gap-3" id="pwa-install-instructions">
+                    <!-- Loaded dynamically -->
+                </div>
+
+                <div class="flex gap-2 mt-2">
+                    <button onclick="closePwaInstallModal()" class="w-full py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:opacity-95 transition-colors shadow-sm">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS de Admin SPA -->
+    <script>
+        // ========================================================
+        // ENRUTADOR BASADO EN HASHES
+        // ========================================================
+        var viewSections = {
+            '': 'view-dashboard',
+            '#': 'view-dashboard',
+            '#sedes': 'view-sedes',
+            '#afluencia': 'view-afluencia',
+            '#reportes': 'view-reportes',
+            '#config': 'view-config'
+        };
+
+        function switchViews() {
+            var hash = window.location.hash || '#';
+            var targetId = viewSections[hash] || 'view-dashboard';
+
+            document.querySelectorAll('.view-section').forEach(function(sec) {
+                sec.classList.remove('active');
+                sec.style.display = 'none';
+            });
+
+            var targetSec = document.getElementById(targetId);
+            if (targetSec) {
+                targetSec.classList.add('active');
+                targetSec.style.display = 'flex';
+            }
+
+            updateNavbarActiveLink();
+        }
+
+        function updateNavbarActiveLink() {
+            var currentHash = window.location.hash || '#';
+            
+            // Sync desktop links
+            document.querySelectorAll('#fn-links .fn-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if ((currentHash === '#' || currentHash === '') && href === 'code_admin.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#' && currentHash !== '') {
+                    isTarget = true;
+                }
+
+                if (isTarget) {
+                    link.classList.add('fn-active');
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.classList.remove('fn-active');
+                    link.setAttribute('aria-current', 'false');
+                }
+            });
+
+            // Sync mobile links
+            document.querySelectorAll('#fn-mobile .fn-mob-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if ((currentHash === '#' || currentHash === '') && href === 'code_admin.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#' && currentHash !== '') {
+                    isTarget = true;
+                }
+
+                if (isTarget) {
+                    link.style.background = 'rgba(0, 71, 136, 0.1)';
+                    link.style.color = '#004788';
+                    link.style.fontWeight = 'bold';
+                } else {
+                    link.style.background = '';
+                    link.style.color = '';
+                    link.style.fontWeight = '';
+                }
+            });
+        }
+
+        window.addEventListener('hashchange', switchViews);
+
+        // ========================================================
+        // DARK MODE TOGGLE
+        // ========================================================
+        function toggleDarkMode() {
+            var html = document.documentElement;
+            var themeIcon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                if (themeIcon) themeIcon.textContent = 'dark_mode';
+                localStorage.setItem('fifa_theme', 'light');
+            } else {
+                html.classList.add('dark');
+                if (themeIcon) themeIcon.textContent = 'light_mode';
+                localStorage.setItem('fifa_theme', 'dark');
+            }
+            playSynthesizedSound('success');
+        }
+
+        function initDarkMode() {
+            var savedTheme = localStorage.getItem('fifa_theme') || 'light';
+            var themeIcon = document.getElementById('theme-icon');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                if (themeIcon) themeIcon.textContent = 'light_mode';
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (themeIcon) themeIcon.textContent = 'dark_mode';
+            }
+        }
+
+        // ========================================================
+        // WEB AUDIO API - EFECTOS DE SONIDO SINTETIZADOS
+        // ========================================================
+        function playSynthesizedSound(type) {
+            try {
+                var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (type === 'success') {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    osc.start();
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'warning') {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(290, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    osc.start();
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                    osc.stop(ctx.currentTime + 0.5);
+                } else if (type === 'optimize') {
+                    var now = ctx.currentTime;
+                    var notes = [440, 554.37, 659.25, 880];
+                    notes.forEach(function(freq, index) {
+                        var osc = ctx.createOscillator();
+                        var gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                        gain.gain.setValueAtTime(0.06, now + index * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.25);
+                        osc.start(now + index * 0.08);
+                        osc.stop(now + index * 0.08 + 0.3);
+                    });
+                }
+            } catch(e) {
+                console.log("AudioContext blocked or not supported", e);
+            }
+        }
+
+        // ========================================================
+        // BASE DE DATOS DE ESTADIOS / SEDES
+        // ========================================================
+        const SEDES = [
+            {id:'azteca', nombre:'Estadio Azteca', ciudad:'Ciudad de México', pais:'México', bandera:'🇲🇽', code:'mex', cap:87523, partidos:10, estado:'operativo', color:'#005322', fase:'Partido Inaugural + 8vos', load: 88, weather:'sunny', weatherText:'Despejado 24°C', power: 1420, humidity:64, parking:82, concessions:6},
+            {id:'metlife', nombre:'MetLife Stadium', ciudad:'East Rutherford, NJ', pais:'USA', bandera:'🇺🇸', code:'usa', cap:82500, partidos:8, estado:'operativo', color:'#004788', fase:'Grupos + Final', load: 78, weather:'sunny', weatherText:'Despejado 28°C', power: 1210, humidity:55, parking:65, concessions:8},
+            {id:'att', nombre:'AT&T Stadium', ciudad:'Arlington, TX', pais:'USA', bandera:'🇺🇸', code:'usa', cap:80000, partidos:6, estado:'operativo', color:'#004788', fase:'Grupos + Semifinal', load: 82, weather:'cloudy', weatherText:'Nublado 26°C', power: 1540, humidity:70, parking:75, concessions:7},
+            {id:'sofi', nombre:'SoFi Stadium', ciudad:'Inglewood, CA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:70240, partidos:7, estado:'operativo', color:'#004788', fase:'Grupos + 4tos', load: 65, weather:'sunny', weatherText:'Despejado 22°C', power: 1100, humidity:48, parking:54, concessions:4},
+            {id:'levis', nombre:"Gillette Stadium", ciudad:'Boston, MA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:65878, partidos:5, estado:'operativo', color:'#004788', fase:'Grupos', load: 45, weather:'rainy', weatherText:'Llovizna 18°C', power: 980, humidity:80, parking:39, concessions:5},
+            {id:'bcplace', nombre:'BC Place Stadium', ciudad:'Vancouver, BC', pais:'Canadá', bandera:'🇨🇦', code:'can', cap:54500, partidos:7, estado:'operativo', color:'#bc0005', fase:'Grupos + 8vos', load: 58, weather:'cloudy', weatherText:'Lluvia Ligera 16°C', power: 850, humidity:75, parking:42, concessions:6}
+        ];
+
+        var activeSedeId = 'azteca';
+        var selectedCountryFilter = 'all';
+        var searchQuery = '';
+
+        function filterSedes(btn, country) {
+            document.querySelectorAll('.country-tab').forEach(b => b.className = 'country-tab px-4 py-2 rounded-lg text-xs font-bold transition-all text-on-surface-variant hover:bg-outline-variant/20');
+            btn.className = 'country-tab active px-4 py-2 rounded-lg text-xs font-bold transition-all bg-primary text-white';
+            selectedCountryFilter = country;
+            renderSedes();
+        }
+
+        function searchSedes(query) {
+            searchQuery = query.toLowerCase().trim();
+            renderSedes();
+        }
+
+        function selectSedeFromMap(id) {
+            activeSedeId = id;
+            var s = SEDES.find(x => x.id === id);
+            if (!s) return;
+            
+            // Highlight selected map node outline
+            document.querySelectorAll('.sim-node, #pin-azteca').forEach(el => {
+                el.setAttribute('stroke-width', el.id === 'pin-azteca' ? '3' : '2');
+            });
+            var activePin = document.getElementById(id === 'azteca' ? 'pin-azteca' : 'pin-' + id);
+            if (activePin) {
+                activePin.setAttribute('stroke-width', '5');
+            }
+
+            // Update Control panel details
+            document.getElementById('active-sede-country-lbl').textContent = s.bandera + ' ' + s.pais;
+            document.getElementById('active-sede-name').textContent = s.nombre;
+            document.getElementById('active-sede-city').textContent = s.ciudad + ' • ' + s.fase;
+            document.getElementById('active-sede-weather').innerHTML = `<span class="material-symbols-outlined text-[14px]">${s.weather === 'sunny' ? 'sunny' : s.weather === 'rainy' ? 'rainy' : 'cloudy'}</span> ${s.weatherText}`;
+            
+            document.getElementById('active-sede-power').textContent = s.power.toLocaleString() + ' kW';
+            document.getElementById('active-sede-humidity').textContent = s.humidity + '%';
+            document.getElementById('active-sede-parking').textContent = s.parking + '% Capacidad';
+            document.getElementById('active-sede-concessions').textContent = 'Promedio: ' + s.concessions + ' min';
+
+            // Update Heatmap Seat Sectors
+            updateHeatmapColors();
+            playSynthesizedSound('success');
+            showToast('Mostrando datos de sede: ' + s.nombre, 'info');
+        }
+
+        function updateHeatmapColors() {
+            var s = SEDES.find(x => x.id === activeSedeId);
+            if (!s) return;
+            // Distribute loads
+            var baseLoad = s.load;
+            updateSectorColor('sector-norte', Math.max(10, Math.min(100, baseLoad - 15)));
+            updateSectorColor('sector-sur', Math.max(10, Math.min(100, baseLoad + 8)));
+            updateSectorColor('sector-oriente', Math.max(10, Math.min(100, baseLoad - 5)));
+            updateSectorColor('sector-poniente', Math.max(10, Math.min(100, baseLoad - 20)));
+            updateSectorColor('sector-vip', Math.max(10, Math.min(100, baseLoad + 6)));
+        }
+
+        function updateSectorColor(elementId, pct) {
+            var el = document.getElementById(elementId);
+            if (!el) return;
+            var color = '#005322'; // Green (Stable)
+            if (pct > 90) {
+                color = '#bc0005'; // Red (Saturated)
+            } else if (pct > 72) {
+                color = '#d97706'; // Amber (High Traffic)
+            }
+            el.setAttribute('fill', color);
+        }
+
+        function showSectorInfo(sectorName) {
+            playSynthesizedSound('success');
+            var s = SEDES.find(x => x.id === activeSedeId);
+            var pctVal = 50;
+            if (sectorName.includes('Norte')) pctVal = Math.max(10, Math.min(100, s.load - 15));
+            else if (sectorName.includes('Sur')) pctVal = Math.max(10, Math.min(100, s.load + 8));
+            else if (sectorName.includes('Oriente')) pctVal = Math.max(10, Math.min(100, s.load - 5));
+            else if (sectorName.includes('Poniente')) pctVal = Math.max(10, Math.min(100, s.load - 20));
+            else pctVal = Math.max(10, Math.min(100, s.load + 6));
+
+            showToast('Sector ' + sectorName + ': Ocupación al ' + pctVal + '%', 'info');
+        }
+
+        // Toggles in Stadium panel
+        function toggleBiometricSpeed(cb) {
+            playSynthesizedSound('optimize');
+            var s = SEDES.find(x => x.id === activeSedeId);
+            if (cb.checked) {
+                s.concessions = Math.max(2, s.concessions - 2);
+                showToast('Acceso Biométrico Rápido Habilitado en ' + s.nombre + '. Colas reducidas.', 'success');
+            } else {
+                s.concessions += 2;
+                showToast('Acceso Biométrico Rápido Desactivado.', 'info');
+            }
+            document.getElementById('active-sede-concessions').textContent = 'Promedio: ' + s.concessions + ' min';
+        }
+
+        function toggleEnergySaving(cb) {
+            playSynthesizedSound('optimize');
+            var s = SEDES.find(x => x.id === activeSedeId);
+            if (cb.checked) {
+                s.power = Math.round(s.power * 0.7);
+                showToast('Modo Ahorro de Energía Activado en ' + s.nombre + '. Reducción del 30%.', 'success');
+            } else {
+                s.power = Math.round(s.power / 0.7);
+                showToast('Modo Ahorro de Energía Desactivado.', 'info');
+            }
+            document.getElementById('active-sede-power').textContent = s.power.toLocaleString() + ' kW';
+        }
+
+        function renderSedes() {
+            var grid = document.getElementById('sedes-cards-grid');
+            var repSedesList = document.getElementById('rep-sedes-bars');
+            
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            var filtered = SEDES.filter(s => {
+                var matchesCountry = selectedCountryFilter === 'all' || s.code === selectedCountryFilter;
+                var matchesSearch = s.nombre.toLowerCase().includes(searchQuery) || s.ciudad.toLowerCase().includes(searchQuery) || s.pais.toLowerCase().includes(searchQuery);
+                return matchesCountry && matchesSearch;
+            });
+
+            filtered.forEach(s => {
+                var isSelected = s.id === activeSedeId;
+                var card = document.createElement('div');
+                card.className = 'glass-panel p-5 rounded-2xl border hover:scale-[1.02] transition-all cursor-pointer ' + (isSelected ? 'border-primary dark:border-sky-500 bg-primary/5 dark:bg-sky-500/5 ring-1 ring-primary/20' : 'border-outline-variant/20');
+                card.onclick = function() { selectSedeFromMap(s.id); };
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-[9px] font-bold text-on-surface-variant uppercase tracking-wider">${s.bandera} ${s.pais}</span>
+                            <h4 class="font-bold text-xs text-primary dark:text-sky-400 mt-1">${s.nombre}</h4>
+                        </div>
+                        <span class="text-[9px] font-bold px-2.5 py-0.5 rounded-full ${s.load > 90 ? 'bg-error/15 text-error' : 'bg-tertiary/10 text-tertiary dark:text-emerald-400'} uppercase">${s.load > 90 ? 'SAT' : 'OK'}</span>
+                    </div>
+                    <p class="text-[11px] text-on-surface-variant mb-3">${s.ciudad}</p>
+                    <div class="flex justify-between text-[10px] font-bold mb-1.5">
+                        <span>Aforo Ocupado</span>
+                        <span class="text-primary dark:text-sky-400 font-bold" id="card-load-txt-${s.id}">${s.load}%</span>
+                    </div>
+                    <div class="w-full bg-surface dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                        <div class="bg-primary dark:bg-sky-500 h-full rounded-full transition-all duration-500" id="card-load-bar-${s.id}" style="width: ${s.load}%"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Sync reports view comparison chart
+            if (repSedesList) {
+                repSedesList.innerHTML = SEDES.map(s => `
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="flex items-center gap-1.5">${s.bandera} ${s.nombre} <span class="text-on-surface-variant font-normal">(${s.ciudad})</span></span>
+                            <span class="text-primary dark:text-sky-400 font-bold" id="rep-load-txt-${s.id}">${s.load}%</span>
+                        </div>
+                        <div class="w-full bg-surface dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-primary dark:bg-sky-500 h-full rounded-full transition-all duration-500" id="rep-load-bar-${s.id}" style="width: ${s.load}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ========================================================
+        // CONTROL DE AFLUENCIA - PUERTAS Y GRÁFICO
+        // ========================================================
+        const GATES = [
+            { name: 'Norte 1', pct: 65, estado: 'normal', mode:'biométrico' },
+            { name: 'Norte 2', pct: 72, estado: 'normal', mode:'biométrico' },
+            { name: 'Sur 3',   pct: 95, estado: 'critico', mode:'QR Manual' },
+            { name: 'Sur 4',   pct: 88, estado: 'alto', mode:'biométrico' },
+            { name: 'Este 2',  pct: 55, estado: 'normal', mode:'biométrico' },
+            { name: 'Oeste 1', pct: 40, estado: 'normal', mode:'biométrico' },
+            { name: 'VIP Norte', pct: 94, estado: 'alto', mode:'biométrico' },
+            { name: 'Prensa',  pct: 30, estado: 'normal', mode:'biométrico' }
+        ];
+
+        function getGateColor(e) { return e === 'critico' ? '#bc0005' : e === 'alto' ? '#d97706' : '#005322'; }
+        function getGateLabel(e) { return e === 'critico' ? 'Saturado' : e === 'alto' ? 'Alto Tráfico' : 'Normal'; }
+        function getGateBgClass(e) { return e === 'critico' ? 'bg-error/10 text-error' : e === 'alto' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'bg-tertiary/10 text-tertiary dark:text-emerald-400'; }
+
+        function renderGates() {
+            var dashGates = document.getElementById('dash-gates-list');
+            var aflGates = document.getElementById('afl-gates-grid');
+
+            // Render on Dashboard View
+            if (dashGates) {
+                dashGates.innerHTML = GATES.slice(0, 4).map(g => `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 border border-outline-variant/30 dark:border-slate-800 rounded-2xl bg-surface/50 dark:bg-slate-800/40 gap-4">
+                        <div class="flex items-center gap-3 w-full sm:w-1/3">
+                            <span class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs" style="background:${getGateColor(g.estado)}15; color:${getGateColor(g.estado)}">${g.name.split(' ')[1] || g.name[0]}</span>
+                            <div>
+                                <p class="font-bold text-xs">Puerta ${g.name}</p>
+                                <p class="text-[10px] text-on-surface-variant">Escáner Facial + QR Activo</p>
+                            </div>
+                        </div>
+                        <div class="w-full sm:w-1/3">
+                            <div class="flex justify-between text-[10px] mb-1.5 font-bold">
+                                <span>Tasa de Ocupación</span>
+                                <span style="color:${getGateColor(g.estado)}">${g.pct}%</span>
+                            </div>
+                            <div class="h-2 w-full bg-surface dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500" style="width:${g.pct}%; background:${getGateColor(g.estado)}"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-1/3 gap-4">
+                            <span class="text-[9px] font-bold px-2.5 py-1 rounded-full ${getGateBgClass(g.estado)}">${getGateLabel(g.estado)}</span>
+                            <button onclick="window.location.hash='#afluencia'" class="text-primary dark:text-sky-400 font-bold text-xs hover:underline">Gestionar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render on Afluencia View
+            if (aflGates) {
+                aflGates.innerHTML = GATES.map(g => `
+                    <div class="border border-outline-variant/20 dark:border-slate-800 rounded-2xl p-5 bg-surface-container ${g.estado === 'critico' ? 'bg-error/5 border-error/30' : ''} transition-all duration-300 flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs" style="background:${getGateColor(g.estado)}20; color:${getGateColor(g.estado)}">${g.name.split(' ')[1] || g.name[0]}</span>
+                                <span class="font-bold text-xs">Puerta ${g.name}</span>
+                            </div>
+                            <span class="text-[9px] font-bold px-2.5 py-1 rounded-full ${getGateBgClass(g.estado)}">${getGateLabel(g.estado)}</span>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-1.5">
+                                <span class="text-on-surface-variant">Método: <strong class="text-on-surface">${g.mode}</strong></span>
+                                <span class="font-bold" style="color:${getGateColor(g.estado)}">${g.pct}%</span>
+                            </div>
+                            <div class="h-2 w-full bg-surface dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500" style="width:${g.pct}%; background:${getGateColor(g.estado)}"></div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 mt-1">
+                            <button onclick="toggleGateState('${g.name}')" class="flex-1 py-2 px-2 border border-outline rounded-lg text-[9px] font-bold hover:bg-outline-variant/35 text-center transition-all">Pausar</button>
+                            ${g.estado === 'critico' || g.estado === 'alto' ? `<button onclick="redirectGateTraffic('${g.name}')" class="flex-1 py-2 px-2 bg-secondary text-white rounded-lg text-[9px] font-bold hover:opacity-90">Desviar</button>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleGateState(gateName) {
+            playSynthesizedSound('success');
+            showToast('Acceso en ' + gateName + ' pausado temporalmente para auditoría.', 'info');
+        }
+
+        function redirectGateTraffic(gateName) {
+            playSynthesizedSound('optimize');
+            showToast('Redirigiendo flujo de ' + gateName + ' a accesos de menor carga...', 'success');
+            var g = GATES.find(x => x.name === gateName);
+            if (g) {
+                g.pct = 45;
+                g.estado = 'normal';
+                renderGates();
+            }
+        }
+
+        // ========================================================
+        // AFLUENCIA - GRÁFICO POR HORA
+        // ========================================================
+        const hours = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+        const todayData = [800, 1200, 3400, 7800, 14200, 21500, 9000];
+        const histData  = [600, 1000, 2800, 6500, 12000, 19000, 8000];
+
+        function renderHourlyChart() {
+            var chart = document.getElementById('afl-hourly-chart');
+            var labels = document.getElementById('afl-hour-labels');
+            if (!chart || !labels) return;
+
+            var max = Math.max(...todayData, ...histData);
+
+            chart.innerHTML = hours.map((_, i) => `
+                <div class="bar-wrapper">
+                    <div class="bar bg-primary" data-val="${todayData[i].toLocaleString()}" style="height:${Math.round((todayData[i] / max) * 100)}%"></div>
+                    <div class="bar bg-outline" data-val="${histData[i].toLocaleString()}" style="height:${Math.round((histData[i] / max) * 100)}%"></div>
+                </div>
+            `).join('');
+
+            labels.innerHTML = hours.map(h => `<span>${h}</span>`).join('');
+        }
+
+        function applyAiRecommendations() {
+            playSynthesizedSound('optimize');
+            showToast('Optimización IA Aplicada. Puertas N2 y S4 configuradas para desvío dinámico.', 'success');
+            
+            // Adjust gate counts in real time
+            var g1 = GATES.find(x => x.name === 'Norte 2');
+            var g2 = GATES.find(x => x.name === 'Sur 4');
+            var g3 = GATES.find(x => x.name === 'Sur 3');
+            if (g1) { g1.pct = 32; g1.estado = 'normal'; }
+            if (g2) { g2.pct = 28; g2.estado = 'normal'; }
+            if (g3) { g3.pct = 54; g3.estado = 'normal'; }
+            renderGates();
+        }
+
+        // ========================================================
+        // LOGÍSTICA DE SUMINISTROS
+        // ========================================================
+        var supplies = { drinks: 94, food: 82, cups: 60 };
+        
+        function restockSupplies() {
+            supplies.drinks = 100;
+            supplies.food = 100;
+            supplies.cups = 100;
+            updateSuppliesVisual();
+            playSynthesizedSound('optimize');
+            showToast('Suministros de catering reabastecidos al 100%', 'success');
+        }
+
+        function updateSuppliesVisual() {
+            var drPct = document.getElementById('supply-drinks-pct');
+            var drBar = document.getElementById('supply-drinks-bar');
+            var fdPct = document.getElementById('supply-food-pct');
+            var fdBar = document.getElementById('supply-food-bar');
+            var cpPct = document.getElementById('supply-cups-pct');
+            var cpBar = document.getElementById('supply-cups-bar');
+
+            if(drPct && drBar) { drPct.textContent = supplies.drinks + '%'; drBar.style.width = supplies.drinks + '%'; }
+            if(fdPct && fdBar) { fdPct.textContent = supplies.food + '%'; fdBar.style.width = supplies.food + '%'; }
+            if(cpPct && cpBar) { cpPct.textContent = supplies.cups + '%'; cpBar.style.width = supplies.cups + '%'; }
+        }
+
+        function deployEmergencyFleet() {
+            playSynthesizedSound('warning');
+            document.getElementById('fleet-ambulances').innerHTML = '3 Activas | <span class="text-secondary font-bold animate-pulse">1 Despachada</span>';
+            showToast('Brigada Médica Despachada a sector de estacionamiento Este', 'warning');
+            addSimulatedEvent('local_hospital', 'Ambulancia Despachada', 'Unidad de respuesta médica enviada a zona de estacionamiento Este por deshidratación.', 'secondary');
+        }
+
+        // ========================================================
+        // REPORTES - CONMUTACIÓN DE SUBTABS
+        // ========================================================
+        function switchReportTab(btn, targetId) {
+            document.querySelectorAll('.report-tab').forEach(b => {
+                b.className = 'report-tab px-5 py-2.5 rounded-lg text-xs font-bold transition-all text-on-surface-variant hover:bg-outline-variant/20';
+            });
+            btn.className = 'report-tab active px-5 py-2.5 rounded-lg text-xs font-bold transition-all bg-primary text-white shadow-sm';
+
+            // Show sub section
+            document.getElementById('rep-section-resumen').style.display = targetId === 'resumen' ? 'grid' : 'none';
+            document.getElementById('rep-section-seguridad').style.display = targetId === 'seguridad' ? 'block' : 'none';
+            document.getElementById('rep-section-transporte').style.display = targetId === 'transporte' ? 'block' : 'none';
+        }
+
+        // ========================================================
+        // CONFIGURACIÓN - CONMUTACIÓN DE PANELES
+        // ========================================================
+        function switchConfigTab(btn, targetId) {
+            document.querySelectorAll('.cfg-nav-item').forEach(b => {
+                b.className = 'cfg-nav-item';
+            });
+            btn.className = 'cfg-nav-item active bg-primary text-white shadow-sm';
+
+            document.getElementById('cfg-section-general').style.display = targetId === 'general' ? 'flex' : 'none';
+            document.getElementById('cfg-section-sede').style.display = targetId === 'sede' ? 'flex' : 'none';
+            document.getElementById('cfg-section-usuarios').style.display = targetId === 'usuarios' ? 'block' : 'none';
+        }
+
+        function saveConfigChanges() {
+            playSynthesizedSound('success');
+            showToast('Configuraciones guardadas exitosamente en la base de datos.', 'success');
+        }
+
+        // ========================================================
+        // ESCENARIOS DE SIMULACIÓN OPERATIVA
+        // ========================================================
+        var activeScenario = 'normal';
+
+        function triggerScenario(scen) {
+            activeScenario = scen;
+            playSynthesizedSound(scen === 'normal' ? 'success' : 'warning');
+            
+            var aforoKpi = document.getElementById('kpi-aforo');
+            var incKpi = document.getElementById('kpi-incidentes');
+            var incCard = document.getElementById('kpi-inc-card');
+            var incStatus = document.getElementById('kpi-inc-status');
+            var incIcon = document.getElementById('kpi-inc-icon');
+
+            if (scen === 'storm') {
+                showToast('🌦️ Tormenta de lluvia detectada. Reduciendo afluencia y activando drenajes.', 'warning');
+                if (incKpi) incKpi.textContent = '4';
+                if (incStatus) incStatus.innerHTML = '<span class="text-rose-500">Alerta de Clima Activa</span>';
+                if (incCard) incCard.className = 'glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-start border-l-4 border-rose-500 bg-rose-500/5 ring-1 ring-rose-500/15';
+                
+                // Alter Azteca stats in real time
+                var az = SEDES.find(x => x.id === 'azteca');
+                if (az) {
+                    az.weather = 'rainy';
+                    az.weatherText = 'Tormenta Lluvia 17°C';
+                    az.humidity = 95;
+                    az.power = 1850;
+                    selectSedeFromMap('azteca');
+                }
+                addSimulatedEvent('rainy', 'Tormenta en Estadio Azteca', 'Sistema de drenaje de cancha activado al 100%. Techo retráctil cerrado.', 'secondary');
+            }
+            else if (scen === 'congestion') {
+                showToast('🚨 Saturación detectada en accesos Sur. AI propone desvíos.', 'warning');
+                if (incKpi) incKpi.textContent = '6';
+                if (incStatus) incStatus.innerHTML = '<span class="text-amber-500">Saturación en Puertas</span>';
+                if (incCard) incCard.className = 'glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-start border-l-4 border-amber-500 bg-amber-500/5 ring-1 ring-amber-500/15';
+
+                var g1 = GATES.find(x => x.name === 'Sur 3');
+                var g2 = GATES.find(x => x.name === 'Sur 4');
+                if (g1) { g1.pct = 99; g1.estado = 'critico'; }
+                if (g2) { g2.pct = 95; g2.estado = 'critico'; }
+                renderGates();
+
+                addSimulatedEvent('warning', 'Congestión Crítica Puerta Sur', 'Flujo de peatones supera umbrales. AI solicita habilitación de accesos Este.', 'secondary');
+            }
+            else if (scen === 'delay') {
+                showToast('✈️ Retraso de vuelo logístico detectado en ruta Nueva York - CDMX.', 'warning');
+                if (incKpi) incKpi.textContent = '2';
+                if (incStatus) incStatus.innerHTML = '<span class="text-rose-500">Retraso Logístico</span>';
+                if (incCard) incCard.className = 'glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-start border-l-4 border-rose-500 bg-rose-500/5 ring-1 ring-rose-500/15';
+
+                addSimulatedEvent('flight_takeoff', 'Vuelo Logístico Demorado', 'Avión de transporte de equipamiento técnico NY-CDMX retrasado 20m por clima.', 'secondary');
+            }
+            else {
+                // restore normal
+                showToast('✅ Operación reestablecida a parámetros de flujo óptimo.', 'success');
+                if (incKpi) incKpi.textContent = '1';
+                if (incStatus) incStatus.innerHTML = '<span class="text-tertiary">Bajo control</span>';
+                if (incCard) incCard.className = 'glass-panel p-6 rounded-2xl shadow-sm flex justify-between items-start';
+                
+                var az = SEDES.find(x => x.id === 'azteca');
+                if (az) {
+                    az.weather = 'sunny';
+                    az.weatherText = 'Despejado 24°C';
+                    az.humidity = 64;
+                    az.power = 1420;
+                    selectSedeFromMap('azteca');
+                }
+                
+                var g1 = GATES.find(x => x.name === 'Sur 3');
+                var g2 = GATES.find(x => x.name === 'Sur 4');
+                if (g1) { g1.pct = 65; g1.estado = 'normal'; }
+                if (g2) { g2.pct = 52; g2.estado = 'normal'; }
+                renderGates();
+
+                addSimulatedEvent('check_circle', 'Parámetros Normalizados', 'Consola del Centro de Comando FIFA reestablecida sin alertas críticas.', 'tertiary');
+            }
+        }
+
+        // ========================================================
+        // SIMULADOR DE TELEMETRÍA EN VIVO (GLOBAL & PERSISTENTE)
+        // ========================================================
+        var simIntervalId = null;
+        var simSpeed = 1200;
+        var simTick = 0;
+
+        // Sparklines values history
+        var sparkAforoHist = [40, 50, 45, 60, 68, 70, 78];
+        var sparkRpmHist = [100, 150, 210, 240, 310, 290, 342];
+
+        function renderSparklines() {
+            var spAforo = document.getElementById('spark-aforo');
+            var spRpm = document.getElementById('spark-rpm');
+            
+            if (spAforo) {
+                var max = Math.max(...sparkAforoHist);
+                spAforo.innerHTML = sparkAforoHist.map(h => `
+                    <div class="spark-bar bg-primary dark:bg-sky-400" style="height:${Math.max(15, Math.round((h / max) * 100))}%"></div>
+                `).join('');
+            }
+            if (spRpm) {
+                var max = Math.max(...sparkRpmHist);
+                spRpm.innerHTML = sparkRpmHist.map(h => `
+                    <div class="spark-bar bg-[#bc0005]" style="height:${Math.max(15, Math.round((h / max) * 100))}%"></div>
+                `).join('');
+            }
+        }
+
+        function changeSimSpeed(val) {
+            simSpeed = parseInt(val);
+            if (simIntervalId) {
+                clearInterval(simIntervalId);
+                simIntervalId = setInterval(runSimulationStep, simSpeed);
+            }
+        }
+
+        function toggleLiveSimulation() {
+            var btn = document.getElementById('btn-toggle-sim');
+            var pulse = document.getElementById('sim-status-pulse');
+            var dot = document.getElementById('sim-status-dot');
+            var text = document.getElementById('sim-status-text');
+
+            if (!btn || !pulse || !dot || !text) return;
+
+            if (simIntervalId === null) {
+                simIntervalId = setInterval(runSimulationStep, simSpeed);
+                
+                btn.className = 'flex-1 lg:flex-none bg-secondary text-white px-5 py-3 rounded-xl font-bold text-xs shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-2';
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Pausar Simulación';
+                
+                pulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75';
+                dot.className = 'relative inline-flex rounded-full h-4 w-4 bg-secondary';
+                text.innerHTML = '<strong>🔴 SIMULACIÓN DE TELEMETRÍA ACTIVA:</strong> Animando movimientos de transporte inter-sedes y flujos.';
+                
+                showToast('Simulación de Centro de Comando Iniciada', 'info');
+                playSynthesizedSound('optimize');
+            } else {
+                clearInterval(simIntervalId);
+                simIntervalId = null;
+                
+                btn.className = 'flex-1 lg:flex-none bg-primary text-white px-5 py-3 rounded-xl font-bold text-xs shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-2';
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">play_arrow</span> Iniciar Simulación en Vivo';
+                
+                pulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-outline opacity-75';
+                dot.className = 'relative inline-flex rounded-full h-4 w-4 bg-outline';
+                text.textContent = 'Simulación inactiva. Los datos muestran lecturas estáticas.';
+                
+                showToast('Simulación Operativa Pausada', 'info');
+                playSynthesizedSound('warning');
+            }
+        }
+
+        function runSimulationStep() {
+            simTick++;
+            
+            // Move North America Logistics Map Dots
+            var pVAN = [{x: 160, y: 80}, {x: 210, y: 140}, {x: 260, y: 200}, {x: 310, y: 270}, {x: 380, y: 340}];
+            var pNY  = [{x: 680, y: 120}, {x: 600, y: 170}, {x: 520, y: 225}, {x: 450, y: 280}, {x: 380, y: 340}];
+            var pLA  = [{x: 120, y: 200}, {x: 180, y: 230}, {x: 240, y: 265}, {x: 300, y: 300}, {x: 380, y: 340}];
+            var pSH  = [{x: 560, y: 220}, {x: 510, y: 250}, {x: 460, y: 280}, {x: 410, y: 310}, {x: 380, y: 340}];
+
+            var nyStepIndex = simTick;
+            if (activeScenario === 'delay') {
+                nyStepIndex = Math.max(0, simTick - 2); 
+            }
+
+            var stepVAN = simTick % 5;
+            var stepNY  = nyStepIndex % 5;
+            var stepLA  = (simTick + 2) % 5;
+            var stepSH  = (simTick + 3) % 5;
+
+            var dotVAN = document.getElementById('dot-vancouver');
+            var lblVAN = document.getElementById('lbl-dot-vancouver');
+            var dotNY  = document.getElementById('dot-newyork');
+            var lblNY  = document.getElementById('lbl-dot-newyork');
+            var dotLA  = document.getElementById('dot-la');
+            var lblLA  = document.getElementById('lbl-dot-la');
+            var dotSH  = document.getElementById('dot-shuttle');
+            var lblSH  = document.getElementById('lbl-dot-shuttle');
+
+            if (dotVAN) {
+                dotVAN.setAttribute('cx', pVAN[stepVAN].x);
+                dotVAN.setAttribute('cy', pVAN[stepVAN].y);
+                if(lblVAN) { lblVAN.setAttribute('x', pVAN[stepVAN].x - 18); lblVAN.setAttribute('y', pVAN[stepVAN].y - 8); }
+            }
+            if (dotNY) {
+                dotNY.setAttribute('cx', pNY[stepNY].x);
+                dotNY.setAttribute('cy', pNY[stepNY].y);
+                if(lblNY) { lblNY.setAttribute('x', pNY[stepNY].x - 18); lblNY.setAttribute('y', pNY[stepNY].y - 8); }
+            }
+            if (dotLA) {
+                dotLA.setAttribute('cx', pLA[stepLA].x);
+                dotLA.setAttribute('cy', pLA[stepLA].y);
+                if(lblLA) { lblLA.setAttribute('x', pLA[stepLA].x - 18); lblLA.setAttribute('y', pLA[stepLA].y - 8); }
+            }
+            if (dotSH) {
+                dotSH.setAttribute('cx', pSH[stepSH].x);
+                dotSH.setAttribute('cy', pSH[stepSH].y);
+                if(lblSH) { lblSH.setAttribute('x', pSH[stepSH].x - 18); lblSH.setAttribute('y', pSH[stepSH].y - 8); }
+            }
+
+            if (stepVAN === 4 || stepNY === 4 || stepLA === 4) {
+                var aztecaNode = document.getElementById('pin-azteca');
+                if (aztecaNode) {
+                    aztecaNode.setAttribute('r', '24');
+                    setTimeout(function() { aztecaNode.setAttribute('r', '18'); }, 350);
+                }
+                var nameText = stepVAN === 4 ? 'F-VAN (Vuelo)' : (stepNY === 4 ? 'F-NY (Vuelo)' : 'BUS-LA (Táctico)');
+                addSimulatedEvent('local_shipping', 'Arribo de Telemetría: ' + nameText, 'Recurso logístico arribó de forma segura al Hub Central Estadio Azteca.', 'tertiary');
+            }
+
+            var aforoKpi = document.getElementById('kpi-aforo');
+            var rpmKpi = document.getElementById('kpi-rpm');
+            
+            if (aforoKpi) {
+                var aforoVal = 75 + Math.floor(Math.random() * 12);
+                if (activeScenario === 'storm') aforoVal = Math.max(40, aforoVal - 15);
+                aforoKpi.textContent = aforoVal + '%';
+                sparkAforoHist.push(aforoVal);
+                if (sparkAforoHist.length > 7) sparkAforoHist.shift();
+            }
+            if (rpmKpi) {
+                var rpmVal = 290 + Math.floor(Math.random() * 90);
+                if (activeScenario === 'storm') rpmVal = Math.max(100, rpmVal - 120);
+                rpmKpi.textContent = rpmVal;
+                sparkRpmHist.push(rpmVal);
+                if (sparkRpmHist.length > 7) sparkRpmHist.shift();
+            }
+            renderSparklines();
+
+            supplies.drinks = Math.max(10, supplies.drinks - (Math.random() > 0.6 ? 1 : 0));
+            supplies.food = Math.max(10, supplies.food - (Math.random() > 0.5 ? 1 : 0));
+            supplies.cups = Math.max(10, supplies.cups - (Math.random() > 0.4 ? 1 : 0));
+            updateSuppliesVisual();
+
+            if (Math.random() > 0.8) {
+                var bNum = Math.floor(Math.random() * 5) + 1;
+                document.getElementById('ball-in-play').textContent = 'Balón Oficial N° ' + bNum;
+            }
+
+            GATES.forEach(g => {
+                if (activeScenario === 'congestion' && g.name.includes('Sur')) {
+                    g.pct = Math.min(99, g.pct + Math.floor(Math.random() * 5));
+                    g.estado = 'critico';
+                    return;
+                }
+                var variance = Math.floor(Math.random() * 11) - 5; 
+                g.pct += variance;
+                g.pct = Math.max(10, Math.min(99, g.pct));
+                g.estado = g.pct > 90 ? 'critico' : (g.pct > 75 ? 'alto' : 'normal');
+            });
+            renderGates();
+
+            for (var i = 0; i < todayData.length; i++) {
+                todayData[i] += Math.floor(Math.random() * 200) - 100;
+                todayData[i] = Math.max(200, todayData[i]);
+            }
+            renderHourlyChart();
+
+            SEDES.forEach(s => {
+                s.load += Math.floor(Math.random() * 5) - 2;
+                s.load = Math.max(20, Math.min(99, s.load));
+            });
+            renderSedes();
+            updateHeatmapColors();
+
+            if (Math.random() < 0.22) {
+                var events = [
+                    { icon: 'warning', title: 'Flujo Lento en Puerta N2', desc: 'Congestión peatonal debido a lentitud en verificación biométrica.', col: 'error' },
+                    { icon: 'directions_bus', title: 'Flota Táctica Despachada', desc: 'Inyección de 2 autobuses de reserva hacia el corredor norte.', col: 'primary' },
+                    { icon: 'sensors', title: 'Sincronización GPS Conductor', desc: 'Telemetría de choferes enlazada con centro de coordinación.', col: 'tertiary' }
+                ];
+                var ev = events[Math.floor(Math.random() * events.length)];
+                addSimulatedEvent(ev.icon, ev.title, ev.desc, ev.col);
+            }
+        }
+
+        function addSimulatedEvent(icon, title, desc, borderCol) {
+            var feed = document.getElementById('dash-events-feed');
+            var secFeed = document.getElementById('rep-security-incidents');
+            var trnFeed = document.getElementById('rep-transport-telemetry');
+            var time = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            
+            var textCol = borderCol === 'error' || borderCol === 'secondary' ? 'text-secondary' : (borderCol === 'tertiary' ? 'text-tertiary dark:text-emerald-400' : 'text-primary dark:text-sky-400');
+
+            if (feed) {
+                var log = document.createElement('div');
+                log.innerHTML = `
+                    <div class="w-full h-[1px] bg-outline-variant/30 my-2.5"></div>
+                    <div class="flex gap-2.5 items-start animate-pulse">
+                        <span class="material-symbols-outlined ${textCol} text-[16px]">${icon}</span>
+                        <div>
+                            <p class="font-bold text-on-surface text-[11px]">${title}</p>
+                            <p class="text-on-surface-variant text-[10px] mt-0.5">${desc}</p>
+                            <p class="text-[9px] text-outline mt-0.5 font-semibold">${time}</p>
+                        </div>
+                    </div>
+                `;
+                feed.insertBefore(log, feed.firstChild);
+            }
+
+            var targetFeed = (icon === 'directions_bus' || icon === 'local_shipping' || icon === 'flight_takeoff') ? trnFeed : secFeed;
+            if (targetFeed) {
+                var repLog = document.createElement('div');
+                repLog.className = 'p-3 bg-surface dark:bg-slate-800 border-l-4 rounded-r-xl';
+                repLog.style.borderLeftColor = borderCol === 'error' || borderCol === 'secondary' ? '#bc0005' : (borderCol === 'tertiary' ? '#10b981' : '#38bdf8');
+                repLog.innerHTML = `
+                    <div class="flex justify-between font-bold text-[11px]"><span>${title}</span><span class="text-on-surface-variant text-[9px]">${time}</span></div>
+                    <p class="text-on-surface-variant mt-0.5 text-[10px]">${desc}</p>
+                `;
+                targetFeed.insertBefore(repLog, targetFeed.firstChild);
+            }
+        }
+
+        // ========================================================
+        // PWA INSTALLATION LOGIC
+        // ========================================================
+        window.addEventListener('fifa-pwa-installable', function() {
+            var banner = document.getElementById('pwa-banner');
+            if (banner) banner.classList.remove('hidden');
+            
+            var btnInstall = document.getElementById('btn-pwa-install');
+            if (btnInstall) btnInstall.classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (window.deferredPrompt) {
+                window.deferredPrompt.prompt();
+                window.deferredPrompt.userChoice.then(function(choiceResult) {
+                    if (choiceResult.outcome === 'accepted') {
+                        showToast('¡Gracias por instalar la app de FIFA 2026™!', 'success');
+                    }
+                    window.deferredPrompt = null;
+                    dismissPwaBanner();
+                });
+            } else {
+                var modal = document.getElementById('pwa-install-modal');
+                var instructions = document.getElementById('pwa-install-instructions');
+                if (modal && instructions) {
+                    modal.classList.remove('hidden');
+                    var isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+                    if (isiOS) {
+                        instructions.innerHTML = `
+                            <div class="flex gap-3 items-start p-3 bg-surface dark:bg-slate-800 rounded-xl border border-outline-variant/30 text-xs shadow-sm">
+                                <span class="material-symbols-outlined text-primary dark:text-sky-400">share</span>
+                                <div>
+                                    <p class="font-bold">1. Presiona el botón "Compartir"</p>
+                                    <p class="text-[10px] text-on-surface-variant mt-0.5">Ubicado en la barra de navegación de Safari (icono de flecha hacia arriba).</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 items-start p-3 bg-surface dark:bg-slate-800 rounded-xl border border-outline-variant/30 text-xs mt-2 shadow-sm">
+                                <span class="material-symbols-outlined text-primary dark:text-sky-400">add_box</span>
+                                <div>
+                                    <p class="font-bold">2. Selecciona "Añadir a pantalla de inicio"</p>
+                                    <p class="text-[10px] text-on-surface-variant mt-0.5">Desplázate hacia abajo y presiona el botón con el signo "+" para anclar la PWA.</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        instructions.innerHTML = `
+                            <div class="flex gap-3 items-start p-3 bg-surface dark:bg-slate-800 rounded-xl border border-outline-variant/30 text-xs shadow-sm">
+                                <span class="material-symbols-outlined text-primary dark:text-sky-400">more_vert</span>
+                                <div>
+                                    <p class="font-bold">1. Abre el menú de tu navegador</p>
+                                    <p class="text-[10px] text-on-surface-variant mt-0.5">Presiona el botón de tres puntos en la esquina superior derecha.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 items-start p-3 bg-surface dark:bg-slate-800 rounded-xl border border-outline-variant/30 text-xs mt-2 shadow-sm">
+                                <span class="material-symbols-outlined text-primary dark:text-sky-400">download</span>
+                                <div>
+                                    <p class="font-bold">2. Selecciona "Instalar aplicación"</p>
+                                    <p class="text-[10px] text-on-surface-variant mt-0.5">Presiona "Instalar" o "Añadir a pantalla de inicio" para descargarla.</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+        }
+
+        function dismissPwaBanner() {
+            var banner = document.getElementById('pwa-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function closePwaInstallModal() {
+            var modal = document.getElementById('pwa-install-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // ========================================================
+        // INICIALIZACIÓN
+        // ========================================================
+        window.addEventListener('DOMContentLoaded', function() {
+            initDarkMode();
+            renderSedes();
+            renderGates();
+            renderHourlyChart();
+            renderSparklines();
+            
+            // Iniciar la simulación en vivo automáticamente
+            simIntervalId = setInterval(runSimulationStep, simSpeed);
+            
+            selectSedeFromMap('azteca');
+
+            var secFeed = document.getElementById('rep-security-incidents');
+            if (secFeed) {
+                secFeed.innerHTML = `
+                    <div class="p-3 bg-surface dark:bg-slate-800 border-l-4 border-primary rounded-r-xl shadow-sm">
+                        <div class="flex justify-between font-bold text-[11px]"><span>Inicialización de Torniquetes</span><span class="text-on-surface-variant text-[9px]">17:00:00</span></div>
+                        <p class="text-on-surface-variant mt-0.5 text-[10px]">Control de accesos perimetrales inicializado con validación biométrica facial.</p>
+                    </div>
+                `;
+            }
+
+            var trnFeed = document.getElementById('rep-transport-telemetry');
+            if (trnFeed) {
+                trnFeed.innerHTML = `
+                    <div class="p-3 bg-surface dark:bg-slate-800 border-l-4 border-tertiary rounded-r-xl shadow-sm">
+                        <div class="flex justify-between font-bold text-[11px]"><span>Despacho de Unidades</span><span class="text-on-surface-variant text-[9px]">16:45:00</span></div>
+                        <p class="text-on-surface-variant mt-0.5 text-[10px]">Autobuses de enlace perimetral activados entre Aeropuerto Benito Juárez y Estadio Azteca.</p>
+                    </div>
+                `;
+            }
+
+            switchViews();
+        });
+    </script>
+</body>
+</html>

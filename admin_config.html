@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA 2026™ | Configuración del Sistema</title>
+  <script src="auth.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config={darkMode:"class",theme:{extend:{colors:{
+      "primary":"#004788","primary-container":"#0b5fb0","secondary":"#bc0005",
+      "tertiary":"#005322","surface":"#f9f9ff","surface-container":"#ecedf5",
+      "surface-container-low":"#f2f3fb","on-surface":"#191c21",
+      "on-surface-variant":"#424751","outline":"#727783","outline-variant":"#c2c6d3","error":"#ba1a1a"
+    },fontFamily:{"headline-lg":["Sora"],"headline-md":["Sora"],"label-md":["Noto Sans"],"body-md":["Noto Sans"]}}}}
+  </script>
+  <style>
+    .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+    .la-ola-strip{height:4px;width:100%;background:linear-gradient(90deg,#004788,#bc0005,#11A14A);}
+    /* Sidebar nav */
+    .cfg-nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;transition:all .15s;font-size:14px;font-weight:500;color:#424751;border:none;background:none;width:100%;text-align:left;}
+    .cfg-nav-item:hover{background:#ecedf5;color:#191c21;}
+    .cfg-nav-item.active{background:#004788;color:#fff;font-weight:700;}
+    .cfg-nav-item.active .material-symbols-outlined{color:#fff;}
+    /* Toggle switch */
+    .toggle{position:relative;display:inline-block;width:44px;height:24px;}
+    .toggle input{opacity:0;width:0;height:0;}
+    .slider{position:absolute;inset:0;border-radius:12px;background:#c2c6d3;cursor:pointer;transition:.2s;}
+    .slider::before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;bottom:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+    input:checked+.slider{background:#004788;}
+    input:checked+.slider::before{transform:translateX(20px);}
+    /* Section divider */
+    .section-divider{height:1px;background:#e5e7eb;margin:20px 0;}
+    /* Role badge */
+    .role-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-x-hidden min-h-screen">
+
+  <main class="pt-8 pb-16 px-6 md:px-10 max-w-[1600px] mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <a href="code_admin.html" class="text-on-surface-variant hover:text-primary transition-colors text-sm">Dashboard</a>
+          <span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+          <span class="text-primary font-bold text-sm">Configuración</span>
+        </div>
+        <h1 class="font-headline-lg text-3xl text-on-surface mb-1">Configuración del Sistema</h1>
+        <p class="text-on-surface-variant">FIFA 2026™ Operations Platform · v2.4.1</p>
+      </div>
+      <button id="save-btn" onclick="saveAll()" class="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary-container transition-colors shadow-sm">
+        <span class="material-symbols-outlined text-[18px]">save</span> Guardar Cambios
+      </button>
+    </div>
+
+    <div class="flex gap-6">
+      <!-- Sidebar -->
+      <aside class="w-56 flex-shrink-0">
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-3 sticky top-20">
+          <p class="text-[10px] font-bold text-on-surface-variant uppercase px-3 mb-2">Configuración</p>
+          <button class="cfg-nav-item active" onclick="switchSection(this,'general')">
+            <span class="material-symbols-outlined text-[20px]">settings</span> General
+          </button>
+          <button class="cfg-nav-item" onclick="switchSection(this,'sede')">
+            <span class="material-symbols-outlined text-[20px]">stadium</span> Sede Activa
+          </button>
+          <button class="cfg-nav-item" onclick="switchSection(this,'alertas')">
+            <span class="material-symbols-outlined text-[20px]">notification_important</span> Alertas
+          </button>
+          <button class="cfg-nav-item" onclick="switchSection(this,'usuarios')">
+            <span class="material-symbols-outlined text-[20px]">group</span> Usuarios
+          </button>
+          <button class="cfg-nav-item" onclick="switchSection(this,'integraciones')">
+            <span class="material-symbols-outlined text-[20px]">integration_instructions</span> Integraciones
+          </button>
+          <button class="cfg-nav-item" onclick="switchSection(this,'seguridad')">
+            <span class="material-symbols-outlined text-[20px]">shield</span> Seguridad
+          </button>
+          <div class="section-divider"></div>
+          <button onclick="showToast('Abriendo documentación del sistema...','info')" class="cfg-nav-item">
+            <span class="material-symbols-outlined text-[20px]">help</span> Documentación
+          </button>
+        </div>
+      </aside>
+
+      <!-- Content Area -->
+      <div class="flex-1 min-w-0 space-y-0">
+
+        <!-- ═══ GENERAL ═══ -->
+        <div id="section-general">
+          <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden mb-6">
+            <div class="la-ola-strip"></div>
+            <div class="p-6">
+              <h2 class="font-headline-md text-lg font-bold mb-1">Configuración General</h2>
+              <p class="text-on-surface-variant text-sm mb-6">Parámetros globales de la plataforma</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Nombre del Evento</label>
+                  <input type="text" value="Copa Mundial FIFA 2026™" class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Edición</label>
+                  <input type="text" value="23ª Copa Mundial" class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Fecha de Inicio</label>
+                  <input type="date" value="2026-06-11" class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Fecha de Fin</label>
+                  <input type="date" value="2026-07-19" class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Zona Horaria Base</label>
+                  <select class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                    <option selected>UTC-5 (Eastern Time)</option>
+                    <option>UTC-6 (Central Time)</option>
+                    <option>UTC-7 (Mountain Time)</option>
+                    <option>UTC-8 (Pacific Time)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Idioma del Sistema</label>
+                  <select class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                    <option selected>Español</option>
+                    <option>English</option>
+                    <option>Français</option>
+                    <option>Português</option>
+                  </select>
+                </div>
+              </div>
+              <div class="section-divider"></div>
+              <h3 class="font-bold text-sm mb-4">Módulos Activos</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm">Módulo IA Predictiva</p>
+                    <p class="text-xs text-on-surface-variant">Análisis de afluencia y rutas</p>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm">Reconocimiento Facial</p>
+                    <p class="text-xs text-on-surface-variant">Acceso biométrico en puertas</p>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm">Alertas Automáticas</p>
+                    <p class="text-xs text-on-surface-variant">Notificaciones por umbral</p>
+                  </div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div>
+                    <p class="font-bold text-sm">Modo de Mantenimiento</p>
+                    <p class="text-xs text-on-surface-variant">Pausa operativa del sistema</p>
+                  </div>
+                  <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SEDE ACTIVA ═══ -->
+        <div id="section-sede" class="hidden">
+          <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden mb-6">
+            <div class="la-ola-strip"></div>
+            <div class="p-6">
+              <h2 class="font-headline-md text-lg font-bold mb-1">Sede Activa</h2>
+              <p class="text-on-surface-variant text-sm mb-6">Parámetros operativos del estadio en sesión</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Sede en Operación</label>
+                  <select class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                    <option selected>Estadio Azteca — CDMX, México</option>
+                    <option>MetLife Stadium — East Rutherford, NJ</option>
+                    <option>Rose Bowl — Pasadena, CA</option>
+                    <option>BC Place — Vancouver, BC</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Capacidad Máxima Autorizada</label>
+                  <input type="number" value="87523" class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Hora de Apertura de Puertas</label>
+                  <input type="time" value="15:30" class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Hora de Cierre de Puertas</label>
+                  <input type="time" value="23:00" class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-primary bg-surface">
+                </div>
+              </div>
+              <div class="section-divider"></div>
+              <h3 class="font-bold text-sm mb-4">Puertas Habilitadas</h3>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="gates-toggle"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ ALERTAS ═══ -->
+        <div id="section-alertas" class="hidden">
+          <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden mb-6">
+            <div class="la-ola-strip"></div>
+            <div class="p-6">
+              <h2 class="font-headline-md text-lg font-bold mb-1">Umbrales de Alerta</h2>
+              <p class="text-on-surface-variant text-sm mb-6">Define cuándo se activan notificaciones automáticas</p>
+              <div class="space-y-5">
+                <div class="p-4 bg-surface-container-low rounded-xl">
+                  <div class="flex items-start justify-between mb-3">
+                    <div>
+                      <p class="font-bold text-sm">Saturación de Puerta</p>
+                      <p class="text-xs text-on-surface-variant">Alerta cuando el flujo supera el umbral</p>
+                    </div>
+                    <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <input type="range" min="50" max="100" value="85" class="flex-1" oninput="document.getElementById('thr-puerta').textContent=this.value+'%'">
+                    <span id="thr-puerta" class="text-sm font-bold text-primary w-10 text-right">85%</span>
+                  </div>
+                </div>
+                <div class="p-4 bg-surface-container-low rounded-xl">
+                  <div class="flex items-start justify-between mb-3">
+                    <div>
+                      <p class="font-bold text-sm">Aforo General del Estadio</p>
+                      <p class="text-xs text-on-surface-variant">Alerta de capacidad total</p>
+                    </div>
+                    <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <input type="range" min="50" max="100" value="90" class="flex-1" oninput="document.getElementById('thr-aforo').textContent=this.value+'%'">
+                    <span id="thr-aforo" class="text-sm font-bold text-primary w-10 text-right">90%</span>
+                  </div>
+                </div>
+                <div class="p-4 bg-surface-container-low rounded-xl">
+                  <div class="flex items-start justify-between mb-3">
+                    <div>
+                      <p class="font-bold text-sm">Incidentes Sin Resolver</p>
+                      <p class="text-xs text-on-surface-variant">Escalar si supera N minutos</p>
+                    </div>
+                    <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <input type="range" min="5" max="60" value="15" class="flex-1" oninput="document.getElementById('thr-inc').textContent=this.value+' min'">
+                    <span id="thr-inc" class="text-sm font-bold text-primary w-14 text-right">15 min</span>
+                  </div>
+                </div>
+              </div>
+              <div class="section-divider"></div>
+              <h3 class="font-bold text-sm mb-4">Canales de Notificación</h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary text-[20px]">phone_android</span><span class="font-bold text-sm">Push App</span></div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary text-[20px]">mail</span><span class="font-bold text-sm">Email</span></div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary text-[20px]">radio</span><span class="font-bold text-sm">Radio Táctica</span></div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ USUARIOS ═══ -->
+        <div id="section-usuarios" class="hidden">
+          <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden mb-6">
+            <div class="la-ola-strip"></div>
+            <div class="p-6">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h2 class="font-headline-md text-lg font-bold mb-1">Gestión de Usuarios</h2>
+                  <p class="text-on-surface-variant text-sm">Control de acceso y roles del sistema</p>
+                </div>
+                <button onclick="showToast('Abriendo formulario de nuevo usuario...','info')" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary-container transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">person_add</span> Nuevo Usuario
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-xs text-on-surface-variant font-bold uppercase bg-surface-container-low">
+                    <tr>
+                      <th class="text-left px-4 py-3 rounded-tl-lg">Usuario</th>
+                      <th class="text-left px-4 py-3">Rol</th>
+                      <th class="text-left px-4 py-3 hidden md:table-cell">Sede Asignada</th>
+                      <th class="text-left px-4 py-3 hidden lg:table-cell">Último acceso</th>
+                      <th class="text-center px-4 py-3">Estado</th>
+                      <th class="text-right px-4 py-3 rounded-tr-lg">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline-variant/20" id="users-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ INTEGRACIONES ═══ -->
+        <div id="section-integraciones" class="hidden">
+          <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden mb-6">
+            <div class="la-ola-strip"></div>
+            <div class="p-6">
+              <h2 class="font-headline-md text-lg font-bold mb-1">Integraciones de Sistema</h2>
+              <p class="text-on-surface-variant text-sm mb-6">APIs y conexiones externas de la plataforma</p>
+              <div class="space-y-4" id="integrations-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SEGURIDAD ═══ -->
+        <div id="section-seguridad" class="hidden">
+          <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden mb-6">
+            <div class="la-ola-strip"></div>
+            <div class="p-6">
+              <h2 class="font-headline-md text-lg font-bold mb-1">Seguridad y Acceso</h2>
+              <p class="text-on-surface-variant text-sm mb-6">Políticas de autenticación y auditoría</p>
+              <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div><p class="font-bold text-sm">Autenticación de 2 Factores (2FA)</p><p class="text-xs text-on-surface-variant">Requerido para roles Admin y Seguridad</p></div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div><p class="font-bold text-sm">Sesión Automática — Expiración</p><p class="text-xs text-on-surface-variant">Cerrar sesión por inactividad</p></div>
+                  <select class="border border-outline-variant rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-primary bg-white">
+                    <option>15 minutos</option><option selected>30 minutos</option><option>60 minutos</option>
+                  </select>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div><p class="font-bold text-sm">Log de Auditoría Completo</p><p class="text-xs text-on-surface-variant">Registrar todas las acciones de admin</p></div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl">
+                  <div><p class="font-bold text-sm">Cifrado de Datos en Tránsito</p><p class="text-xs text-on-surface-variant">TLS 1.3 en todas las conexiones</p></div>
+                  <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-error/5 border border-error/20 rounded-xl">
+                  <div><p class="font-bold text-sm text-error">Bloqueo de Emergencia</p><p class="text-xs text-on-surface-variant">Congela todos los accesos al sistema</p></div>
+                  <button onclick="showToast('⚠️ Requiere confirmación de supervisor FIFA','error')" class="px-4 py-2 bg-error text-white rounded-lg text-xs font-bold hover:opacity-90 transition-opacity">Activar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+<script>
+function switchSection(btn, name){
+  document.querySelectorAll('.cfg-nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['general','sede','alertas','usuarios','integraciones','seguridad'].forEach(s=>{
+    document.getElementById('section-'+s).classList.toggle('hidden', s!==name);
+  });
+}
+
+// Gates
+const gateNames = ['Norte 1','Norte 2','Sur 3','Sur 4','Este 2','Oeste 1','VIP Norte','Prensa'];
+document.getElementById('gates-toggle').innerHTML = gateNames.map((g,i)=>`
+  <div class="flex items-center justify-between p-3 bg-surface-container-low rounded-xl">
+    <span class="font-bold text-xs">${g}</span>
+    <label class="toggle"><input type="checkbox" ${i!==2?'checked':''}><span class="slider"></span></label>
+  </div>
+`).join('');
+
+// Users
+const users = [
+  {nombre:'Carlos Méndez', email:'admin@fifa26.com', rol:'admin', sede:'Azteca', ultimo:'Hace 2 min', activo:true},
+  {nombre:'Sofía Torres', email:'seguridad@fifa26.com', rol:'seguridad', sede:'Azteca', ultimo:'Hace 5 min', activo:true},
+  {nombre:'Roberto Paz', email:'transporte@fifa26.com', rol:'transporte', sede:'CDMX Metro', ultimo:'Hace 12 min', activo:true},
+  {nombre:'Daniela Cruz', email:'sponsor@brand26.com', rol:'patrocinador', sede:'Global', ultimo:'Ayer 18:34', activo:true},
+  {nombre:'Mateo Rivas', email:'mateo@fan.com', rol:'fan', sede:'Sector F', ultimo:'Hace 1 hora', activo:true},
+  {nombre:'Luis García', email:'lgarcia@fifa26.com', rol:'admin', sede:'MetLife', ultimo:'Hace 3 horas', activo:false},
+];
+const rolColor = {admin:'#004788',seguridad:'#bc0005',transporte:'#005322',patrocinador:'#C8902A',fan:'#6b7280'};
+const rolLabel = {admin:'Admin',seguridad:'Seguridad',transporte:'Transporte',patrocinador:'Sponsor',fan:'Fan'};
+document.getElementById('users-table').innerHTML = users.map(u=>`
+  <tr class="hover:bg-surface-container-low transition-colors">
+    <td class="px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div style="width:32px;height:32px;border-radius:50%;background:${rolColor[u.rol]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0">${u.nombre.split(' ').map(n=>n[0]).join('')}</div>
+        <div><p class="font-bold text-sm">${u.nombre}</p><p class="text-xs text-on-surface-variant">${u.email}</p></div>
+      </div>
+    </td>
+    <td class="px-4 py-3">
+      <span class="role-chip" style="background:${rolColor[u.rol]}18;color:${rolColor[u.rol]}">${rolLabel[u.rol]}</span>
+    </td>
+    <td class="px-4 py-3 text-on-surface-variant text-sm hidden md:table-cell">${u.sede}</td>
+    <td class="px-4 py-3 text-on-surface-variant text-sm hidden lg:table-cell">${u.ultimo}</td>
+    <td class="px-4 py-3 text-center">
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.activo?'bg-tertiary/10 text-tertiary':'bg-surface-container text-on-surface-variant'}">${u.activo?'Activo':'Inactivo'}</span>
+    </td>
+    <td class="px-4 py-3 text-right">
+      <div class="flex gap-2 justify-end">
+        <button onclick="showToast('Editando usuario ${u.nombre}...','info')" class="p-1.5 rounded-lg border border-outline-variant hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant">edit</span>
+        </button>
+        <button onclick="showToast('Configurando permisos de ${u.nombre}...','info')" class="p-1.5 rounded-lg border border-outline-variant hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant">manage_accounts</span>
+        </button>
+      </div>
+    </td>
+  </tr>
+`).join('');
+
+// Integrations
+const integs = [
+  {name:'FIFA Connect API', desc:'Core de datos del torneo — fixtures, equipos, resultados', icon:'sports_soccer', status:'connected', color:'#005322'},
+  {name:'Sistema QR Auth', desc:'Validación de boletos en tiempo real', icon:'qr_code_2', status:'connected', color:'#004788'},
+  {name:'Stripe Payments', desc:'Procesamiento de pagos y billetera digital', icon:'payments', status:'connected', color:'#635BFF'},
+  {name:'Google Maps Platform', desc:'Mapas interactivos y enrutamiento', icon:'map', status:'connected', color:'#4285F4'},
+  {name:'Twilio SMS', desc:'Notificaciones push y mensajes de alerta', icon:'sms', status:'degraded', color:'#F22F46'},
+  {name:'Cloudflare CDN', desc:'Distribución global de contenido estático', icon:'cloud', status:'connected', color:'#F48120'},
+];
+const statusMap = {connected:{label:'Conectado',cls:'bg-tertiary/10 text-tertiary'},degraded:{label:'Degradado',cls:'bg-yellow-100 text-yellow-700'},disconnected:{label:'Desconectado',cls:'bg-error/10 text-error'}};
+document.getElementById('integrations-list').innerHTML = integs.map(i=>`
+  <div class="flex items-center gap-4 p-4 border border-outline-variant/30 rounded-xl hover:shadow-sm transition-all">
+    <div style="width:44px;height:44px;border-radius:10px;background:${i.color}18;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <span class="material-symbols-outlined" style="font-size:22px;color:${i.color}">${i.icon}</span>
+    </div>
+    <div class="flex-1 min-w-0">
+      <p class="font-bold text-sm">${i.name}</p>
+      <p class="text-xs text-on-surface-variant">${i.desc}</p>
+    </div>
+    <span class="text-[10px] font-bold px-3 py-1 rounded-full flex-shrink-0 ${statusMap[i.status].cls}">${statusMap[i.status].label}</span>
+    <button onclick="showToast('Configurando ${i.name}...','info')" class="p-2 rounded-lg border border-outline-variant hover:bg-surface-container transition-colors flex-shrink-0">
+      <span class="material-symbols-outlined text-[16px] text-on-surface-variant">settings</span>
+    </button>
+  </div>
+`).join('');
+
+function saveAll(){ showToast('Cambios guardados correctamente','success'); }
+</script>
+</body>
+</html>

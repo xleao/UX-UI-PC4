@@ -1,0 +1,24 @@
+{
+  "name": "FIFA World Cup 2026™ Centro de Operaciones",
+  "short_name": "FIFA Ops",
+  "description": "Sistema de Operaciones, Logística y Gestión de Sedes centralizado para la Copa Mundial de la FIFA 2026™.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#004788",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

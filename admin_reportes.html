@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA 2026™ | Reportes Operacionales</title>
+  <script src="auth.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config={darkMode:"class",theme:{extend:{colors:{
+      "primary":"#004788","primary-container":"#0b5fb0","secondary":"#bc0005",
+      "tertiary":"#005322","surface":"#f9f9ff","surface-container":"#ecedf5",
+      "surface-container-low":"#f2f3fb","on-surface":"#191c21",
+      "on-surface-variant":"#424751","outline":"#727783","outline-variant":"#c2c6d3","error":"#ba1a1a"
+    },fontFamily:{"headline-lg":["Sora"],"headline-md":["Sora"],"label-md":["Noto Sans"],"body-md":["Noto Sans"]}}}}
+  </script>
+  <style>
+    .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+    .la-ola-strip{height:4px;width:100%;background:linear-gradient(90deg,#004788,#bc0005,#11A14A);border-radius:4px 4px 0 0;}
+    .report-tab{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border:none;}
+    .report-tab.active{background:#004788;color:#fff;}
+    .report-tab:not(.active){background:transparent;color:#6b7280;}
+    .report-tab:not(.active):hover{background:#ecedf5;}
+    /* Donut charts via conic-gradient */
+    .donut{border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;}
+    /* Simple progress columns */
+    .col-bar{display:flex;align-items:flex-end;gap:4px;}
+    .mini-bar{border-radius:3px 3px 0 0;flex:1;}
+    /* Row hover */
+    .log-row:hover{background:#f2f3fb;}
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-x-hidden min-h-screen">
+
+  <main class="pt-8 pb-16 px-6 md:px-10 max-w-[1600px] mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <a href="code_admin.html" class="text-on-surface-variant hover:text-primary transition-colors text-sm">Dashboard</a>
+          <span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+          <span class="text-primary font-bold text-sm">Reportes</span>
+        </div>
+        <h1 class="font-headline-lg text-3xl text-on-surface mb-1">Reportes Operacionales</h1>
+        <p class="text-on-surface-variant">Análisis y métricas del torneo · Generado: 25 Jun 2026</p>
+      </div>
+      <div class="flex gap-3">
+        <input type="date" value="2026-06-25" class="border border-outline-variant rounded-lg px-4 py-2 text-sm bg-white focus:outline-none focus:border-primary">
+        <button onclick="showToast('Generando reporte PDF completo...','info')" class="flex items-center gap-2 px-5 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary-container transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span> Exportar PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-1 bg-surface-container rounded-xl p-1.5 mb-8 w-fit">
+      <button class="report-tab active" onclick="switchTab(this,'resumen')">Resumen General</button>
+      <button class="report-tab" onclick="switchTab(this,'seguridad')">Seguridad</button>
+      <button class="report-tab" onclick="switchTab(this,'transporte')">Transporte</button>
+      <button class="report-tab" onclick="switchTab(this,'financiero')">Financiero</button>
+    </div>
+
+    <!-- ═══ TAB: RESUMEN ═══ -->
+    <div id="tab-resumen">
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5 relative overflow-hidden">
+          <div class="la-ola-strip absolute top-0 left-0"></div>
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Asistencia Acumulada</p>
+          <p class="text-3xl font-bold text-primary font-headline-md">1.24M</p>
+          <p class="text-xs text-tertiary font-bold mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">trending_up</span>+18% vs Qatar 2022</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Partidos Jugados</p>
+          <p class="text-3xl font-bold text-on-surface font-headline-md">48 <span class="text-lg font-normal text-on-surface-variant">/ 104</span></p>
+          <p class="text-xs text-on-surface-variant mt-1">Fase de grupos completa</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Satisfacción Fans</p>
+          <p class="text-3xl font-bold text-tertiary font-headline-md">94.2%</p>
+          <p class="text-xs text-on-surface-variant mt-1">NPS App: +78 pts</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Incidentes Totales</p>
+          <p class="text-3xl font-bold text-on-surface font-headline-md">127</p>
+          <p class="text-xs text-tertiary font-bold mt-1">87% resueltos en <10 min</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-6 mb-6">
+        <!-- Attendance Chart -->
+        <div class="col-span-12 lg:col-span-7 bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="font-headline-md text-lg font-bold">Asistencia por Sede</h2>
+            <span class="text-xs text-on-surface-variant">% de capacidad usada</span>
+          </div>
+          <div class="space-y-3" id="sede-chart"></div>
+        </div>
+
+        <!-- Incident Distribution -->
+        <div class="col-span-12 lg:col-span-5 bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+          <h2 class="font-headline-md text-lg font-bold mb-6">Distribución por País</h2>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm mb-2">
+                <span class="flex items-center gap-2"><span class="text-base">🇺🇸</span> Estados Unidos</span>
+                <span class="font-bold">68%</span>
+              </div>
+              <div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden">
+                <div style="height:100%;width:68%;background:#004788;border-radius:5px"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2">
+                <span class="flex items-center gap-2"><span class="text-base">🇲🇽</span> México</span>
+                <span class="font-bold">18%</span>
+              </div>
+              <div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden">
+                <div style="height:100%;width:18%;background:#005322;border-radius:5px"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2">
+                <span class="flex items-center gap-2"><span class="text-base">🇨🇦</span> Canadá</span>
+                <span class="font-bold">14%</span>
+              </div>
+              <div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden">
+                <div style="height:100%;width:14%;background:#bc0005;border-radius:5px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 pt-6 border-t border-outline-variant/20 grid grid-cols-3 gap-3 text-center">
+            <div><p class="text-xl font-bold text-primary">11</p><p class="text-xs text-on-surface-variant">Sedes USA</p></div>
+            <div><p class="text-xl font-bold text-tertiary">2</p><p class="text-xs text-on-surface-variant">Sedes MEX</p></div>
+            <div><p class="text-xl font-bold text-secondary">3</p><p class="text-xs text-on-surface-variant">Sedes CAN</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Downloadable Reports -->
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6 mb-6">
+        <h2 class="font-headline-md text-lg font-bold mb-6">Reportes Disponibles</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="reports-list"></div>
+      </div>
+
+      <!-- Event Log -->
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="font-headline-md text-lg font-bold">Log de Eventos Operacionales</h2>
+          <div class="flex gap-2">
+            <select class="border border-outline-variant rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-primary bg-white">
+              <option>Todas las sedes</option>
+              <option>Azteca (CDMX)</option>
+              <option>MetLife (NJ)</option>
+            </select>
+            <select class="border border-outline-variant rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-primary bg-white">
+              <option>Todos los tipos</option>
+              <option>Incidente</option>
+              <option>Alerta</option>
+              <option>Operativo</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-xs text-on-surface-variant font-bold uppercase bg-surface-container-low">
+              <tr>
+                <th class="text-left px-4 py-2.5 rounded-tl-lg">Timestamp</th>
+                <th class="text-left px-4 py-2.5">Sede</th>
+                <th class="text-left px-4 py-2.5">Tipo</th>
+                <th class="text-left px-4 py-2.5">Descripción</th>
+                <th class="text-center px-4 py-2.5">Prioridad</th>
+                <th class="text-center px-4 py-2.5 rounded-tr-lg">Estado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/20" id="event-log"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: SEGURIDAD ═══ -->
+    <div id="tab-seguridad" class="hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5 relative overflow-hidden">
+          <div class="la-ola-strip absolute top-0 left-0"></div>
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Controles Totales</p>
+          <p class="text-3xl font-bold text-primary font-headline-md">2.48M</p>
+          <p class="text-xs text-on-surface-variant mt-1">Verificaciones QR + biométrico</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Tasa Rechazo</p>
+          <p class="text-3xl font-bold text-on-surface font-headline-md">0.03%</p>
+          <p class="text-xs text-tertiary font-bold mt-1">Boletos fraudulentos</p>
+        </div>
+        <div class="bg-error/10 rounded-xl border border-error/20 shadow-sm p-5">
+          <p class="text-error text-xs font-bold uppercase mb-1">Incidentes Seg.</p>
+          <p class="text-3xl font-bold text-error font-headline-md">38</p>
+          <p class="text-xs text-error font-bold mt-1">34 resueltos · 4 activos</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Tiempo Resp. Prom.</p>
+          <p class="text-3xl font-bold text-tertiary font-headline-md">4.2m</p>
+          <p class="text-xs text-on-surface-variant mt-1">Minutos desde alerta</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+        <h2 class="font-headline-md text-lg font-bold mb-4">Distribución de Incidentes por Categoría</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="p-4 bg-error/5 rounded-xl border border-error/20 text-center">
+            <p class="text-2xl font-bold text-error">12</p>
+            <p class="text-xs text-on-surface-variant mt-1">Boleto inválido</p>
+          </div>
+          <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-200 text-center">
+            <p class="text-2xl font-bold text-yellow-700">9</p>
+            <p class="text-xs text-on-surface-variant mt-1">Saturación de acceso</p>
+          </div>
+          <div class="p-4 bg-surface-container rounded-xl border border-outline-variant/30 text-center">
+            <p class="text-2xl font-bold text-on-surface">11</p>
+            <p class="text-xs text-on-surface-variant mt-1">Asistencia médica</p>
+          </div>
+          <div class="p-4 bg-primary/5 rounded-xl border border-primary/20 text-center">
+            <p class="text-2xl font-bold text-primary">6</p>
+            <p class="text-xs text-on-surface-variant mt-1">Otros</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: TRANSPORTE ═══ -->
+    <div id="tab-transporte" class="hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5 relative overflow-hidden">
+          <div class="la-ola-strip absolute top-0 left-0"></div>
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Viajes Coordinados</p>
+          <p class="text-3xl font-bold text-primary font-headline-md">890K</p>
+          <p class="text-xs text-on-surface-variant mt-1">En transporte público</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Buses FIFA</p>
+          <p class="text-3xl font-bold text-on-surface font-headline-md">312</p>
+          <p class="text-xs text-tertiary font-bold mt-1">Flota activa completa</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Satisfacción Transporte</p>
+          <p class="text-3xl font-bold text-tertiary font-headline-md">91%</p>
+          <p class="text-xs text-on-surface-variant mt-1">Encuesta post-partido</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Retrasos > 15 min</p>
+          <p class="text-3xl font-bold text-on-surface font-headline-md">2.1%</p>
+          <p class="text-xs text-tertiary font-bold mt-1">Meta: &lt;5%</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+        <h2 class="font-headline-md text-lg font-bold mb-4">Uso Modal de Transporte (% asistentes)</h2>
+        <div class="space-y-3">
+          <div><div class="flex justify-between text-sm mb-1"><span>Metro / Tren ligero</span><span class="font-bold">42%</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:42%;background:#004788;border-radius:5px"></div></div></div>
+          <div><div class="flex justify-between text-sm mb-1"><span>Bus FIFA / Público</span><span class="font-bold">28%</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:28%;background:#005322;border-radius:5px"></div></div></div>
+          <div><div class="flex justify-between text-sm mb-1"><span>Rideshare / Taxi</span><span class="font-bold">18%</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:18%;background:#0B5FB0;border-radius:5px"></div></div></div>
+          <div><div class="flex justify-between text-sm mb-1"><span>Vehículo propio</span><span class="font-bold">12%</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:12%;background:#c2c6d3;border-radius:5px"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: FINANCIERO ═══ -->
+    <div id="tab-financiero" class="hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5 relative overflow-hidden">
+          <div class="la-ola-strip absolute top-0 left-0"></div>
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Ingresos Entradas</p>
+          <p class="text-3xl font-bold text-primary font-headline-md">$880M</p>
+          <p class="text-xs text-tertiary font-bold mt-1">+23% vs presupuesto</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Gasto Operacional</p>
+          <p class="text-3xl font-bold text-on-surface font-headline-md">$142M</p>
+          <p class="text-xs text-on-surface-variant mt-1">Logística + RRHH</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Ingresos Sponsors</p>
+          <p class="text-3xl font-bold text-tertiary font-headline-md">$320M</p>
+          <p class="text-xs text-on-surface-variant mt-1">Patrocinios activados</p>
+        </div>
+        <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+          <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Proyección Final</p>
+          <p class="text-3xl font-bold text-primary font-headline-md">$1.8B</p>
+          <p class="text-xs text-tertiary font-bold mt-1">Estimado al cierre</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+        <h2 class="font-headline-md text-lg font-bold mb-4">Desglose de Ingresos</h2>
+        <div class="space-y-3">
+          <div><div class="flex justify-between text-sm mb-1"><span>Venta de entradas</span><span class="font-bold">$880M (49%)</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:49%;background:#004788;border-radius:5px"></div></div></div>
+          <div><div class="flex justify-between text-sm mb-1"><span>Derechos de TV / Streaming</span><span class="font-bold">$440M (24%)</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:24%;background:#0B5FB0;border-radius:5px"></div></div></div>
+          <div><div class="flex justify-between text-sm mb-1"><span>Patrocinios y licencias</span><span class="font-bold">$320M (18%)</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:18%;background:#C8902A;border-radius:5px"></div></div></div>
+          <div><div class="flex justify-between text-sm mb-1"><span>Hospitalidad y VIP</span><span class="font-bold">$160M (9%)</span></div><div style="height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden"><div style="height:100%;width:9%;background:#005322;border-radius:5px"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+<script>
+function switchTab(btn, name){
+  document.querySelectorAll('.report-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['resumen','seguridad','transporte','financiero'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden', t!==name);
+  });
+}
+
+// Sede chart
+const sedeData = [
+  {n:'Estadio Azteca', pct:78, c:'#005322'},
+  {n:'MetLife Stadium', pct:92, c:'#004788'},
+  {n:'Rose Bowl', pct:85, c:'#004788'},
+  {n:'BC Place', pct:88, c:'#bc0005'},
+  {n:'SoFi Stadium', pct:74, c:'#004788'},
+  {n:'Mercedes-Benz', pct:69, c:'#004788'},
+];
+document.getElementById('sede-chart').innerHTML = sedeData.map(s=>`
+  <div class="flex items-center gap-3">
+    <div class="text-xs text-on-surface-variant w-32 text-right flex-shrink-0">${s.n}</div>
+    <div class="flex-1 relative" style="height:22px;background:#e5e7eb;border-radius:4px;overflow:hidden">
+      <div style="height:100%;width:${s.pct}%;background:${s.c};border-radius:4px;display:flex;align-items:center;padding-right:8px;justify-content:flex-end">
+        <span style="font-size:10px;font-weight:700;color:#fff">${s.pct}%</span>
+      </div>
+    </div>
+  </div>
+`).join('');
+
+// Reports list
+const reports = [
+  {title:'Informe Diario — Afluencia',date:'25 Jun 2026',icon:'groups',size:'2.4 MB',tipo:'PDF'},
+  {title:'Reporte Seguridad — Partido 48',date:'24 Jun 2026',icon:'security',size:'1.8 MB',tipo:'PDF'},
+  {title:'Análisis Transporte — Semana 3',date:'23 Jun 2026',icon:'directions_bus',size:'3.1 MB',tipo:'XLSX'},
+  {title:'KPI Operacional — Fase Grupos',date:'21 Jun 2026',icon:'bar_chart',size:'4.2 MB',tipo:'PDF'},
+  {title:'Reporte de Incidentes Acumulado',date:'20 Jun 2026',icon:'warning',size:'1.2 MB',tipo:'PDF'},
+  {title:'Dashboard Financiero — Q2 2026',date:'18 Jun 2026',icon:'payments',size:'5.6 MB',tipo:'XLSX'},
+];
+document.getElementById('reports-list').innerHTML = reports.map(r=>`
+  <div class="border border-outline-variant/30 rounded-xl p-4 hover:shadow-md transition-all">
+    <div class="flex items-start gap-3 mb-3">
+      <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+        <span class="material-symbols-outlined text-primary text-[20px]">${r.icon}</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="font-bold text-sm leading-tight">${r.title}</p>
+        <p class="text-xs text-on-surface-variant mt-0.5">${r.date} · ${r.size}</p>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded ${r.tipo==='PDF'?'bg-error/10 text-error':'bg-tertiary/10 text-tertiary'}">${r.tipo}</span>
+    </div>
+    <button onclick="showToast('Descargando ${r.title}...','info')" class="w-full py-2 border border-outline-variant rounded-lg text-xs font-bold hover:bg-surface-container transition-colors flex items-center justify-center gap-1">
+      <span class="material-symbols-outlined text-[14px]">download</span> Descargar
+    </button>
+  </div>
+`).join('');
+
+// Event log
+const events = [
+  {ts:'17:52',sede:'Azteca',tipo:'Incidente',desc:'Boleto duplicado detectado — Puerta Este 2',prio:'alta',estado:'Resuelto'},
+  {ts:'17:48',sede:'MetLife',tipo:'Alerta',desc:'Saturación Puerta Sur 3 — 95% capacidad',prio:'critica',estado:'Activo'},
+  {ts:'17:30',sede:'BC Place',tipo:'Operativo',desc:'Apertura puertas sector VIP completada',prio:'baja',estado:'Info'},
+  {ts:'17:15',sede:'Rose Bowl',tipo:'Alerta',desc:'Retardo transporte Línea 3 — 8 min extra',prio:'media',estado:'Resuelto'},
+  {ts:'16:55',sede:'Azteca',tipo:'Incidente',desc:'Asistencia médica Sector F — Fila 22',prio:'media',estado:'Resuelto'},
+];
+const prioStyle = {alta:'bg-yellow-100 text-yellow-700',critica:'bg-error/10 text-error',baja:'bg-surface-container text-on-surface-variant',media:'bg-primary/10 text-primary'};
+const estadoStyle = {Resuelto:'text-tertiary',Activo:'text-error',Info:'text-primary'};
+document.getElementById('event-log').innerHTML = events.map(e=>`
+  <tr class="log-row">
+    <td class="px-4 py-3 font-bold text-sm">${e.ts}</td>
+    <td class="px-4 py-3 text-on-surface-variant text-sm">${e.sede}</td>
+    <td class="px-4 py-3"><span class="text-xs font-bold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">${e.tipo}</span></td>
+    <td class="px-4 py-3 text-sm">${e.desc}</td>
+    <td class="px-4 py-3 text-center"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prioStyle[e.prio]}">${e.prio.toUpperCase()}</span></td>
+    <td class="px-4 py-3 text-center font-bold text-sm ${estadoStyle[e.estado]}">${e.estado}</td>
+  </tr>
+`).join('');
+</script>
+</body>
+</html>

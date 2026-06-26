@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA 2026™ | Portal de Patrocinadores</title>
+    <script src="auth.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004788",
+                        "primary-container": "#0b5fb0",
+                        "secondary": "#bc0005",
+                        "tertiary": "#005322",
+                        "surface": "#f9f9ff",
+                        "surface-container": "#ecedf5",
+                        "surface-container-low": "#f2f3fb",
+                        "on-surface": "#191c21",
+                        "on-surface-variant": "#424751",
+                        "outline": "#727783",
+                        "outline-variant": "#c2c6d3",
+                        "sponsor-accent": "#C8902A"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "label-md": ["Noto Sans"],
+                        "body-md": ["Noto Sans"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .brand-gradient { background: linear-gradient(135deg, #C8902A, #004788); }
+        
+        .la-ola-strip {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #004788, #C8902A, #11A14A);
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* View section transitions */
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .view-section.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* SVG Line drawing animation */
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+        .chart-line {
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawLine 2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative transition-all duration-500">
+
+    <main class="w-full max-w-[1600px] mx-auto p-4 md:p-8 flex-1 flex flex-col justify-start">
+        
+        <!-- ======================================================== -->
+        <!-- VIEW 1: DASHBOARD / HOME (#dashboard o vacío) -->
+        <!-- ======================================================== -->
+        <section id="view-dashboard" class="view-section active flex-col gap-6">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-sponsor-accent font-bold tracking-tight">Portal de Patrocinadores</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1.5">
+                        <span class="inline-block w-2.5 h-2.5 bg-sponsor-accent rounded-full animate-pulse"></span>
+                        Estadio Azteca • Coca-Cola Global Partner • Gestión de Campañas in-App
+                    </p>
+                </div>
+                
+                <div class="bg-white px-4 py-2 rounded-xl border border-outline-variant/30 shadow-sm flex items-center gap-2">
+                    <span class="text-xs font-bold text-on-surface-variant">Socio de Marca:</span>
+                    <span class="text-xs font-bold text-sponsor-accent uppercase">COCA-COLA CO.</span>
+                </div>
+            </div>
+
+            <!-- KPIs de Patrocinios -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Impresiones -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-sponsor-accent/15 rounded-xl text-sponsor-accent">
+                        <span class="material-symbols-outlined text-3xl">visibility</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Impresiones in-App</span>
+                        <h3 class="text-2xl font-bold text-on-surface" id="kpi-impressions">1.2M</h3>
+                        <span class="text-[10px] text-tertiary font-bold flex items-center gap-0.5 mt-1">
+                            <span class="material-symbols-outlined text-[12px]">trending_up</span>+8.4% vs promedio
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Conversiones / Redenciones -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-primary/10 rounded-xl text-primary">
+                        <span class="material-symbols-outlined text-3xl">confirmation_number</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Cupones Redimidos</span>
+                        <h3 class="text-2xl font-bold text-on-surface" id="kpi-redemptions">45,200</h3>
+                        <span class="text-[10px] text-outline mt-1 block">Tasa de uso promedio: 12%</span>
+                    </div>
+                </div>
+
+                <!-- ROI de Campaña -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-primary/10 rounded-xl text-primary">
+                        <span class="material-symbols-outlined text-3xl">analytics</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">ROI Estimado</span>
+                        <h3 class="text-2xl font-bold text-primary">342%</h3>
+                        <span class="text-[10px] text-tertiary font-bold mt-1 block">Alta conversión en Fan Zones</span>
+                    </div>
+                </div>
+
+                <!-- Sentiment Rate -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-tertiary/10 rounded-xl text-tertiary">
+                        <span class="material-symbols-outlined text-3xl">sentiment_satisfied</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Sentimiento de Marca</span>
+                        <h3 class="text-2xl font-bold text-tertiary">94.2%</h3>
+                        <span class="text-[10px] text-outline mt-1 block">Análisis de IA in-app</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Campañas Activas (Izquierda) -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="font-headline-md text-xl text-primary font-bold flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">campaign</span>
+                                Campañas Activas (Sección "Para Ti" en App de Fans)
+                            </h2>
+                            <a href="#campanas" class="text-xs font-bold text-sponsor-accent hover:underline flex items-center gap-0.5">Crear Campaña <span class="material-symbols-outlined text-[14px]">chevron_right</span></a>
+                        </div>
+                        
+                        <div class="space-y-4" id="dash-campaigns-list">
+                            <!-- Populated dynamically by js -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audiencia Impactada (Derecha) -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h2 class="font-headline-md text-xl text-primary font-bold mb-6">Audiencia Impactada</h2>
+                    
+                    <div class="space-y-4 flex-1 justify-center flex flex-col">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>Norteamérica (México/Canadá/EUA)</span>
+                                <span>60%</span>
+                            </div>
+                            <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                                <div class="h-full bg-primary w-[60%]"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>Latinoamérica</span>
+                                <span>25%</span>
+                            </div>
+                            <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                                <div class="h-full bg-secondary w-[25%]"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>Europa y Resto del Mundo</span>
+                                <span>15%</span>
+                            </div>
+                            <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                                <div class="h-full bg-sponsor-accent w-[15%]"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface p-4 rounded-2xl border border-outline-variant/20 text-center mt-6">
+                        <span class="text-[10px] text-outline uppercase font-bold tracking-wider block mb-1">Total Impactados Estimados</span>
+                        <span class="text-lg font-bold text-primary">724,310 aficionados</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 2: GESTIÓN DE CAMPAÑAS (#campanas) -->
+        <!-- ======================================================== -->
+        <section id="view-campanas" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-sponsor-accent font-bold tracking-tight">Gestión de Campañas</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-sponsor-accent">campaign</span>
+                        Crea ofertas exclusivas, cupones digitales y experiencias para los asistentes del torneo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Formulario Nueva Campaña (Izquierda) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    
+                    <h3 class="font-headline-md text-lg text-primary font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">add_box</span>
+                        Nueva Activación/Campaña
+                    </h3>
+
+                    <form onsubmit="handleNewCampaign(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Título de la Oferta</label>
+                            <input id="camp-title" type="text" placeholder="Ej. Powerade Gratis en Sector 110" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Categoría del Beneficio</label>
+                            <select id="camp-type" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                                <option value="Bebidas">Bebida / Refresco Gratis</option>
+                                <option value="Descuentos">Descuento en Alimentos / Tienda</option>
+                                <option value="Experiencias">Entrada a Fan Experience</option>
+                                <option value="Sorteos">Sorteo Especial</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Audiencia Objetivo (Target)</label>
+                            <select id="camp-target" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                                <option value="Aficionados en el Estadio">Aficionados ingresando al Estadio Azteca</option>
+                                <option value="Usuarios con 3+ boletos">Usuarios con 3+ boletos en Billetera</option>
+                                <option value="Fans en Fan Zone Centro">Público de la Fan Zone del Centro</option>
+                                <option value="Viajeros de Aeropuerto">Viajeros internacionales llegando a la sede</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Duración de la Oferta</label>
+                            <select id="camp-duration" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                                    <option value="Termina en 2 horas">2 Horas (Flash)</option>
+                                    <option value="Termina en 6 horas">6 Horas (Pre/Durante el partido)</option>
+                                    <option value="Termina el 19 Jul">Durante toda la Fase de Grupos</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="w-full brand-gradient text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all active:scale-95 shadow-md">
+                            <span class="material-symbols-outlined">send</span> Publicar en Sección "Para Ti"
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Historial y Listado (Derecha) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">list_alt</span>
+                        Inventario Completo de Campañas
+                    </h3>
+                    
+                    <div class="space-y-4 flex-1 overflow-y-auto max-h-[500px]" id="campaign-inventory-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 3: ANALYTICS (#analytics) -->
+        <!-- ======================================================== -->
+        <section id="view-analytics" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-sponsor-accent font-bold tracking-tight">Analítica de Marca y ROI</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-sponsor-accent">analytics</span>
+                        Reportes de rendimiento en vivo, redenciones de cupones y simulación de picos de tráfico.
+                    </p>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button onclick="simulateTrafficSpike()" class="bg-[#004788] text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">bolt</span> Simular Pico de Tránsito
+                    </button>
+                    <button onclick="exportAnalyticsReport()" class="bg-white border border-outline-variant text-on-surface-variant hover:bg-surface-container px-4 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Exportar Reporte
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Gráfica de Redenciones (Izquierda) -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">show_chart</span>
+                        Curva de Redención de Cupones por Hora (11 Jun)
+                    </h3>
+                    
+                    <div class="flex-1 bg-surface-container-low rounded-2xl p-6 flex flex-col items-center justify-center min-h-[300px] relative">
+                        <!-- Custom SVG Chart -->
+                        <svg viewBox="0 0 500 200" class="w-full max-w-[600px] h-auto">
+                            <!-- Grid lines -->
+                            <line x1="40" y1="20" x2="480" y2="20" stroke="#ecedf5" stroke-width="1" />
+                            <line x1="40" y1="60" x2="480" y2="60" stroke="#ecedf5" stroke-width="1" />
+                            <line x1="40" y1="100" x2="480" y2="100" stroke="#ecedf5" stroke-width="1" />
+                            <line x1="40" y1="140" x2="480" y2="140" stroke="#ecedf5" stroke-width="1" />
+                            <line x1="40" y1="180" x2="480" y2="180" stroke="#c2c6d3" stroke-width="1.5" />
+                            
+                            <!-- X Axis Labels -->
+                            <text x="40" y="195" font-size="8" fill="#727783">14:00</text>
+                            <text x="120" y="195" font-size="8" fill="#727783">15:00</text>
+                            <text x="200" y="195" font-size="8" fill="#727783">16:00</text>
+                            <text x="280" y="195" font-size="8" fill="#727783">17:00</text>
+                            <text x="360" y="195" font-size="8" fill="#727783">18:00</text>
+                            <text x="440" y="195" font-size="8" fill="#727783">19:00</text>
+
+                            <!-- Y Axis Labels -->
+                            <text x="10" y="25" font-size="8" fill="#727783">10k</text>
+                            <text x="10" y="65" font-size="8" fill="#727783">7.5k</text>
+                            <text x="10" y="105" font-size="8" fill="#727783">5k</text>
+                            <text x="10" y="145" font-size="8" fill="#727783">2.5k</text>
+                            <text x="15" y="183" font-size="8" fill="#727783">0</text>
+
+                            <!-- Data Line (Coca-Cola Redemptions) -->
+                            <path d="M 40,180 Q 80,170 120,150 T 200,100 T 280,40 T 360,90 T 440,160" fill="none" stroke="#C8902A" stroke-width="3" stroke-linecap="round" class="chart-line" />
+                            
+                            <!-- Data Line 2 (Powerade) -->
+                            <path d="M 40,180 Q 80,175 120,165 T 200,140 T 280,90 T 360,110 T 440,170" fill="none" stroke="#004788" stroke-width="2" stroke-dasharray="3,3" stroke-linecap="round" class="chart-line" />
+                        </svg>
+                        
+                        <!-- Mini Legend -->
+                        <div class="flex gap-4 mt-4 text-[10px] font-bold">
+                            <div class="flex items-center gap-1"><div class="w-3 h-0.5 bg-sponsor-accent border-2 border-sponsor-accent"></div> Coca-Cola Ofertas</div>
+                            <div class="flex items-center gap-1"><div class="w-3 h-0.5 bg-primary border-t-2 border-dashed border-primary"></div> Powerade Cupones</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de ROI en Detalle (Derecha) -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">show_chart</span>
+                            Análisis Financiero de Campaña
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-surface p-4 rounded-2xl border border-outline-variant/20">
+                                <span class="text-[10px] text-outline uppercase font-bold block mb-1">Costo de Conversión Promedio (CAC)</span>
+                                <p class="text-xl font-bold text-on-surface">$0.32 USD <span class="text-xs text-tertiary font-bold ml-1">(-12% vs mundial anterior)</span></p>
+                            </div>
+                            
+                            <div class="bg-surface p-4 rounded-2xl border border-outline-variant/20">
+                                <span class="text-[10px] text-outline uppercase font-bold block mb-1">Ingreso de Venta Cruzada por Canje</span>
+                                <p class="text-xl font-bold text-on-surface">$6.80 USD</p>
+                                <span class="text-[10px] text-outline block mt-1">El fan compra snacks al canjear su refresco gratis</span>
+                            </div>
+
+                            <div class="bg-tertiary/10 p-4 rounded-2xl border border-tertiary/20 flex items-center gap-3">
+                                <span class="material-symbols-outlined text-tertiary text-3xl">savings</span>
+                                <div>
+                                    <span class="text-[10px] text-tertiary font-bold uppercase block">Retorno Neto Proyectado</span>
+                                    <p class="text-lg font-bold text-tertiary">$302,400 USD</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-[10px] text-outline text-center mt-6">Basado en 45,200 redenciones validadas en puntos de venta.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 4: ACTIVACIONES (#activaciones) -->
+        <!-- ======================================================== -->
+        <section id="view-activaciones" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-sponsor-accent font-bold tracking-tight">Puntos de Experiencia en Sede</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-sponsor-accent">stars</span>
+                        Monitoreo de afluencia, personal en stand y tiempos de espera en las activaciones físicas de marca.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid de Activaciones -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Tarjeta Stand 1 -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm relative overflow-hidden flex flex-col justify-between h-[360px]">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-[#bc0005] text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase">Puerta 3 - Exterior</span>
+                            <span class="text-xs font-bold text-tertiary flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-tertiary"></span> Activo</span>
+                        </div>
+                        <h3 class="font-headline-md text-lg text-primary font-bold mb-2">Coca-Cola Fan Experience</h3>
+                        <p class="text-xs text-on-surface-variant mb-4">Cabina de fotos 360 con el Trofeo Oficial FIFA, juegos interactivos de penales y sampling de refrescos.</p>
+                        
+                        <div class="grid grid-cols-2 gap-2 bg-surface p-3 rounded-2xl border border-outline-variant/20 text-center mb-4">
+                            <div>
+                                <span class="text-[9px] text-outline block uppercase">Tiempo Espera</span>
+                                <span class="text-sm font-bold text-secondary" id="act-1-wait">8 min</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-outline block uppercase">Staff Activo</span>
+                                <span class="text-sm font-bold text-on-surface">14 promotores</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="increaseActivationWait(1)" class="flex-1 bg-surface-container hover:bg-outline-variant/30 text-on-surface py-2 rounded-xl text-[10px] font-bold transition-all">Simular Fila Alta</button>
+                        <button onclick="resetActivationWait(1)" class="flex-1 bg-surface border border-outline hover:bg-surface-container text-on-surface-variant py-2 rounded-xl text-[10px] font-bold transition-all">Restablecer</button>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Stand 2 -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm relative overflow-hidden flex flex-col justify-between h-[360px]">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-[#004788] text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase">Sector 110 - Interior</span>
+                            <span class="text-xs font-bold text-tertiary flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-tertiary"></span> Activo</span>
+                        </div>
+                        <h3 class="font-headline-md text-lg text-primary font-bold mb-2">Powerade Hydration Hub</h3>
+                        <p class="text-xs text-on-surface-variant mb-4">Puntos de hidratación interactivos con dispensadores inteligentes para botellas ecológicas de aficionados.</p>
+                        
+                        <div class="grid grid-cols-2 gap-2 bg-surface p-3 rounded-2xl border border-outline-variant/20 text-center mb-4">
+                            <div>
+                                <span class="text-[9px] text-outline block uppercase">Tiempo Espera</span>
+                                <span class="text-sm font-bold text-tertiary" id="act-2-wait">3 min</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-outline block uppercase">Staff Activo</span>
+                                <span class="text-sm font-bold text-on-surface">6 promotores</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="increaseActivationWait(2)" class="flex-1 bg-surface-container hover:bg-outline-variant/30 text-on-surface py-2 rounded-xl text-[10px] font-bold transition-all">Simular Fila Alta</button>
+                        <button onclick="resetActivationWait(2)" class="flex-1 bg-surface border border-outline hover:bg-surface-container text-on-surface-variant py-2 rounded-xl text-[10px] font-bold transition-all">Restablecer</button>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Stand 3 -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm relative overflow-hidden flex flex-col justify-between h-[360px]">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-sponsor-accent text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase">Sector 214 - Preferente</span>
+                            <span class="text-xs font-bold text-[#ffb400] flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-[#ffb400] animate-pulse"></span> En Pausa</span>
+                        </div>
+                        <h3 class="font-headline-md text-lg text-primary font-bold mb-2">Coca-Cola Hospitality Suite</h3>
+                        <p class="text-xs text-on-surface-variant mb-4">Mesa de catering y área de descanso exclusivo para invitados VIP, patrocinadores y prensa acreditada.</p>
+                        
+                        <div class="grid grid-cols-2 gap-2 bg-surface p-3 rounded-2xl border border-outline-variant/20 text-center mb-4">
+                            <div>
+                                <span class="text-[9px] text-outline block uppercase">Tiempo Espera</span>
+                                <span class="text-sm font-bold text-secondary" id="act-3-wait">12 min</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] text-outline block uppercase">Staff Activo</span>
+                                <span class="text-sm font-bold text-on-surface">8 promotores</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="increaseActivationWait(3)" class="flex-1 bg-surface-container hover:bg-outline-variant/30 text-on-surface py-2 rounded-xl text-[10px] font-bold transition-all">Simular Fila Alta</button>
+                        <button onclick="resetActivationWait(3)" class="flex-1 bg-surface border border-outline hover:bg-surface-container text-on-surface-variant py-2 rounded-xl text-[10px] font-bold transition-all">Restablecer</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 5: BENEFICIOS Y CUPONES (#beneficios) -->
+        <!-- ======================================================== -->
+        <section id="view-beneficios" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-sponsor-accent font-bold tracking-tight">Redención de Beneficios y Cupones</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-sponsor-accent">card_giftcard</span>
+                        Consola de validación de cupones para cajeros y puntos de venta del estadio.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Consola de Validación de Código (Izquierda) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm relative overflow-hidden flex flex-col justify-between min-h-[380px]">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    
+                    <div>
+                        <h3 class="font-headline-md text-lg text-primary font-bold mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">qr_code_scanner</span>
+                            Validar Cupón de Fan
+                        </h3>
+
+                        <form onsubmit="handleValidateCoupon(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Código del Cupón</label>
+                                <input id="coupon-code-input" type="text" placeholder="Ej. COKE-FREE26" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-mono font-bold outline-none text-primary uppercase" required>
+                            </div>
+
+                            <button type="submit" class="w-full brand-gradient text-white py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all active:scale-95 shadow-md">
+                                <span class="material-symbols-outlined">verified</span> Verificar y Canjear
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Botones de códigos de prueba rápidos -->
+                    <div class="border-t border-outline-variant/20 pt-4 mt-6">
+                        <span class="text-[10px] text-outline font-bold uppercase tracking-wider block mb-2">Códigos de Prueba Rápidos</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="fillCouponCode('COKE-FREE26')" class="bg-surface hover:bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[10px] px-2.5 py-1.5 rounded-lg transition-colors font-mono font-bold">COKE-FREE26</button>
+                            <button onclick="fillCouponCode('POWER-HALF')" class="bg-surface hover:bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[10px] px-2.5 py-1.5 rounded-lg transition-colors font-mono font-bold">POWER-HALF</button>
+                            <button onclick="fillCouponCode('FIFA-CAP')" class="bg-surface hover:bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[10px] px-2.5 py-1.5 rounded-lg transition-colors font-mono font-bold">FIFA-CAP</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historial de Redenciones / Estado (Derecha) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+                            Redenciones Recientes (Terminal de Concesiones)
+                        </h3>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-outline-variant/40 text-outline uppercase font-bold text-[10px] tracking-wider">
+                                        <th class="py-3 px-2">Hora</th>
+                                        <th class="py-3 px-2">Código</th>
+                                        <th class="py-3 px-2">Descripción</th>
+                                        <th class="py-3 px-2 text-right">Resultado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-redemptions-tbody">
+                                    <tr class="border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors">
+                                        <td class="py-2.5 px-2 text-on-surface-variant">18:54:12</td>
+                                        <td class="py-2.5 px-2 font-mono font-bold">#COKE-FREE26</td>
+                                        <td class="py-2.5 px-2">1 Coca-Cola Sin Azúcar 500ml</td>
+                                        <td class="py-2.5 px-2 text-right font-bold text-tertiary">CANJEADO</td>
+                                    </tr>
+                                    <tr class="border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors">
+                                        <td class="py-2.5 px-2 text-on-surface-variant">18:48:04</td>
+                                        <td class="py-2.5 px-2 font-mono font-bold">#POWER-HALF</td>
+                                        <td class="py-2.5 px-2">50% desc. Segundo Powerade</td>
+                                        <td class="py-2.5 px-2 text-right font-bold text-tertiary">CANJEADO</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-container-low p-4 rounded-2xl border border-outline-variant/20 flex justify-between items-center text-xs mt-6">
+                        <span class="text-on-surface-variant">Total redenciones en este terminal:</span>
+                        <span class="font-bold text-primary" id="terminal-redemptions-count">2 cupones</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- JS del Sponsor -->
+    <script>
+        // ========================================================
+        // ENRUTADOR BASADO EN HASHES
+        // ========================================================
+        var viewSections = {
+            '': 'view-dashboard',
+            '#': 'view-dashboard',
+            '#dashboard': 'view-dashboard',
+            '#campanas': 'view-campanas',
+            '#analytics': 'view-analytics',
+            '#activaciones': 'view-activaciones',
+            '#beneficios': 'view-beneficios'
+        };
+
+        function switchViews() {
+            var hash = window.location.hash || '#dashboard';
+            var targetId = viewSections[hash] || 'view-dashboard';
+
+            document.querySelectorAll('.view-section').forEach(function(sec) {
+                sec.classList.remove('active');
+            });
+
+            var targetSec = document.getElementById(targetId);
+            if (targetSec) {
+                targetSec.classList.add('active');
+            }
+
+            updateNavbarActiveLink();
+        }
+
+        function updateNavbarActiveLink() {
+            var currentHash = window.location.hash || '#dashboard';
+            
+            // Sync desktop links
+            document.querySelectorAll('#fn-links .fn-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if (currentHash === '#dashboard' && href === 'code_patrocinadores.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#dashboard') {
+                    isTarget = true;
+                }
+                
+                if (isTarget) {
+                    link.classList.add('fn-active');
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.classList.remove('fn-active');
+                    link.setAttribute('aria-current', 'false');
+                }
+            });
+
+            // Sync mobile links
+            document.querySelectorAll('#fn-mobile .fn-mob-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if (currentHash === '#dashboard' && href === 'code_patrocinadores.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#dashboard') {
+                    isTarget = true;
+                }
+
+                if (isTarget) {
+                    link.style.background = 'rgba(200, 144, 42, 0.1)';
+                    link.style.color = '#C8902A';
+                    link.style.fontWeight = 'bold';
+                } else {
+                    link.style.background = '';
+                    link.style.color = '';
+                    link.style.fontWeight = '';
+                }
+            });
+        }
+
+        window.addEventListener('hashchange', switchViews);
+        window.addEventListener('load', function() {
+            setTimeout(switchViews, 100);
+        });
+
+        // ========================================================
+        // WEB AUDIO API - EFECTOS DE SONIDO SINTETIZADOS
+        // ========================================================
+        function playSynthesizedSound(type) {
+            try {
+                var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (type === 'success') {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    osc.start();
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'error') {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(130, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.45);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.5);
+                } else if (type === 'chime') {
+                    var now = ctx.currentTime;
+                    var notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach(function(freq, index) {
+                        var osc = ctx.createOscillator();
+                        var gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                        gain.gain.setValueAtTime(0.06, now + index * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.2);
+                        osc.start(now + index * 0.08);
+                        osc.stop(now + index * 0.08 + 0.25);
+                    });
+                }
+            } catch(e) {
+                console.log("AudioContext blocked or not supported", e);
+            }
+        }
+
+        // ========================================================
+        // GESTIÓN DE CAMPAÑAS
+        // ========================================================
+        var campaignsList = [
+            { id: 'CAMP-91', title: 'Bebida Gratis en Fan Zone CDMX', type: 'Bebidas', target: 'Aficionados en el Estadio', duration: 'Termina en 2 horas', status: 'Activa' },
+            { id: 'CAMP-92', title: 'Sorteo VIP Final 2026', type: 'Sorteos', target: 'Usuarios con 3+ boletos', duration: 'Termina el 19 Jul', status: 'Activa' },
+            { id: 'CAMP-93', title: 'Gorra Oficial por compras $30 USD', type: 'Descuentos', target: 'Fans en Fan Zone Centro', duration: 'Termina el 19 Jul', status: 'En Pausa' }
+        ];
+
+        function renderCampaigns() {
+            var dashContainer = document.getElementById('dash-campaigns-list');
+            var invContainer = document.getElementById('campaign-inventory-list');
+
+            if (dashContainer) {
+                dashContainer.innerHTML = '';
+                var activeCamps = campaignsList.filter(function(c) { return c.status === 'Activa'; });
+                
+                activeCamps.forEach(function(c) {
+                    var icon = c.type === 'Bebidas' ? 'local_drink' : (c.type === 'Sorteos' ? 'stars' : 'confirmation_number');
+                    var div = document.createElement('div');
+                    div.className = 'flex items-center justify-between p-4 border border-outline-variant/20 rounded-2xl bg-surface';
+                    div.innerHTML = 
+                        '<div class="flex items-center gap-4">' +
+                            '<div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">' +
+                                '<span class="material-symbols-outlined">' + icon + '</span>' +
+                            '</div>' +
+                            '<div>' +
+                                '<p class="font-bold text-sm text-on-surface">' + c.title + '</p>' +
+                                '<p class="text-[10px] text-on-surface-variant">Filtro: ' + c.target + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="text-right">' +
+                            '<p class="font-bold text-xs text-tertiary">Activa</p>' +
+                            '<p class="text-[10px] text-outline">' + c.duration + '</p>' +
+                        '</div>';
+                    dashContainer.appendChild(div);
+                });
+            }
+
+            if (invContainer) {
+                invContainer.innerHTML = '';
+                campaignsList.forEach(function(c) {
+                    var icon = c.type === 'Bebidas' ? 'local_drink' : (c.type === 'Sorteos' ? 'stars' : 'confirmation_number');
+                    
+                    var badgeStyle = c.status === 'Activa' ? 'bg-tertiary/10 text-tertiary border-tertiary' : 'bg-[#ffb400]/20 text-[#bc0005] border-[#ffb400]';
+                    
+                    var card = document.createElement('div');
+                    card.className = 'p-4 border border-outline-variant/20 bg-white rounded-2xl shadow-sm flex items-center justify-between hover:border-sponsor-accent/35 transition-colors';
+                    card.innerHTML = 
+                        '<div class="flex items-center gap-4">' +
+                            '<div class="w-12 h-12 rounded-xl bg-sponsor-accent/10 flex items-center justify-center text-sponsor-accent">' +
+                                '<span class="material-symbols-outlined">' + icon + '</span>' +
+                            '</div>' +
+                            '<div>' +
+                                '<p class="font-bold text-sm text-on-surface">' + c.title + '</p>' +
+                                '<p class="text-[10px] text-outline-variant">ID: ' + c.id + ' · Destinatarios: ' + c.target + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-3">' +
+                            '<div class="text-right">' +
+                                '<span class="text-xs px-2 py-0.5 rounded border ' + badgeStyle + '">' + c.status + '</span>' +
+                                '<p class="text-[9px] text-outline mt-1">' + c.duration + '</p>' +
+                            '</div>' +
+                            '<button onclick="toggleCampaignStatus(\'' + c.id + '\')" class="bg-surface hover:bg-surface-container border border-outline px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all">' +
+                                (c.status === 'Activa' ? 'Pausar' : 'Activar') +
+                            '</button>' +
+                        '</div>';
+                    invContainer.appendChild(card);
+                });
+            }
+        }
+
+        function handleNewCampaign(e) {
+            e.preventDefault();
+            var title = document.getElementById('camp-title').value;
+            var type = document.getElementById('camp-type').value;
+            var target = document.getElementById('camp-target').value;
+            var duration = document.getElementById('camp-duration').value;
+
+            var newC = {
+                id: 'CAMP-' + Math.floor(100 + Math.random() * 900),
+                title: title,
+                type: type,
+                target: target,
+                duration: duration,
+                status: 'Activa'
+            };
+
+            campaignsList.unshift(newC);
+            playSynthesizedSound('chime');
+            showToast('✅ Campaña publicada en la aplicación oficial.', 'success');
+            
+            renderCampaigns();
+            document.getElementById('camp-title').value = '';
+        }
+
+        function toggleCampaignStatus(id) {
+            var c = campaignsList.find(function(item) { return item.id === id; });
+            if (c) {
+                c.status = c.status === 'Activa' ? 'En Pausa' : 'Activa';
+                playSynthesizedSound('success');
+                showToast('Estado de campaña actualizado', 'info');
+                renderCampaigns();
+            }
+        }
+
+        // ========================================================
+        // ANALYTICS & SIMULADOR DE TRAFICO
+        // ========================================================
+        var mockImpressions = 1240310;
+        var mockRedemptions = 45200;
+
+        function simulateTrafficSpike() {
+            playSynthesizedSound('chime');
+            showToast('Simulando pico de tráfico en Fan Zones...', 'info');
+
+            var steps = 10;
+            var currentStep = 0;
+
+            var interval = setInterval(function() {
+                mockImpressions += Math.floor(Math.random() * 12000) + 4000;
+                mockRedemptions += Math.floor(Math.random() * 400) + 150;
+
+                var imp = document.getElementById('kpi-impressions');
+                var red = document.getElementById('kpi-redemptions');
+                if (imp) imp.textContent = (mockImpressions / 1000000).toFixed(2) + 'M';
+                if (red) red.textContent = mockRedemptions.toLocaleString();
+
+                currentStep++;
+                if (currentStep >= steps) {
+                    clearInterval(interval);
+                    showToast('Pico de tránsito completado. Redenciones incrementadas.', 'success');
+                }
+            }, 250);
+        }
+
+        function exportAnalyticsReport() {
+            playSynthesizedSound('success');
+            showToast('Exportando reporte de ROI y Conversiones a Excel...', 'info');
+        }
+
+        // ========================================================
+        // ACTIVACIONES - TIEMPOS DE ESPERA
+        // ========================================================
+        function increaseActivationWait(id) {
+            playSynthesizedSound('warning');
+            var wait = document.getElementById('act-' + id + '-wait');
+            if (wait) {
+                wait.textContent = '25 min';
+                wait.className = 'text-sm font-bold text-secondary animate-pulse';
+                showToast('Alerta: Fila larga reportada en Stand ' + id + '.', 'error');
+            }
+        }
+
+        function resetActivationWait(id) {
+            playSynthesizedSound('success');
+            var wait = document.getElementById('act-' + id + '-wait');
+            var defTimes = { 1: '8 min', 2: '3 min', 3: '12 min' };
+            var colorClasses = { 1: 'text-secondary', 2: 'text-tertiary', 3: 'text-secondary' };
+            if (wait) {
+                wait.textContent = defTimes[id];
+                wait.className = 'text-sm font-bold ' + colorClasses[id];
+                showToast('Fila del Stand ' + id + ' restablecida.', 'success');
+            }
+        }
+
+        // ========================================================
+        // VALIDADOR DE BENEFICIOS Y CUPONES
+        // ========================================================
+        var terminalCount = 2;
+        var validCoupons = {
+            'COKE-FREE26': '1 Coca-Cola Sin Azúcar 500ml',
+            'POWER-HALF': '50% desc. Segundo Powerade',
+            'FIFA-CAP': 'Gorra Oficial FIFA 2026'
+        };
+
+        function fillCouponCode(code) {
+            document.getElementById('coupon-code-input').value = code;
+            playSynthesizedSound('success');
+        }
+
+        function handleValidateCoupon(e) {
+            e.preventDefault();
+            var input = document.getElementById('coupon-code-input');
+            var code = input.value.trim().toUpperCase();
+
+            if (!code) return;
+
+            var desc = validCoupons[code];
+
+            if (desc) {
+                playSynthesizedSound('success');
+                showToast('✅ CUPÓN VÁLIDO: ' + desc, 'success');
+                
+                terminalCount++;
+                document.getElementById('terminal-redemptions-count').textContent = terminalCount + ' cupones';
+
+                // Add to table
+                var tbody = document.getElementById('recent-redemptions-tbody');
+                var timestamp = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                var tr = document.createElement('tr');
+                tr.className = 'border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors opacity-0 translate-x-[-15px] transition-all duration-300';
+                tr.innerHTML = 
+                    '<td class="py-2.5 px-2 text-on-surface-variant">' + timestamp + '</td>' +
+                    '<td class="py-2.5 px-2 font-mono font-bold">#' + code + '</td>' +
+                    '<td class="py-2.5 px-2">' + desc + '</td>' +
+                    '<td class="py-2.5 px-2 text-right font-bold text-tertiary">CANJEADO</td>';
+                
+                tbody.insertBefore(tr, tbody.firstChild);
+                setTimeout(function() {
+                    tr.classList.remove('opacity-0', 'translate-x-[-15px]');
+                }, 50);
+
+                if (tbody.children.length > 5) {
+                    tbody.lastElementChild.remove();
+                }
+
+                // Increment redemptions counter on dashboard slightly
+                mockRedemptions++;
+                var redKPI = document.getElementById('kpi-redemptions');
+                if (redKPI) redKPI.textContent = mockRedemptions.toLocaleString();
+
+            } else {
+                playSynthesizedSound('error');
+                showToast('❌ CÓDIGO INVÁLIDO O YA UTILIZADO', 'error');
+            }
+
+            input.value = '';
+        }
+
+        // ========================================================
+        // INICIALIZADOR GENERAL
+        // ========================================================
+        window.addEventListener('DOMContentLoaded', function() {
+            renderCampaigns();
+        });
+
+    </script>
+</body>
+</html>

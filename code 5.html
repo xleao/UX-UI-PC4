@@ -1,0 +1,445 @@
+<!DOCTYPE html><html class="light" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>FIFA 2026™ | Acceso y Check-in</title>
+<script src="auth.js"></script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#f2f3fb",
+                    "on-primary": "#ffffff",
+                    "surface-tint": "#095eaf",
+                    "tertiary-fixed": "#7ffc99",
+                    "primary-fixed-dim": "#a7c8ff",
+                    "on-tertiary-container": "#75f290",
+                    "inverse-surface": "#2e3036",
+                    "error": "#ba1a1a",
+                    "tertiary-container": "#006e2f",
+                    "on-secondary": "#ffffff",
+                    "primary-container": "#0b5fb0",
+                    "primary": "#004788",
+                    "on-error": "#ffffff",
+                    "on-primary-container": "#c6daff",
+                    "surface-container-high": "#e7e8ef",
+                    "outline": "#727783",
+                    "on-secondary-container": "#fffbff",
+                    "on-background": "#191c21",
+                    "secondary-fixed": "#ffdad5",
+                    "surface-container-lowest": "#ffffff",
+                    "outline-variant": "#c2c6d3",
+                    "inverse-on-surface": "#eff0f8",
+                    "error-container": "#ffdad6",
+                    "surface": "#f9f9ff",
+                    "background": "#f9f9ff",
+                    "surface-container-highest": "#e1e2e9",
+                    "on-surface": "#191c21",
+                    "primary-fixed": "#d5e3ff",
+                    "on-primary-fixed-variant": "#004788",
+                    "on-secondary-fixed": "#410000",
+                    "surface-bright": "#f9f9ff",
+                    "on-error-container": "#93000a",
+                    "tertiary": "#005322",
+                    "on-surface-variant": "#424751",
+                    "on-tertiary": "#ffffff",
+                    "tertiary-fixed-dim": "#62df7f",
+                    "surface-variant": "#e1e2e9",
+                    "inverse-primary": "#a7c8ff",
+                    "on-tertiary-fixed-variant": "#005321",
+                    "surface-container": "#ecedf5",
+                    "secondary-container": "#e3241a",
+                    "secondary-fixed-dim": "#ffb4a9",
+                    "on-primary-fixed": "#001c3b",
+                    "on-tertiary-fixed": "#002109",
+                    "on-secondary-fixed-variant": "#930003",
+                    "surface-dim": "#d8dae1",
+                    "secondary": "#bc0005"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "margin-desktop": "40px",
+                    "margin-mobile": "16px",
+                    "gutter": "24px",
+                    "base": "8px",
+                    "xs": "4px",
+                    "lg": "24px",
+                    "xl": "32px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Sora"],
+                    "headline-lg": ["Sora"],
+                    "display-26": ["Sora"],
+                    "label-sm": ["Noto Sans"],
+                    "body-md": ["Noto Sans"],
+                    "body-lg": ["Noto Sans"],
+                    "headline-md": ["Sora"],
+                    "label-md": ["Noto Sans"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "display-26": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "label-sm": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #f4f7fb;
+            color: #191c21;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .scanning-line {
+            height: 2px;
+            background: #11A14A;
+            box-shadow: 0 0 15px 2px #11A14A;
+            position: absolute;
+            width: 100%;
+            z-index: 10;
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .glass-panel {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        }
+        /* Light-theme overrides: fix white text on white glass-panel cards */
+        .glass-panel [class*="text-white"] { color: #374151 !important; }
+        /* Re-allow white text inside the black scanner area */
+        .bg-black [class*="text-white"],
+        [class*="bg-black"] [class*="text-white"],
+        [class*="bg-black\/"] [class*="text-white"] { color: white !important; }
+        /* Waiting state card: was bg-white/5 on dark, now proper light card */
+        #waiting { background: #f9fafb; border-color: #e5e7eb; }
+        /* Toggle button container */
+        .glass-panel .bg-white\/10 { background: #f3f4f6 !important; }
+
+        .la-ola-accent {
+            background: linear-gradient(90deg, #004788 0%, #11A14A 100%);
+            height: 4px;
+            width: 100%;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased">
+<!-- TopAppBar Mapping -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface/10 backdrop-blur-md border-b border-white/10 shadow-sm">
+<div class="flex items-center gap-4 shrink-0 transition-all duration-300">
+<span class="font-headline-md text-headline-md font-bold text-white tracking-tight whitespace-nowrap">FIFA 2026™</span>
+<span class="hidden md:block h-6 w-px bg-white/20"></span>
+<span class="hidden md:block font-label-md text-label-md text-white/70 uppercase tracking-widest whitespace-nowrap">Portal de Acceso</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<nav class="flex items-center gap-6">
+<a class="text-white border-b-2 border-primary font-bold pb-1 font-label-md text-label-md" href="code 5.html">Acceso</a>
+<a class="text-white/60 hover:text-white transition-colors font-label-md text-label-md" href="code.html">Partidos</a>
+<a class="text-white/60 hover:text-white transition-colors font-label-md text-label-md" href="code 4.html">Entradas</a>
+</nav>
+<div class="flex items-center gap-4">
+<a href="code 8.html" class="p-2 rounded-full hover:bg-white/10 transition-all text-white active:scale-95 duration-150 ease-in-out block">
+<span class="material-symbols-outlined">notifications</span>
+</a>
+<a href="code 9.html" class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center border border-white/20 block hover:opacity-80 transition-all">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+</a>
+</div>
+</div>
+</header>
+<main class="min-h-screen pt-24 pb-12 px-margin-mobile md:px-margin-desktop flex flex-col items-center">
+<div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Side: Scanner & Verification -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<!-- Main Scanner Container -->
+<div class="relative glass-panel rounded-3xl overflow-hidden shadow-2xl border border-white/5" style="transform: perspective(1000px) rotateX(-0.857422deg) rotateY(-0.676562deg);">
+<div class="la-ola-accent"></div>
+<div class="p-8">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-white mb-1">Verificación de Identidad</h1>
+<p class="text-white/60 font-body-md text-body-md">Por favor, sitúe su rostro o código QR dentro del marco.</p>
+</div>
+<!-- Toggle Interface -->
+<div class="bg-white/10 p-1 rounded-full flex gap-1">
+<button class="px-6 py-2 rounded-full bg-white text-primary font-bold text-label-md transition-all" id="faceBtn">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">face</span> Reconocimiento
+                                    </span>
+</button>
+<button class="px-6 py-2 rounded-full text-gray-500 hover:text-primary font-bold text-label-md transition-all" id="qrBtn">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span> Código QR
+                                    </span>
+</button>
+</div>
+</div>
+<!-- Scanner Frame -->
+<div class="relative w-full aspect-[4/3] max-h-[500px] bg-black rounded-2xl border-4 border-white/10 overflow-hidden flex items-center justify-center">
+<!-- Background Placeholder Video/Sim -->
+<div class="absolute inset-0 z-0 opacity-40 overflow-hidden">
+<img class="w-full h-full object-cover grayscale opacity-30" data-alt="A cinematic, low-angle view of a modern security camera lens with soft reflections of a crowd in a futuristic stadium tunnel. The atmosphere is professional and high-tech, using deep blues and cool tones with sharp focus. Subtle glowing interfaces overlay the lens, matching the FIFA 2026 brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAevzDP31BomhTGTBwi-uAGrrI9e-99h2oXrW-v3-6l8UxVsfwUahIV_1VPIDNORN8GiIV_o0_huFE092_96keKc0oreJgB222mkqBPHLR2XSf5UkD7wmezWeJtkkbkk2oghbsL1OsyhB5WNpj_GQfBNqsXBuqIxWj6LB9zM5kDCi8a9vI0nB3xVvglrtWVTJ9bhFsAGwYG_jKQXBPq46TSo7ifqI2hFj4J1_bBzaRWVAiQTyt9H_7-vrSSPwMLY2JzV0RfsF4gc3s">
+</div>
+<!-- Scanning UI Layer -->
+<div class="absolute inset-0 z-20 flex items-center justify-center">
+<div class="relative w-72 h-72 md:w-80 md:h-80 border-2 border-white/30 rounded-[40px] flex items-center justify-center overflow-hidden transition-all duration-500" id="scannerFrame">
+<div class="scanning-line"></div>
+<!-- Corner Accents -->
+<div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-tertiary-fixed rounded-tl-xl"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-tertiary-fixed rounded-tr-xl"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-tertiary-fixed rounded-bl-xl"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-tertiary-fixed rounded-br-xl"></div>
+<div class="material-symbols-outlined text-white/20 text-8xl" id="statusIcon">face</div>
+</div>
+</div>
+<!-- Anti-fraud Watermark -->
+<div class="absolute bottom-4 left-0 w-full text-center z-30">
+<div class="inline-flex items-center gap-2 bg-black/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
+<span class="material-symbols-outlined text-tertiary-fixed text-[16px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="text-[10px] font-label-md tracking-widest text-white/80 uppercase">Sistema de Autenticidad Anti-Fraude Activo</span>
+</div>
+</div>
+</div>
+<!-- Messages Area -->
+<div class="mt-8">
+<div class="hidden flex items-center gap-4 p-4 bg-tertiary-container/30 border border-tertiary/50 rounded-2xl animate-in fade-in duration-500" id="confirmation">
+<div class="w-12 h-12 rounded-full bg-tertiary-fixed/20 flex items-center justify-center text-tertiary-fixed">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<div>
+<p class="font-headline-md text-[18px] text-tertiary-fixed leading-tight">Acceso Autorizado</p>
+<p class="text-white/70 text-label-md">Entrada permitida. Puerta A-24 desbloqueada.</p>
+</div>
+</div>
+<div class="hidden flex items-center gap-4 p-4 bg-secondary-container/20 border border-secondary/50 rounded-2xl" id="errorMsg">
+<div class="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center text-secondary-fixed">
+<span class="material-symbols-outlined">error</span>
+</div>
+<div>
+<p class="font-headline-md text-[18px] text-secondary-fixed leading-tight">Error de Identificación</p>
+<p class="text-white/70 text-label-md">Documento no válido o caducado. Contacte a soporte.</p>
+</div>
+</div>
+<div class="flex items-center gap-4 p-4 bg-white/5 border border-white/10 rounded-2xl" id="waiting">
+<div class="flex items-center justify-center">
+<div class="w-10 h-10 border-4 border-white/10 border-t-tertiary-fixed rounded-full animate-spin"></div>
+</div>
+<div>
+<p class="font-headline-md text-[18px] text-white leading-tight">Esperando entrada...</p>
+<p class="text-white/60 text-label-md">Por favor, mantenga la posición frente a la cámara.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<button class="glass-panel py-4 rounded-xl text-tertiary font-bold hover:bg-green-50 transition-all active:scale-95" id="simulateSuccess" style="transform: perspective(1000px) rotateX(-0.857422deg) rotateY(-0.676562deg);">Simular Éxito</button>
+<button class="glass-panel py-4 rounded-xl text-secondary font-bold hover:bg-red-50 transition-all active:scale-95" id="simulateFail" style="transform: perspective(1000px) rotateX(-0.857422deg) rotateY(-0.676562deg);">Simular Fallo</button>
+</div>
+</div>
+<!-- Right Side: Status & Meta Information -->
+<div class="lg:col-span-5 flex flex-col gap-6">
+<!-- Queue Status Card -->
+<div class="glass-panel rounded-3xl p-6 relative overflow-hidden group" style="transform: perspective(1000px) rotateX(-0.857422deg) rotateY(-0.676562deg);">
+<div class="shimmer absolute inset-0 opacity-10"></div>
+<div class="flex items-start justify-between mb-6">
+<div>
+<h2 class="font-headline-md text-headline-md text-white">Estado de Puerta</h2>
+<p class="text-white/50 text-label-md">Estadio Azteca • Ciudad de México</p>
+</div>
+<span class="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">Flujo Óptimo</span>
+</div>
+<div class="space-y-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">timer</span>
+</div>
+<div>
+<p class="text-white/60 text-[12px] font-label-md uppercase">Tiempo estimado de entrada</p>
+<p class="text-white text-2xl font-bold">2.5 min</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-white/60 text-[12px] font-label-md uppercase">En cola</p>
+<p class="text-white text-xl font-bold">~15 personas</p>
+</div>
+</div>
+<div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+<div class="bg-tertiary h-full w-[15%]"></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+<p class="text-white/50 text-[11px] font-bold uppercase mb-1">Puerta Principal</p>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></div>
+<span class="text-white font-bold">ACTIVA</span>
+</div>
+</div>
+<div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+<p class="text-white/50 text-[11px] font-bold uppercase mb-1">Control A24</p>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></div>
+<span class="text-white font-bold">DISPONIBLE</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Event Info Card -->
+<div class="glass-panel rounded-3xl overflow-hidden shadow-xl border border-white/5" style="transform: perspective(1000px) rotateX(-0.857422deg) rotateY(-0.676562deg);">
+<div class="relative h-48">
+<div class="absolute inset-0 bg-gradient-to-t from-[#001c3b] to-transparent z-10"></div>
+<img class="w-full h-full object-cover" data-alt="High-angle cinematic aerial photograph of a packed football stadium during sunset, capturing the dramatic long shadows and vibrant emerald green pitch. The lighting is warm and golden, reflecting the energy of a major world-class sporting event with a futuristic, clean aesthetic consistent with FIFA 2026." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlq1IcpRh1PR016kkDcQ2IDk31cJWoOts4nEXrwka8YZI1lDZ103JtYUbGwxoAqgXKp3fIG1k4JAmfUV-K2gXTtUu9hm5EZsGFaIi2CIhiRuuIoY6bfiBLiY4UDywzbFvwZonyWR1rnEDj3UAybq2pmT22CC5MSQQQgTO4xR5GPeOZVaqjvU1lrZm3-BrthAOEFIv2asPyffrf7PodEjaI2mCvd2mrkKdgDj9IH022cxaVnbJ2GRDvVbDgRgcQYjDV0n9g3LkQfwQ">
+<div class="absolute bottom-4 left-6 z-20" style="color:white!important">
+<span class="bg-primary px-3 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-tighter mb-2 inline-block">Próximo Partido</span>
+<h3 class="font-headline-md text-headline-md" style="color:white">México vs. Alemania</h3>
+<p style="color:rgba(255,255,255,.7)" class="font-label-md">Fase de Grupos • 18:00 Local</p>
+</div>
+</div>
+<div class="p-6">
+<div class="flex items-center gap-4 text-on-surface-variant font-body-md mb-6">
+<span class="material-symbols-outlined">stadium</span>
+<span class="">Asiento: Sector B-12 • Fila 4 • Butaca 18</span>
+</div>
+<button class="w-full bg-white text-primary font-bold py-4 rounded-2xl hover:bg-surface-container-low transition-all active:scale-[0.98]">
+                            Ver Detalles de la Entrada
+                        </button>
+</div>
+</div>
+<!-- Security Advisory -->
+<div class="p-4 rounded-2xl border border-outline-variant bg-surface-container-low flex gap-4">
+<span class="material-symbols-outlined text-primary">info</span>
+<p class="text-on-surface-variant text-[13px] leading-relaxed">
+                        Este sistema utiliza cifrado biométrico de punto a punto. Sus datos no son almacenados localmente y se eliminan automáticamente tras el check-in exitoso.
+                    </p>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+        const faceBtn = document.getElementById('faceBtn');
+        const qrBtn = document.getElementById('qrBtn');
+        const statusIcon = document.getElementById('statusIcon');
+        const scannerFrame = document.getElementById('scannerFrame');
+        
+        const waiting = document.getElementById('waiting');
+        const confirmation = document.getElementById('confirmation');
+        const errorMsg = document.getElementById('errorMsg');
+
+        const successBtn = document.getElementById('simulateSuccess');
+        const failBtn = document.getElementById('simulateFail');
+
+        faceBtn.addEventListener('click', () => {
+            faceBtn.classList.add('bg-white', 'text-primary');
+            faceBtn.classList.remove('text-white/60');
+            qrBtn.classList.remove('bg-white', 'text-primary');
+            qrBtn.classList.add('text-white/60');
+            statusIcon.innerText = 'face';
+            scannerFrame.style.borderRadius = '40px';
+        });
+
+        qrBtn.addEventListener('click', () => {
+            qrBtn.classList.add('bg-white', 'text-primary');
+            qrBtn.classList.remove('text-white/60');
+            faceBtn.classList.remove('bg-white', 'text-primary');
+            faceBtn.classList.add('text-white/60');
+            statusIcon.innerText = 'qr_code_scanner';
+            scannerFrame.style.borderRadius = '20px';
+        });
+
+        successBtn.addEventListener('click', () => {
+            waiting.classList.add('hidden');
+            errorMsg.classList.add('hidden');
+            confirmation.classList.remove('hidden');
+            scannerFrame.classList.remove('border-white/30', 'border-secondary');
+            scannerFrame.classList.add('border-tertiary-fixed');
+            setTimeout(() => {
+                resetUI();
+            }, 5000);
+        });
+
+        failBtn.addEventListener('click', () => {
+            waiting.classList.add('hidden');
+            confirmation.classList.add('hidden');
+            errorMsg.classList.remove('hidden');
+            scannerFrame.classList.remove('border-white/30', 'border-tertiary-fixed');
+            scannerFrame.classList.add('border-secondary');
+            setTimeout(() => {
+                resetUI();
+            }, 5000);
+        });
+
+        function resetUI() {
+            waiting.classList.remove('hidden');
+            confirmation.classList.add('hidden');
+            errorMsg.classList.add('hidden');
+            scannerFrame.classList.remove('border-tertiary-fixed', 'border-secondary');
+            scannerFrame.classList.add('border-white/30');
+        }
+
+        // Slight mouse parallax for the glass cards
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.glass-panel');
+            const x = e.clientX / window.innerWidth - 0.5;
+            const y = e.clientY / window.innerHeight - 0.5;
+            panels.forEach(panel => {
+                panel.style.transform = `perspective(1000px) rotateX(${y * 2}deg) rotateY(${x * 2}deg)`;
+            });
+        });
+
+    // Toast system
+    function showToast(msg, type='success') {
+      const icons = { success:'check_circle', error:'error', info:'info' };
+      const colors = { success:'#005322', error:'#bc0005', info:'#004788' };
+      const t = document.createElement('div');
+      t.style.cssText = `position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:16px;background:${colors[type]};color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.3);transition:all 0.4s ease;white-space:nowrap;max-width:90vw;`;
+      t.innerHTML = `<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0">${icons[type]}</span><span>${msg}</span>`;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; setTimeout(() => t.remove(),400); }, 2800);
+    }
+
+    // Gate status button
+    const gateBtn = document.querySelector('button.w-full.bg-white');
+    if(gateBtn) gateBtn.addEventListener('click', () => showToast('Navegando a Puerta G12 — tiempo estimado 3 min','info'));
+    </script>
+</body></html>

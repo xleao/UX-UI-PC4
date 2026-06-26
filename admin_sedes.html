@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA 2026™ | Gestión de Sedes</title>
+  <script src="auth.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode:"class",
+      theme:{extend:{colors:{
+        "primary":"#004788","primary-container":"#0b5fb0","secondary":"#bc0005",
+        "tertiary":"#005322","surface":"#f9f9ff","surface-container":"#ecedf5",
+        "surface-container-low":"#f2f3fb","on-surface":"#191c21",
+        "on-surface-variant":"#424751","outline":"#727783","outline-variant":"#c2c6d3",
+        "error":"#ba1a1a"
+      },fontFamily:{"headline-lg":["Sora"],"headline-md":["Sora"],"label-md":["Noto Sans"],"body-md":["Noto Sans"]}}}
+    }
+  </script>
+  <style>
+    .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+    .la-ola-strip{height:4px;width:100%;background:linear-gradient(90deg,#004788,#bc0005,#11A14A);border-radius:4px 4px 0 0;}
+    [id]{scroll-margin-top:80px;}
+    .status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+    .country-tab{padding:6px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border:none;background:transparent;}
+    .country-tab.active{background:#004788;color:#fff;}
+    .country-tab:not(.active){color:#6b7280;}
+    .country-tab:not(.active):hover{background:#ecedf5;}
+    .venue-row{transition:background .15s;}
+    .venue-row:hover{background:#f2f3fb;}
+    .capacity-bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden;}
+    .capacity-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-x-hidden min-h-screen">
+
+  <main class="pt-8 pb-16 px-6 md:px-10 max-w-[1600px] mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <a href="code_admin.html" class="text-on-surface-variant hover:text-primary transition-colors text-sm">Dashboard</a>
+          <span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+          <span class="text-primary font-bold text-sm">Gestión de Sedes</span>
+        </div>
+        <h1 class="font-headline-lg text-3xl text-on-surface mb-1">Gestión de Sedes</h1>
+        <p class="text-on-surface-variant">16 estadios · 3 países · Copa Mundial FIFA 2026™</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="showToast('Exportando reporte de sedes...','info')" class="flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-lg text-sm font-bold hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]">download</span> Exportar
+        </button>
+        <button onclick="showToast('Sincronizando datos con FIFA Operations...','info')" class="flex items-center gap-2 px-5 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary-container transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">sync</span> Sincronizar
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5 relative overflow-hidden">
+        <div class="la-ola-strip absolute top-0 left-0"></div>
+        <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Total Sedes</p>
+        <p class="text-3xl font-bold text-primary font-headline-md">16</p>
+        <p class="text-xs text-on-surface-variant mt-1">Ciudades sede confirmadas</p>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+        <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Capacidad Total</p>
+        <p class="text-3xl font-bold text-on-surface font-headline-md">1.09M</p>
+        <p class="text-xs text-on-surface-variant mt-1">Asientos en 16 estadios</p>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+        <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Sedes Operativas</p>
+        <p class="text-3xl font-bold text-tertiary font-headline-md">16</p>
+        <p class="text-xs text-tertiary font-bold mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">check_circle</span> Todas activas</p>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+        <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Partidos Totales</p>
+        <p class="text-3xl font-bold text-on-surface font-headline-md">104</p>
+        <p class="text-xs text-on-surface-variant mt-1">Durante todo el torneo</p>
+      </div>
+    </div>
+
+    <!-- Filters + Table -->
+    <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden">
+      <!-- Toolbar -->
+      <div class="p-5 border-b border-outline-variant/20 flex flex-col md:flex-row md:items-center gap-4">
+        <div class="flex gap-1 bg-surface-container rounded-lg p-1">
+          <button class="country-tab active" onclick="filterSedes(this,'all')">Todos</button>
+          <button class="country-tab" onclick="filterSedes(this,'usa')">🇺🇸 USA</button>
+          <button class="country-tab" onclick="filterSedes(this,'mex')">🇲🇽 México</button>
+          <button class="country-tab" onclick="filterSedes(this,'can')">🇨🇦 Canadá</button>
+        </div>
+        <div class="flex-1 relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+          <input type="text" placeholder="Buscar estadio o ciudad..." oninput="searchSedes(this.value)"
+            class="w-full pl-9 pr-4 py-2 border border-outline-variant rounded-lg text-sm focus:outline-none focus:border-primary bg-surface">
+        </div>
+        <div class="flex gap-2">
+          <button onclick="toggleView('grid')" id="btn-grid" class="p-2 rounded-lg border border-primary bg-primary/10 text-primary">
+            <span class="material-symbols-outlined text-[18px]">grid_view</span>
+          </button>
+          <button onclick="toggleView('list')" id="btn-list" class="p-2 rounded-lg border border-outline-variant text-outline hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[18px]">list</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid View -->
+      <div id="grid-view" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      </div>
+
+      <!-- List View -->
+      <div id="list-view" class="hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-surface-container-low text-on-surface-variant text-xs font-bold uppercase">
+            <tr>
+              <th class="text-left px-5 py-3">Estadio</th>
+              <th class="text-left px-5 py-3 hidden md:table-cell">Ciudad</th>
+              <th class="text-left px-5 py-3 hidden lg:table-cell">País</th>
+              <th class="text-right px-5 py-3">Capacidad</th>
+              <th class="text-left px-5 py-3 hidden md:table-cell">Ocupación</th>
+              <th class="text-center px-5 py-3">Estado</th>
+              <th class="text-right px-5 py-3">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="list-body" class="divide-y divide-outline-variant/20">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Venue Detail Modal -->
+  <div id="modal" class="hidden fixed inset-0 z-[10001] flex items-center justify-center p-4" style="background:rgba(14,23,38,.5);backdrop-filter:blur(4px);">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+<script>
+const SEDES = [
+  {id:'metlife', nombre:'MetLife Stadium', ciudad:'East Rutherford, NJ', pais:'USA', bandera:'🇺🇸', code:'usa', cap:82500, partidos:8, estado:'operativo', color:'#004788', fase:'Grupos + Eliminatorias'},
+  {id:'att', nombre:'AT&T Stadium', ciudad:'Arlington, TX', pais:'USA', bandera:'🇺🇸', code:'usa', cap:80000, partidos:6, estado:'operativo', color:'#004788', fase:'Grupos + 8vos'},
+  {id:'sofi', nombre:'SoFi Stadium', ciudad:'Inglewood, CA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:70240, partidos:7, estado:'operativo', color:'#004788', fase:'Grupos + 8vos'},
+  {id:'levis', nombre:"Levi's Stadium", ciudad:'Santa Clara, CA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:68500, partidos:5, estado:'operativo', color:'#004788', fase:'Grupos'},
+  {id:'rose', nombre:'Rose Bowl', ciudad:'Pasadena, CA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:92542, partidos:6, estado:'operativo', color:'#004788', fase:'Grupos + Cuartos'},
+  {id:'mb', nombre:'Mercedes-Benz Stadium', ciudad:'Atlanta, GA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:71000, partidos:5, estado:'operativo', color:'#004788', fase:'Grupos'},
+  {id:'arrowhead', nombre:'Arrowhead Stadium', ciudad:'Kansas City, MO', pais:'USA', bandera:'🇺🇸', code:'usa', cap:76416, partidos:5, estado:'operativo', color:'#004788', fase:'Grupos'},
+  {id:'lumen', nombre:'Lumen Field', ciudad:'Seattle, WA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:72000, partidos:5, estado:'operativo', color:'#004788', fase:'Grupos'},
+  {id:'lincoln', nombre:'Lincoln Financial Field', ciudad:'Philadelphia, PA', pais:'USA', bandera:'🇺🇸', code:'usa', cap:69328, partidos:5, estado:'operativo', color:'#004788', fase:'Grupos'},
+  {id:'allegiant', nombre:'Allegiant Stadium', ciudad:'Las Vegas, NV', pais:'USA', bandera:'🇺🇸', code:'usa', cap:65000, partidos:4, estado:'operativo', color:'#004788', fase:'Grupos'},
+  {id:'hardrock', nombre:'Hard Rock Stadium', ciudad:'Miami, FL', pais:'USA', bandera:'🇺🇸', code:'usa', cap:65326, partidos:5, estado:'operativo', color:'#004788', fase:'Grupos + Final'},
+  {id:'azteca', nombre:'Estadio Azteca', ciudad:'Ciudad de México', pais:'México', bandera:'🇲🇽', code:'mex', cap:87523, partidos:3, estado:'operativo', color:'#005322', fase:'Inauguración + Grupos'},
+  {id:'akron', nombre:'Estadio Akron', ciudad:'Guadalajara, JAL', pais:'México', bandera:'🇲🇽', code:'mex', cap:49850, partidos:3, estado:'operativo', color:'#005322', fase:'Grupos'},
+  {id:'bc', nombre:'BC Place', ciudad:'Vancouver, BC', pais:'Canadá', bandera:'🇨🇦', code:'can', cap:54500, partidos:6, estado:'operativo', color:'#bc0005', fase:'Grupos + Semis'},
+  {id:'bmo', nombre:'BMO Field', ciudad:'Toronto, ON', pais:'Canadá', bandera:'🇨🇦', code:'can', cap:30000, partidos:6, estado:'revision', color:'#bc0005', fase:'Grupos'},
+  {id:'olympique', nombre:'Stade Olympique', ciudad:'Montreal, QC', pais:'Canadá', bandera:'🇨🇦', code:'can', cap:56040, partidos:6, estado:'operativo', color:'#bc0005', fase:'Grupos + Semis'},
+];
+
+let currentFilter = 'all';
+let currentView = 'grid';
+let searchTerm = '';
+
+function getFiltered(){
+  return SEDES.filter(s=>{
+    const matchPais = currentFilter==='all' || s.code===currentFilter;
+    const matchSearch = !searchTerm || s.nombre.toLowerCase().includes(searchTerm) || s.ciudad.toLowerCase().includes(searchTerm);
+    return matchPais && matchSearch;
+  });
+}
+
+function pctCap(cap){ return Math.min(100, Math.round((cap/92542)*100)); }
+
+function statusBadge(e){
+  if(e==='operativo') return '<span class="status-badge" style="background:rgba(0,83,34,.1);color:#005322">● Operativo</span>';
+  if(e==='revision') return '<span class="status-badge" style="background:rgba(188,0,5,.08);color:#bc0005">● En Revisión</span>';
+  return '<span class="status-badge" style="background:#ecedf5;color:#424751">● Inactivo</span>';
+}
+
+function renderGrid(){
+  const items = getFiltered();
+  document.getElementById('grid-view').innerHTML = items.map(s=>`
+    <div class="border border-outline-variant/30 rounded-xl overflow-hidden hover:shadow-md transition-all cursor-pointer" onclick="openModal('${s.id}')">
+      <div style="height:6px;background:${s.color}"></div>
+      <div class="p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <span class="text-2xl">${s.bandera}</span>
+            <p class="font-bold text-sm text-on-surface mt-1 leading-tight">${s.nombre}</p>
+            <p class="text-xs text-on-surface-variant">${s.ciudad}</p>
+          </div>
+          ${statusBadge(s.estado)}
+        </div>
+        <div class="space-y-2 mb-4">
+          <div class="flex justify-between text-xs">
+            <span class="text-on-surface-variant">Capacidad</span>
+            <span class="font-bold">${s.cap.toLocaleString()}</span>
+          </div>
+          <div class="capacity-bar"><div class="capacity-fill" style="width:${pctCap(s.cap)}%;background:${s.color}"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-on-surface-variant">${s.partidos} partidos · ${s.fase}</span>
+          <span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderList(){
+  const items = getFiltered();
+  document.getElementById('list-body').innerHTML = items.map(s=>`
+    <tr class="venue-row cursor-pointer" onclick="openModal('${s.id}')">
+      <td class="px-5 py-3">
+        <div class="flex items-center gap-3">
+          <div style="width:4px;height:36px;border-radius:2px;background:${s.color};flex-shrink:0"></div>
+          <div>
+            <p class="font-bold text-sm">${s.nombre}</p>
+            <p class="text-xs text-on-surface-variant">${s.fase}</p>
+          </div>
+        </div>
+      </td>
+      <td class="px-5 py-3 hidden md:table-cell text-on-surface-variant text-sm">${s.ciudad}</td>
+      <td class="px-5 py-3 hidden lg:table-cell text-sm">${s.bandera} ${s.pais}</td>
+      <td class="px-5 py-3 text-right font-bold text-sm">${s.cap.toLocaleString()}</td>
+      <td class="px-5 py-3 hidden md:table-cell">
+        <div class="flex items-center gap-2">
+          <div class="capacity-bar flex-1" style="min-width:80px"><div class="capacity-fill" style="width:${pctCap(s.cap)}%;background:${s.color}"></div></div>
+          <span class="text-xs font-bold text-on-surface-variant">${pctCap(s.cap)}%</span>
+        </div>
+      </td>
+      <td class="px-5 py-3 text-center">${statusBadge(s.estado)}</td>
+      <td class="px-5 py-3 text-right">
+        <button class="px-3 py-1 border border-outline-variant rounded-lg text-xs font-bold hover:bg-surface-container transition-colors">Gestionar</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function render(){ currentView==='grid'?renderGrid():renderList(); }
+
+function filterSedes(btn, f){
+  currentFilter=f;
+  document.querySelectorAll('.country-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function searchSedes(v){ searchTerm=v.toLowerCase(); render(); }
+
+function toggleView(v){
+  currentView=v;
+  document.getElementById('grid-view').classList.toggle('hidden', v!=='grid');
+  document.getElementById('list-view').classList.toggle('hidden', v!=='list');
+  document.getElementById('btn-grid').className = v==='grid'
+    ? 'p-2 rounded-lg border border-primary bg-primary/10 text-primary'
+    : 'p-2 rounded-lg border border-outline-variant text-outline hover:bg-surface-container';
+  document.getElementById('btn-list').className = v==='list'
+    ? 'p-2 rounded-lg border border-primary bg-primary/10 text-primary'
+    : 'p-2 rounded-lg border border-outline-variant text-outline hover:bg-surface-container';
+  render();
+}
+
+function openModal(id){
+  const s = SEDES.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('modal-content').innerHTML = `
+    <div style="height:6px;background:linear-gradient(90deg,${s.color},#bc0005)"></div>
+    <div class="p-6">
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-3xl">${s.bandera}</span>
+            <h2 class="font-headline-md text-xl font-bold">${s.nombre}</h2>
+          </div>
+          <p class="text-on-surface-variant">${s.ciudad} · ${s.pais}</p>
+        </div>
+        ${statusBadge(s.estado)}
+      </div>
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-surface-container-low rounded-xl p-4 text-center">
+          <p class="text-2xl font-bold text-primary">${s.cap.toLocaleString()}</p>
+          <p class="text-xs text-on-surface-variant mt-1">Capacidad</p>
+        </div>
+        <div class="bg-surface-container-low rounded-xl p-4 text-center">
+          <p class="text-2xl font-bold text-on-surface">${s.partidos}</p>
+          <p class="text-xs text-on-surface-variant mt-1">Partidos</p>
+        </div>
+        <div class="bg-surface-container-low rounded-xl p-4 text-center">
+          <p class="text-2xl font-bold" style="color:${s.color}">${pctCap(s.cap)}%</p>
+          <p class="text-xs text-on-surface-variant mt-1">Índice cap.</p>
+        </div>
+      </div>
+      <div class="mb-6">
+        <p class="text-xs font-bold text-on-surface-variant uppercase mb-2">Fase del torneo</p>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]" style="color:${s.color}">emoji_events</span>
+          <span class="font-bold text-sm">${s.fase}</span>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="showToast('Abriendo panel de ${s.nombre}...','info');closeModal()" class="flex-1 py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary-container transition-colors">Ver Afluencia en Vivo</button>
+        <button onclick="showToast('Editando configuración de ${s.nombre}','info');closeModal()" class="flex-1 py-2.5 border border-outline-variant rounded-xl font-bold text-sm hover:bg-surface-container transition-colors">Configurar</button>
+        <button onclick="closeModal()" class="p-2.5 border border-outline-variant rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// Init
+render();
+</script>
+</body>
+</html>

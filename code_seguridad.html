@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA 2026™ | Seguridad Táctica</title>
+    <script src="auth.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004788",
+                        "primary-container": "#0b5fb0",
+                        "secondary": "#bc0005",
+                        "tertiary": "#005322",
+                        "surface": "#f9f9ff",
+                        "on-surface": "#191c21",
+                        "surface-container": "#ecedf5",
+                        "surface-container-low": "#f2f3fb",
+                        "on-surface-variant": "#424751",
+                        "error": "#ba1a1a",
+                        "outline": "#727783",
+                        "outline-variant": "#c2c6d3"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "label-md": ["Noto Sans"],
+                        "body-md": ["Noto Sans"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        
+        /* Estilos del Escáner */
+        .scanner-frame {
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            transition: border-color 0.3s ease;
+        }
+        .scanner-frame::before, .scanner-frame::after, .scanner-frame span::before, .scanner-frame span::after {
+            content: ''; position: absolute; width: 24px; height: 24px; border-color: var(--laser-color, #7ffc99); border-style: solid;
+            transition: border-color 0.3s ease;
+        }
+        .scanner-frame::before { top: -2px; left: -2px; border-width: 4px 0 0 4px; }
+        .scanner-frame::after { top: -2px; right: -2px; border-width: 4px 4px 0 0; }
+        .scanner-frame span::before { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; }
+        .scanner-frame span::after { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; }
+        
+        .scan-line {
+            width: 100%; height: 2px; background: var(--laser-color, #7ffc99); box-shadow: 0 0 10px var(--laser-color, #7ffc99);
+            position: absolute; top: 0; animation: scan 2s linear infinite;
+        }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+        /* Animaciones del Tablero */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.65); opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
+        }
+        .la-ola-strip {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #004788, #bc0005, #11A14A);
+            border-radius: 4px 4px 0 0;
+        }
+        
+        /* Ondas de Audio */
+        .audio-bar {
+            width: 4px;
+            height: 6px;
+            background-color: #bc0005;
+            border-radius: 2px;
+            display: inline-block;
+            margin: 0 1.5px;
+            transition: height 0.1s ease;
+        }
+        .transmitting .audio-bar:nth-child(1) { animation: voiceWave 0.5s infinite alternate; }
+        .transmitting .audio-bar:nth-child(2) { animation: voiceWave 0.8s infinite alternate 0.1s; }
+        .transmitting .audio-bar:nth-child(3) { animation: voiceWave 0.4s infinite alternate 0.2s; }
+        .transmitting .audio-bar:nth-child(4) { animation: voiceWave 0.7s infinite alternate 0.15s; }
+        .transmitting .audio-bar:nth-child(5) { animation: voiceWave 0.6s infinite alternate 0.05s; }
+        .transmitting .audio-bar:nth-child(6) { animation: voiceWave 0.9s infinite alternate 0.25s; }
+        .transmitting .audio-bar:nth-child(7) { animation: voiceWave 0.5s infinite alternate 0.1s; }
+        @keyframes voiceWave {
+            0% { height: 6px; }
+            100% { height: 32px; }
+        }
+
+        /* Transiciones de Vistas */
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .view-section.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Alerta Roja Global - Efecto en pantalla */
+        .critical-alert-overlay {
+            box-shadow: inset 0 0 100px rgba(188,0,5,0.15);
+            animation: redGlow 2s infinite alternate;
+        }
+        @keyframes redGlow {
+            0% { box-shadow: inset 0 0 40px rgba(188,0,5,0.08); }
+            100% { box-shadow: inset 0 0 100px rgba(188,0,5,0.25); }
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative transition-all duration-500">
+
+    <!-- Indicador de Alerta Roja en Bordes (Oculto por defecto) -->
+    <div id="screen-glow" class="fixed inset-0 pointer-events-none z-[9999] rounded-lg transition-all duration-500"></div>
+
+    <main class="w-full max-w-[1600px] mx-auto p-4 md:p-8 flex-1 flex flex-col justify-start">
+        
+        <!-- ======================================================== -->
+        <!-- VIEW 1: TABLERO TÁCTICO (#tactical o vacío) -->
+        <!-- ======================================================== -->
+        <section id="view-tactical" class="view-section active flex-col gap-6">
+            <!-- Header Táctico -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary font-bold tracking-tight">Tablero Táctico de Seguridad</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1.5">
+                        <span class="inline-block w-2.5 h-2.5 bg-tertiary rounded-full pulse-ring"></span>
+                        Estadio Azteca • Operación en Vivo • Partido 48 (MEX vs CAN)
+                    </p>
+                </div>
+                
+                <!-- Risk Level Control -->
+                <div class="bg-white p-3 rounded-xl border border-outline-variant/30 shadow-sm flex items-center gap-3">
+                    <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Estado de Alerta:</span>
+                    <div class="flex bg-surface-container p-0.5 rounded-lg">
+                        <button onclick="setGlobalAlert('normal')" id="btn-alert-normal" class="px-3 py-1 rounded-md text-xs font-bold transition-all bg-tertiary text-white shadow-sm">VERDE</button>
+                        <button onclick="setGlobalAlert('warning')" id="btn-alert-warning" class="px-3 py-1 rounded-md text-xs font-bold transition-all text-on-surface-variant hover:text-on-surface">AMARILLO</button>
+                        <button onclick="setGlobalAlert('critical')" id="btn-alert-critical" class="px-3 py-1 rounded-md text-xs font-bold transition-all text-on-surface-variant hover:text-on-surface">CRÍTICO</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPIs Tácticos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Estado del Recinto -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-tertiary/10 rounded-xl text-tertiary" id="recinto-status-icon">
+                        <span class="material-symbols-outlined text-3xl">verified_user</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Estado General</span>
+                        <h3 class="text-lg font-headline-md font-bold text-tertiary" id="recinto-status-text">Recinto Seguro</h3>
+                    </div>
+                </div>
+
+                <!-- Guardias en Operación -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-primary/10 rounded-xl text-primary">
+                        <span class="material-symbols-outlined text-3xl">shield</span>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Personal en Servicio</span>
+                        <div class="flex justify-between items-baseline mb-1">
+                            <span class="text-xl font-bold text-on-surface" id="guard-count">284 / 300</span>
+                            <span class="text-xs text-outline">Activos</span>
+                        </div>
+                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full rounded-full" style="width: 94%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control de Accesos Realizados -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-primary/10 rounded-xl text-primary">
+                        <span class="material-symbols-outlined text-3xl">door_open</span>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Aforo Validado</span>
+                        <div class="flex justify-between items-baseline mb-1">
+                            <span class="text-xl font-bold text-on-surface" id="scan-progress-text">45,312 / 62,000</span>
+                            <span class="text-xs text-tertiary font-bold" id="scan-percentage">73%</span>
+                        </div>
+                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-tertiary h-full rounded-full transition-all duration-500" id="scan-progress-bar" style="width: 73%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Incidentes Activos -->
+                <a href="#incidentes" class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden hover:scale-[1.02] transition-transform group">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-secondary/10 rounded-xl text-secondary" id="kpi-incident-icon-bg">
+                        <span class="material-symbols-outlined text-3xl" id="kpi-incident-icon">warning</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Incidentes Activos</span>
+                        <h3 class="text-3xl font-headline-md font-bold text-secondary" id="kpi-incident-count">3</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-outline ml-auto group-hover:text-primary transition-colors">chevron_right</span>
+                </a>
+            </div>
+
+            <!-- Mapa y Actividad -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Mapa Interactivo del Estadio -->
+                <div class="bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm lg:col-span-2 flex flex-col">
+                    <h2 class="font-headline-md text-xl text-primary font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">stadium</span>
+                        Monitoreo de Sectores (Estadio Azteca)
+                    </h2>
+                    
+                    <div class="flex-1 bg-surface-container-low rounded-2xl p-4 flex items-center justify-center min-h-[350px] relative overflow-hidden">
+                        <!-- Mapa SVG Simplificado de Estadio Azteca -->
+                        <svg viewBox="0 0 600 400" class="w-full max-w-[500px] h-auto drop-shadow-md">
+                            <!-- Cancha -->
+                            <rect x="230" y="140" width="140" height="120" rx="10" fill="#a7c8ff" fill-opacity="0.1" stroke="#004788" stroke-width="2" stroke-dasharray="4" />
+                            <circle cx="300" cy="200" r="30" fill="none" stroke="#004788" stroke-width="2" stroke-dasharray="4" />
+                            
+                            <!-- Tribuna Oriente -->
+                            <path id="sector-oriente" d="M390,100 L490,60 C530,120 530,280 490,340 L390,300 Z" fill="#ffffff" stroke="#c2c6d3" stroke-width="2" class="cursor-pointer hover:fill-primary/10 transition-colors" onclick="showSectorInfo('Oriente', '74%', 'Normal', '96 guardias')" />
+                            
+                            <!-- Tribuna Poniente -->
+                            <path id="sector-poniente" d="M210,100 L110,60 C70,120 70,280 110,340 L210,300 Z" fill="#ffffff" stroke="#c2c6d3" stroke-width="2" class="cursor-pointer hover:fill-primary/10 transition-colors" onclick="showSectorInfo('Poniente', '62%', 'Normal', '78 guardias')" />
+                            
+                            <!-- Tribuna Norte -->
+                            <path id="sector-norte" d="M230,80 L200,40 L400,40 L370,80 Z" fill="#ffffff" stroke="#c2c6d3" stroke-width="2" class="cursor-pointer hover:fill-primary/10 transition-colors" onclick="showSectorInfo('Norte', '89%', 'Congestionado', '60 guardias')" />
+                            <!-- Norte Alta (Sectores especiales) -->
+                            <path id="sector-norte-curva" d="M200,40 C280,10 320,10 400,40 L440,20 C340,-10 260,-10 160,20 Z" fill="#ffffff" stroke="#c2c6d3" stroke-width="1.5" class="cursor-pointer hover:fill-primary/10 transition-colors" onclick="showSectorInfo('Norte Superior', '92%', 'Alto flujo', '30 guardias')" />
+
+                            <!-- Tribuna Sur -->
+                            <path id="sector-sur" d="M230,320 L200,360 L400,360 L370,320 Z" fill="#ffffff" stroke="#c2c6d3" stroke-width="2" class="cursor-pointer hover:fill-primary/10 transition-colors" onclick="showSectorInfo('Sur', '69%', 'Normal', '50 guardias')" />
+                            
+                            <!-- Indicador de Alertas / Incidentes Pulsantes -->
+                            <!-- Incidente Norte (Riña) -->
+                            <circle cx="300" cy="60" r="10" fill="#bc0005" class="animate-ping origin-center opacity-75" id="map-ping-1" />
+                            <circle cx="300" cy="60" r="6" fill="#bc0005" class="cursor-pointer" onclick="goToIncident(2041)" id="map-dot-1" />
+
+                            <!-- Incidente Sur (Obstrucción) -->
+                            <circle cx="300" cy="340" r="10" fill="#ffb400" class="animate-ping origin-center opacity-75" id="map-ping-2" />
+                            <circle cx="300" cy="340" r="6" fill="#ffb400" class="cursor-pointer" onclick="goToIncident(2042)" id="map-dot-2" />
+                            
+                            <!-- Puntos de control / Puertas -->
+                            <!-- Puerta Norte 1 -->
+                            <g class="cursor-pointer" onclick="showSectorInfo('Puerta Norte 1 (Acceso)', '92%', 'Afluencia Alta', '12 validadores')">
+                                <circle cx="160" cy="110" r="5" fill="#005322" />
+                                <text x="145" y="100" font-size="10" font-weight="bold" fill="#005322">PN1</text>
+                            </g>
+                            <!-- Puerta Sur 1 -->
+                            <g class="cursor-pointer" onclick="showSectorInfo('Puerta Sur 1 (Acceso)', '61%', 'Afluencia Estable', '8 validadores')">
+                                <circle cx="440" cy="290" r="5" fill="#005322" />
+                                <text x="445" y="305" font-size="10" font-weight="bold" fill="#005322">PS1</text>
+                            </g>
+                        </svg>
+
+                        <!-- Sector Detail Modal overlay -->
+                        <div id="sector-details" class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md p-4 rounded-xl shadow-lg border border-outline-variant/30 flex items-center justify-between text-sm hidden">
+                            <div>
+                                <h4 class="font-bold text-primary" id="det-sector-name">Sector Norte</h4>
+                                <p class="text-xs text-on-surface-variant">Aforo: <span class="font-bold text-on-surface" id="det-sector-pax">89%</span> · Estado: <span class="font-bold text-secondary" id="det-sector-status">Congestionado</span> · Personal: <span class="font-bold" id="det-sector-guards">60 guardias</span></p>
+                            </div>
+                            <button onclick="document.getElementById('sector-details').classList.add('hidden')" class="p-1 bg-surface-container rounded-full text-on-surface-variant hover:bg-outline-variant/20 transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actividad de Seguridad y Logs -->
+                <div class="bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col h-full">
+                    <h2 class="font-headline-md text-xl text-primary font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">history</span>
+                        Registro Táctico
+                    </h2>
+                    
+                    <!-- Feed de Logs -->
+                    <div class="flex-1 overflow-y-auto space-y-4 max-h-[350px] pr-2" id="tactical-log-feed">
+                        <!-- Log Items -->
+                        <div class="p-3 border-l-4 border-tertiary bg-surface rounded-r-xl text-xs flex flex-col gap-1">
+                            <span class="text-outline font-bold">18:58 · Puerta Norte 1</span>
+                            <p class="text-on-surface">Escáner validado correctamente. Ticket #4029-A (Categoría 1).</p>
+                        </div>
+                        <div class="p-3 border-l-4 border-secondary bg-surface rounded-r-xl text-xs flex flex-col gap-1">
+                            <span class="text-secondary font-bold">18:50 · Alarma Sector Sur</span>
+                            <p class="text-on-surface">Detección de obstrucción en pasillo 4B. Se despacha patrulla 12.</p>
+                        </div>
+                        <div class="p-3 border-l-4 border-primary bg-surface rounded-r-xl text-xs flex flex-col gap-1">
+                            <span class="text-primary font-bold">18:42 · Coordinación</span>
+                            <p class="text-on-surface">Personal de Puerta Norte 2 reporta entrada fluida con lector biométrico.</p>
+                        </div>
+                        <div class="p-3 border-l-4 border-tertiary bg-surface rounded-r-xl text-xs flex flex-col gap-1">
+                            <span class="text-outline font-bold">18:35 · Puerta Sur 1</span>
+                            <p class="text-on-surface">Acceso validado para aficionado preferente. Asiento F-24.</p>
+                        </div>
+                    </div>
+                    
+                    <button onclick="addSimulatedLog()" class="mt-4 w-full bg-surface-container py-3 rounded-xl font-bold text-xs text-primary hover:bg-outline-variant/30 transition-colors flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">refresh</span> Generar Actividad Simulada
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 2: CONTROL DE ACCESOS (#accesos) -->
+        <!-- ======================================================== -->
+        <section id="view-accesos" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary font-bold tracking-tight">Validación y Accesos</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-tertiary">qr_code_scanner</span>
+                        Mapeo de accesos, reconocimiento facial e ingreso de boletos.
+                    </p>
+                </div>
+                
+                <!-- Gate Selection -->
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-on-surface-variant">Punto de Control:</span>
+                    <select id="access-gate-select" class="bg-white border border-outline rounded-xl px-4 py-2 text-sm font-bold outline-none text-primary">
+                        <option value="Puerta Norte 1">Puerta Norte 1</option>
+                        <option value="Puerta Norte 2">Puerta Norte 2</option>
+                        <option value="Puerta Sur 1">Puerta Sur 1</option>
+                        <option value="Puerta Oriente 1">Puerta Oriente 1</option>
+                        <option value="Puerta Poniente 1">Puerta Poniente 1</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Accesos Bento Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel del Escáner (Izquierda) -->
+                <div class="bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm lg:col-span-5 flex flex-col items-center">
+                    
+                    <!-- Pestañas de Métodos de Validación -->
+                    <div class="flex bg-surface-container p-1 rounded-xl w-full mb-6">
+                        <button onclick="setAccessMethod('qr')" id="tab-method-qr" class="flex-1 bg-white text-primary py-2 rounded-lg text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span> Código QR
+                        </button>
+                        <button onclick="setAccessMethod('facial')" id="tab-method-facial" class="flex-1 text-on-surface-variant py-2 rounded-lg text-xs font-bold hover:text-on-surface transition-all flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">face_recognition</span> Rostro (Biometría)
+                        </button>
+                        <button onclick="setAccessMethod('manual')" id="tab-method-manual" class="flex-1 text-on-surface-variant py-2 rounded-lg text-xs font-bold hover:text-on-surface transition-all flex items-center justify-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">search</span> Manual
+                        </button>
+                    </div>
+
+                    <!-- Cuadro del Scanner de Video -->
+                    <div class="w-full aspect-square max-w-[320px] bg-black rounded-2xl relative overflow-hidden flex flex-col items-center justify-center shadow-inner mb-6 border border-black" id="scanner-view-box">
+                        <!-- Camera Feed Placeholder (Animación de fondo) -->
+                        <div class="absolute inset-0 flex items-center justify-center opacity-25" id="camera-icon-overlay">
+                            <span class="material-symbols-outlined text-[120px] text-white">photo_camera</span>
+                        </div>
+                        
+                        <!-- Face Mesh overlay (Visible en facial mode) -->
+                        <div class="absolute inset-0 hidden flex-col items-center justify-center" id="facial-mesh-overlay">
+                            <!-- Visualizer Grid structure -->
+                            <div class="w-48 h-48 rounded-full border border-dashed border-tertiary/40 flex items-center justify-center relative">
+                                <div class="absolute w-full h-0.5 bg-tertiary/20 top-1/2 -translate-y-1/2 animate-pulse"></div>
+                                <div class="absolute h-full w-0.5 bg-tertiary/20 left-1/2 -translate-x-1/2 animate-pulse"></div>
+                                <circle cx="96" cy="96" r="6" fill="#005322" class="animate-ping opacity-75" />
+                                <span class="material-symbols-outlined text-4xl text-tertiary opacity-80">account_circle</span>
+                            </div>
+                        </div>
+
+                        <!-- Scanner UI Frame -->
+                        <div class="z-10 w-48 h-48 scanner-frame" id="scanner-frame-bounds" style="--laser-color: #7ffc99;">
+                            <span></span>
+                            <div class="scan-line" id="scanner-line-elem"></div>
+                        </div>
+
+                        <p class="z-10 font-bold text-white text-xs mt-6 uppercase tracking-wider" id="scanner-status-text">Escaneando Boleto QR...</p>
+                        <p class="z-10 text-[10px] text-white/50" id="scanner-substatus-text">Mantén el código en el centro</p>
+                    </div>
+
+                    <!-- Controles Simuladores Interactivos -->
+                    <div class="w-full flex flex-col gap-2">
+                        <span class="text-xs font-bold text-outline uppercase tracking-wider text-center block mb-1">Simulador de Pruebas</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="triggerSimulatedScan('success')" class="bg-tertiary/10 text-tertiary border border-tertiary/20 hover:bg-tertiary/20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform">
+                                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                                Exitoso
+                            </button>
+                            <button onclick="triggerSimulatedScan('warning')" class="bg-secondary/10 text-secondary border border-secondary/20 hover:bg-secondary/20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform">
+                                <span class="material-symbols-outlined text-[18px]">warning</span>
+                                Duplicado
+                            </button>
+                            <button onclick="triggerSimulatedScan('error')" class="bg-error/10 text-error border border-error/20 hover:bg-error/20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform">
+                                <span class="material-symbols-outlined text-[18px]">gpp_bad</span>
+                                Fraude
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles y Logs Recientes (Derecha) -->
+                <div class="lg:col-span-7 flex flex-col gap-6">
+                    <!-- Tarjeta del Resultado Activo -->
+                    <div class="bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col justify-center min-h-[160px] transition-all" id="scan-result-card">
+                        <div class="text-center text-on-surface-variant flex flex-col items-center justify-center gap-2" id="scan-result-empty">
+                            <span class="material-symbols-outlined text-4xl text-outline">sensors</span>
+                            <p class="font-bold text-sm">Esperando Escaneo</p>
+                            <p class="text-xs text-outline max-w-xs">Use los botones de simulación o introduzca un boleto manualmente para verificar su validez en el sistema.</p>
+                        </div>
+
+                        <!-- Éxito HTML Container (Oculto al inicio) -->
+                        <div class="hidden flex-col md:flex-row items-center gap-6" id="scan-result-success">
+                            <div class="w-24 h-24 rounded-full bg-tertiary/10 border-2 border-tertiary flex items-center justify-center overflow-hidden">
+                                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIm7UhSK7l0ihhmPHKk0sXZ8Tl4QuaH-73F94I2e-ZIJ72_wL97nEDCFKN5xgOPPCyvFXs3eijf5SL9nPbjxIAtyWswFlmFKEaqo85BBwb6pZohmHqQh-uX7_DuZZmY7whSyWFMoK4xG_VTR3Z2k4SvNpAJ-An7hcmYUkT69vlXpp0pC6eTu0AFxXXTVYNj14EwUTafctAZpz4wZsp2ubE6br0f-XQfK8hcH08e8fBQlLN64OXyrSil1cmak54hJov_qYq9x0lWm8" class="w-full h-full object-cover" id="scan-success-photo" alt="Fan Photo">
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <span class="bg-tertiary text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2 inline-block">Acceso Concedido</span>
+                                <h3 class="font-headline-md text-xl text-on-surface font-bold mb-1" id="scan-success-name">Mateo Rivas</h3>
+                                <p class="text-xs text-on-surface-variant mb-2">Boleto: <span class="font-bold text-on-surface" id="scan-success-id">#4029-A92B</span> · Categoría: <span class="font-bold text-primary" id="scan-success-cat">Categoría 1</span></p>
+                                <div class="grid grid-cols-3 gap-2 bg-surface p-3 rounded-xl border border-outline-variant/30 text-center">
+                                    <div>
+                                        <span class="text-[9px] text-outline block">SECTOR</span>
+                                        <span class="text-sm font-bold text-primary" id="scan-success-sector">104</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[9px] text-outline block">FILA</span>
+                                        <span class="text-sm font-bold text-primary" id="scan-success-row">G</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[9px] text-outline block">ASIENTO</span>
+                                        <span class="text-sm font-bold text-primary" id="scan-success-seat">12</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Error/Warning Container (Oculto al inicio) -->
+                        <div class="hidden flex items-center gap-4 text-left" id="scan-result-problem">
+                            <div class="p-4 rounded-full bg-error/10 text-error flex items-center justify-center" id="scan-prob-icon-bg">
+                                <span class="material-symbols-outlined text-4xl" id="scan-prob-icon">gpp_bad</span>
+                            </div>
+                            <div>
+                                <span class="bg-error text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2 inline-block" id="scan-prob-badge">Alerta de Fraude</span>
+                                <h3 class="font-headline-md text-lg text-on-surface font-bold mb-1" id="scan-prob-title">Boleto Inválido</h3>
+                                <p class="text-xs text-on-surface-variant" id="scan-prob-desc">El código QR escaneado no coincide con ningún registro activo o ha sido alterado. Notificación enviada al supervisor de puerta.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Historial Reciente -->
+                    <div class="bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex-1">
+                        <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">list_alt</span>
+                            Últimos Accesos (Punto de Control)
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-outline-variant/40 text-outline uppercase font-bold text-[10px] tracking-wider">
+                                        <th class="py-3 px-2">Hora</th>
+                                        <th class="py-3 px-2">Método</th>
+                                        <th class="py-3 px-2">ID Boleto</th>
+                                        <th class="py-3 px-2">Titular</th>
+                                        <th class="py-3 px-2 text-right">Resultado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-scans-table-body">
+                                    <!-- Pre-populated scans -->
+                                    <tr class="border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors">
+                                        <td class="py-2.5 px-2 text-on-surface-variant">18:58:12</td>
+                                        <td class="py-2.5 px-2 flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-outline">qr_code</span>QR</td>
+                                        <td class="py-2.5 px-2 font-mono">#4029-A92B</td>
+                                        <td class="py-2.5 px-2">Mateo Rivas</td>
+                                        <td class="py-2.5 px-2 text-right font-bold text-tertiary">PERMITIDO</td>
+                                    </tr>
+                                    <tr class="border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors">
+                                        <td class="py-2.5 px-2 text-on-surface-variant">18:55:04</td>
+                                        <td class="py-2.5 px-2 flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-outline">face</span>Rostro</td>
+                                        <td class="py-2.5 px-2 font-mono">#9012-X391</td>
+                                        <td class="py-2.5 px-2">Lucía Fernández</td>
+                                        <td class="py-2.5 px-2 text-right font-bold text-tertiary">PERMITIDO</td>
+                                    </tr>
+                                    <tr class="border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors">
+                                        <td class="py-2.5 px-2 text-on-surface-variant">18:51:32</td>
+                                        <td class="py-2.5 px-2 flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-outline">qr_code</span>QR</td>
+                                        <td class="py-2.5 px-2 font-mono">#1132-Y239</td>
+                                        <td class="py-2.5 px-2">James Carter</td>
+                                        <td class="py-2.5 px-2 text-right font-bold text-tertiary">PERMITIDO</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 3: GESTIÓN DE INCIDENTES (#incidentes) -->
+        <!-- ======================================================== -->
+        <section id="view-incidentes" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary font-bold tracking-tight">Gestión de Incidentes</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-secondary">warning</span>
+                        Reportes de incidentes en tiempo real, asignación de equipos y resolución.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Lista de Incidentes Activos (Izquierda) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">list_alt</span>
+                        Cola de Incidentes en Curso
+                    </h3>
+                    
+                    <div class="space-y-4 flex-1 overflow-y-auto max-h-[500px] pr-2" id="incident-feed-list">
+                        <!-- Items rendered by javascript -->
+                    </div>
+                </div>
+
+                <!-- Formulario Reportar Incidente (Derecha) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    
+                    <h3 class="font-headline-md text-lg text-secondary font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-secondary">notification_important</span>
+                        Reportar Nuevo Incidente
+                    </h3>
+
+                    <form onsubmit="handleNewIncident(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Categoría del Incidente</label>
+                            <select id="inc-form-category" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                                <option value="Disputa / Riña">Disputa / Riña de Aficionados</option>
+                                <option value="Obstrucción de Vía">Obstrucción de Rampa o Acceso</option>
+                                <option value="Emergencia Médica">Emergencia Médica</option>
+                                <option value="Falla Eléctrica">Falla Eléctrica o Infraestructura</option>
+                                <option value="Sospecha de Fraude">Sospecha de Fraude o Falsificación</option>
+                                <option value="Objeto Abandonado">Objeto Abandonado / Sospechoso</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Sector / Ubicación</label>
+                            <select id="inc-form-location" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                                <option value="Tribuna Norte">Tribuna Norte (Sectores 100-112)</option>
+                                <option value="Tribuna Sur">Tribuna Sur (Sectores 200-212)</option>
+                                <option value="Preferente Oriente">Preferente Oriente (Sector 120)</option>
+                                <option value="Especial Poniente">Especial Poniente (Sector 140)</option>
+                                <option value="Puertas de Acceso">Puertas de Acceso Principal</option>
+                                <option value="Estacionamiento">Estacionamiento / Perímetro</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Prioridad de Respuesta</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container" id="lbl-prio-bajo">
+                                    <input type="radio" name="inc-priority" value="Bajo" class="hidden" onclick="selectFormPriority('Bajo')"> Bajo
+                                </label>
+                                <label class="border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container bg-surface-container-low border-primary/50 text-primary" id="lbl-prio-medio">
+                                    <input type="radio" name="inc-priority" value="Medio" checked class="hidden" onclick="selectFormPriority('Medio')"> Medio
+                                </label>
+                                <label class="border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container" id="lbl-prio-critico">
+                                    <input type="radio" name="inc-priority" value="Crítico" class="hidden" onclick="selectFormPriority('Crítico')"> Crítico
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Descripción del Evento</label>
+                            <textarea id="inc-form-desc" rows="3" placeholder="Detalles específicos (Ej. Fila 14 asiento 8, Guardia 14 reporta disturbio leve...)" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm outline-none" required></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-secondary text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-container transition-all active:scale-95 shadow-md">
+                            <span class="material-symbols-outlined">campaign</span> Emitir Reporte y Despachar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 4: DIFUSIÓN DE ALERTAS (#alertas) -->
+        <!-- ======================================================== -->
+        <section id="view-alertas" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary font-bold tracking-tight">Consola de Difusión de Alertas</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-primary">notification_important</span>
+                        Envío de avisos de seguridad, operacionales y de evacuación a fans y personal.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Crear Alerta (Izquierda) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    
+                    <h3 class="font-headline-md text-lg text-primary font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">broadcast_on_personal</span>
+                        Redactar Aviso Global
+                    </h3>
+
+                    <form onsubmit="handleSendAlert(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Título de la Alerta</label>
+                            <input id="alert-form-title" type="text" placeholder="Ej. Puerta Norte 1 Congestionada" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Canal de Destino (Destinatarios)</label>
+                            <select id="alert-form-target" class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm font-bold outline-none text-primary" required>
+                                <option value="Todos los Fans (App)">Todos los Fans (App Oficial)</option>
+                                <option value="Solo Personal de Seguridad">Solo Personal de Seguridad (Radio/Chat)</option>
+                                <option value="Operadores de Transporte">Operadores de Transporte y Logística</option>
+                                <option value="Personal del Estadio / Sponsors">Personal del Estadio / Sponsors</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Categoría / Nivel de Alerta</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container" id="lbl-alert-info">
+                                    <input type="radio" name="alert-prio" value="Info" class="hidden" onclick="selectAlertPriority('Info')"> Azul (Info)
+                                </label>
+                                <label class="border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container bg-surface-container-low border-primary/50 text-primary" id="lbl-alert-op">
+                                    <input type="radio" name="alert-prio" value="Op" checked class="hidden" onclick="selectAlertPriority('Op')"> Naranja (Op)
+                                </label>
+                                <label class="border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container" id="lbl-alert-crit">
+                                    <input type="radio" name="alert-prio" value="Crit" class="hidden" onclick="selectAlertPriority('Crit')"> Rojo (Crítico)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-on-surface-variant uppercase mb-1">Mensaje para Difusión</label>
+                            <textarea id="alert-form-desc" rows="4" placeholder="Escriba el aviso con instrucciones claras y breves..." class="w-full bg-surface-container border border-outline-variant rounded-xl p-3 text-sm outline-none" required></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-container transition-all active:scale-95 shadow-md">
+                            <span class="material-symbols-outlined">send</span> Transmitir Aviso en Vivo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Historial de Alertas (Derecha) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">notifications_active</span>
+                        Historial de Avisos Emitidos
+                    </h3>
+                    
+                    <div class="space-y-4 flex-1 overflow-y-auto max-h-[500px]" id="alert-history-list">
+                        <!-- Prefilled items rendered by js -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 5: COMUNICACIONES / COMMS (#comunicaciones) -->
+        <!-- ======================================================== -->
+        <section id="view-comunicaciones" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-primary font-bold tracking-tight">Comunicaciones de Radio y Despacho</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-primary">radio</span>
+                        Canales de walkie-talkie integrados, transmisión de audio PTT y mensajería encriptada.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Simulador de Walkie-Talkie (Izquierda) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    
+                    <h3 class="font-headline-md text-lg text-primary font-bold mb-6 flex items-center gap-2 self-start">
+                        <span class="material-symbols-outlined text-primary">settings_voice</span>
+                        Radio Táctica PTT
+                    </h3>
+
+                    <!-- Channel Selector -->
+                    <div class="grid grid-cols-2 gap-2 w-full mb-8">
+                        <button onclick="setActiveChannel(1)" id="btn-chan-1" class="bg-primary text-white border border-primary py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm">Canal 1 - General</button>
+                        <button onclick="setActiveChannel(2)" id="btn-chan-2" class="bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container py-2.5 rounded-xl text-xs font-bold transition-all">Canal 2 - Accesos</button>
+                        <button onclick="setActiveChannel(3)" id="btn-chan-3" class="bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container py-2.5 rounded-xl text-xs font-bold transition-all">Canal 3 - Médico</button>
+                        <button onclick="setActiveChannel(4)" id="btn-chan-4" class="bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container py-2.5 rounded-xl text-xs font-bold transition-all">Canal 4 - Logística</button>
+                    </div>
+
+                    <!-- PTT Button Area -->
+                    <div class="flex flex-col items-center justify-center p-6 border-2 border-dashed border-outline-variant rounded-2xl w-full flex-1 bg-surface-container-low">
+                        
+                        <!-- Ondas de audio animadas -->
+                        <div class="h-16 flex items-center justify-center mb-6" id="audio-wave-container">
+                            <!-- Bars, initially static -->
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                        </div>
+
+                        <!-- Botón PTT Circular -->
+                        <button onmousedown="startPTT()" onmouseup="endPTT()" onmouseleave="endPTT()" ontouchstart="startPTT(event)" ontouchend="endPTT(event)" class="w-32 h-32 rounded-full bg-secondary border-4 border-white shadow-xl hover:scale-105 active:scale-95 transition-all flex flex-col items-center justify-center text-white cursor-pointer relative group" id="btn-ptt-trigger">
+                            <span class="material-symbols-outlined text-4xl mb-1">mic</span>
+                            <span class="text-[9px] font-bold tracking-widest uppercase">Pulsar PTT</span>
+                        </button>
+
+                        <p class="text-xs font-bold text-outline-variant mt-6 uppercase tracking-wider text-center" id="ptt-status-text">MANTÉN PRESIONADO PARA HABLAR</p>
+                        <p class="text-[10px] text-outline text-center mt-1" id="ptt-substatus-text">Canal de transmisión: <span class="font-bold text-primary" id="ptt-channel-display">Canal 1 - General</span></p>
+                    </div>
+                </div>
+
+                <!-- Chat de Despacho (Derecha) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col h-[550px]">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">chat</span>
+                        Consola de Despacho Encriptada
+                    </h3>
+
+                    <!-- Message Feed -->
+                    <div class="flex-1 overflow-y-auto space-y-4 mb-4 pr-2" id="dispatch-chat-feed">
+                        <!-- Chat message bubbles -->
+                    </div>
+
+                    <!-- Respuestas Rápidas -->
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <button onclick="sendQuickMessage('Situación bajo control en mi sector')" class="bg-surface hover:bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[11px] px-3 py-1.5 rounded-lg transition-colors font-bold">Copiar, Situación Controlada</button>
+                        <button onclick="sendQuickMessage('Solicito patrulla de refuerzo')" class="bg-surface hover:bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[11px] px-3 py-1.5 rounded-lg transition-colors font-bold">Solicito Refuerzos</button>
+                        <button onclick="sendQuickMessage('Acceso normalizado sin incidentes')" class="bg-surface hover:bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[11px] px-3 py-1.5 rounded-lg transition-colors font-bold">Acceso Normalizado</button>
+                        <button onclick="sendQuickMessage('Recibido, procedo al sector de reporte')" class="bg-surface hover:bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[11px] px-3 py-1.5 rounded-lg transition-colors font-bold">Recibido, Procedo</button>
+                    </div>
+
+                    <!-- Inputs -->
+                    <form onsubmit="handleSendChatMessage(event)" class="flex gap-2">
+                        <input id="chat-input-text" type="text" placeholder="Escriba un mensaje al despacho..." class="flex-1 bg-surface-container border border-outline-variant rounded-xl px-4 outline-none text-sm">
+                        <button type="submit" class="bg-primary text-white p-3 rounded-xl hover:bg-primary-container transition-all flex items-center justify-center active:scale-95 shadow-md">
+                            <span class="material-symbols-outlined">send</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- JS de la Aplicación -->
+    <script>
+        // ========================================================
+        // ENRUTADOR BASADO EN HASHES
+        // ========================================================
+        var viewSections = {
+            '': 'view-tactical',
+            '#': 'view-tactical',
+            '#tactical': 'view-tactical',
+            '#accesos': 'view-accesos',
+            '#incidentes': 'view-incidentes',
+            '#alertas': 'view-alertas',
+            '#comunicaciones': 'view-comunicaciones'
+        };
+
+        function switchViews() {
+            var hash = window.location.hash || '#tactical';
+            var targetId = viewSections[hash] || 'view-tactical';
+
+            document.querySelectorAll('.view-section').forEach(function(sec) {
+                sec.classList.remove('active');
+            });
+
+            var targetSec = document.getElementById(targetId);
+            if (targetSec) {
+                targetSec.classList.add('active');
+            }
+
+            updateNavbarActiveLink();
+
+            // React to special views (re-draw, reset values)
+            if (hash === '#accesos') {
+                resetScannerUI();
+            }
+        }
+
+        function updateNavbarActiveLink() {
+            var currentHash = window.location.hash || '#tactical';
+            
+            // Sync desktop links
+            document.querySelectorAll('#fn-links .fn-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if (currentHash === '#tactical' && href === 'code_seguridad.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#tactical') {
+                    isTarget = true;
+                }
+                
+                if (isTarget) {
+                    link.classList.add('fn-active');
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.classList.remove('fn-active');
+                    link.setAttribute('aria-current', 'false');
+                }
+            });
+
+            // Sync mobile links
+            document.querySelectorAll('#fn-mobile .fn-mob-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if (currentHash === '#tactical' && href === 'code_seguridad.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#tactical') {
+                    isTarget = true;
+                }
+
+                if (isTarget) {
+                    link.style.background = 'rgba(188, 0, 5, 0.1)';
+                    link.style.color = '#bc0005';
+                    link.style.fontWeight = 'bold';
+                } else {
+                    link.style.background = '';
+                    link.style.color = '';
+                    link.style.fontWeight = '';
+                }
+            });
+        }
+
+        // Event Listeners for Routing
+        window.addEventListener('hashchange', switchViews);
+        window.addEventListener('load', function() {
+            setTimeout(switchViews, 100); // Small timeout to ensure auth.js finishes loading
+        });
+
+        // ========================================================
+        // WEB AUDIO API - EFECTOS DE SONIDO SINTETIZADOS
+        // ========================================================
+        function playSynthesizedSound(type) {
+            try {
+                var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (type === 'success') {
+                    // Beep-boop de éxito
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    osc.start();
+                    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                    osc.stop(ctx.currentTime + 0.4);
+                } else if (type === 'error') {
+                    // Buzz grave de fallo
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(120, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + 0.4);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.45);
+                } else if (type === 'warning') {
+                    // Alerta doble de duplicado
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(350, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    osc.start();
+                    gain.gain.setValueAtTime(0, ctx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime + 0.2);
+                    osc.frequency.setValueAtTime(350, ctx.currentTime + 0.2);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                    osc.stop(ctx.currentTime + 0.45);
+                } else if (type === 'ptt-start') {
+                    // Mic chirps (radio squelch de inicio)
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(800, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    osc.start();
+                    osc.frequency.setValueAtTime(1000, ctx.currentTime + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                    osc.stop(ctx.currentTime + 0.15);
+                } else if (type === 'ptt-end') {
+                    // Ruido blanco simulado (Squelch estático de radio al soltar)
+                    var bufferSize = ctx.sampleRate * 0.1; // 100ms
+                    var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    var data = buffer.getChannelData(0);
+                    for (var i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    var noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    var noiseGain = ctx.createGain();
+                    noiseGain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+                    noise.connect(noiseGain);
+                    noiseGain.connect(ctx.destination);
+                    noise.start();
+                    noise.stop(ctx.currentTime + 0.12);
+                }
+            } catch(e) {
+                console.log("El AudioContext no se pudo iniciar", e);
+            }
+        }
+
+        // ========================================================
+        // SIMULADOR GLOBAL DE NIVEL DE ALERTA
+        // ========================================================
+        function setGlobalAlert(level) {
+            var glow = document.getElementById('screen-glow');
+            var btnNormal = document.getElementById('btn-alert-normal');
+            var btnWarning = document.getElementById('btn-alert-warning');
+            var btnCritical = document.getElementById('btn-alert-critical');
+            
+            var statusIcon = document.getElementById('recinto-status-icon');
+            var statusText = document.getElementById('recinto-status-text');
+
+            // Reset buttons
+            [btnNormal, btnWarning, btnCritical].forEach(function(b) {
+                b.className = 'px-3 py-1 rounded-md text-xs font-bold transition-all text-on-surface-variant hover:text-on-surface';
+            });
+            
+            // Clear glowing class
+            glow.className = 'fixed inset-0 pointer-events-none z-[9999] rounded-lg transition-all duration-500';
+
+            if (level === 'normal') {
+                btnNormal.className = 'px-3 py-1 rounded-md text-xs font-bold transition-all bg-tertiary text-white shadow-sm';
+                statusIcon.className = 'p-3 bg-tertiary/10 rounded-xl text-tertiary';
+                statusIcon.innerHTML = '<span class="material-symbols-outlined text-3xl">verified_user</span>';
+                statusText.innerHTML = 'Recinto Seguro';
+                statusText.className = 'text-lg font-headline-md font-bold text-tertiary';
+                showToast('🚨 Estado de Alerta: Verde - Operación Normal', 'success');
+            } else if (level === 'warning') {
+                btnWarning.className = 'px-3 py-1 rounded-md text-xs font-bold transition-all bg-[#ffb400] text-white shadow-sm';
+                statusIcon.className = 'p-3 bg-[#ffb400]/10 rounded-xl text-[#ffb400] animate-pulse';
+                statusIcon.innerHTML = '<span class="material-symbols-outlined text-3xl">warning</span>';
+                statusText.innerHTML = 'Precaución Elevada';
+                statusText.className = 'text-lg font-headline-md font-bold text-[#ffb400]';
+                showToast('🚨 Estado de Alerta: Amarillo - Supervisión Incrementada', 'info');
+            } else if (level === 'critical') {
+                btnCritical.className = 'px-3 py-1 rounded-md text-xs font-bold transition-all bg-secondary text-white shadow-sm';
+                glow.classList.add('critical-alert-overlay');
+                statusIcon.className = 'p-3 bg-secondary/10 rounded-xl text-secondary animate-bounce';
+                statusIcon.innerHTML = '<span class="material-symbols-outlined text-3xl">gpp_bad</span>';
+                statusText.innerHTML = 'Alerta Crítica';
+                statusText.className = 'text-lg font-headline-md font-bold text-secondary';
+                playSynthesizedSound('error');
+                showToast('🚨 ESTADO CRÍTICO REPORTADO — Respuesta Activa en Puertas', 'error');
+            }
+        }
+
+        // ========================================================
+        // LOGS / ACTIVIDAD SIMULADA (Táctico)
+        // ========================================================
+        var simulatedLogs = [
+            { source: 'Puerta Norte 1', text: 'Simulación de afluencia: Ritmo de ingreso estable.' },
+            { source: 'Operación', text: 'Coordinación con transporte público: despachados 3 autobuses adicionales.' },
+            { source: 'Cámara Facial 04', text: 'Coincidencia del 99.4% en acceso VIP Norte.' },
+            { source: 'Supervisor Este', text: 'Patrulla 08 reporta rampa de acceso Este despejada.' },
+            { source: 'Puerta Sur 2', text: 'Intento de escaneo de boleto fuera de fecha. Acceso denegado.' }
+        ];
+
+        function addSimulatedLog() {
+            var feed = document.getElementById('tactical-log-feed');
+            var randomIndex = Math.floor(Math.random() * simulatedLogs.length);
+            var item = simulatedLogs[randomIndex];
+            
+            var time = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+            var borderColors = ['border-primary', 'border-tertiary', 'border-[#ffb400]'];
+            var color = borderColors[Math.floor(Math.random() * borderColors.length)];
+
+            var logDiv = document.createElement('div');
+            logDiv.className = 'p-3 border-l-4 ' + color + ' bg-surface rounded-r-xl text-xs flex flex-col gap-1 opacity-0 translate-y-[-10px] transition-all duration-300';
+            logDiv.innerHTML = '<span class="text-outline font-bold">' + time + ' · ' + item.source + '</span><p class="text-on-surface">' + item.text + '</p>';
+            
+            feed.insertBefore(logDiv, feed.firstChild);
+            setTimeout(function() {
+                logDiv.classList.remove('opacity-0', 'translate-y-[-10px]');
+            }, 50);
+
+            // Cap the feed at 8 items
+            if (feed.children.length > 8) {
+                feed.lastElementChild.remove();
+            }
+
+            playSynthesizedSound('success');
+        }
+
+        function showSectorInfo(name, pax, status, staff) {
+            var details = document.getElementById('sector-details');
+            document.getElementById('det-sector-name').textContent = 'Sede: ' + name;
+            document.getElementById('det-sector-pax').textContent = pax;
+            document.getElementById('det-sector-status').textContent = status;
+            document.getElementById('det-sector-guards').textContent = staff;
+            
+            var statusColor = status === 'Congestionado' || status === 'Afluencia Alta' ? 'text-secondary' : 'text-tertiary';
+            document.getElementById('det-sector-status').className = 'font-bold ' + statusColor;
+            
+            details.classList.remove('hidden');
+        }
+
+        // ========================================================
+        // SIMULADOR DE ACCESOS
+        // ========================================================
+        var activeAccessMethod = 'qr';
+
+        function setAccessMethod(method) {
+            activeAccessMethod = method;
+            var tabQr = document.getElementById('tab-method-qr');
+            var tabFace = document.getElementById('tab-method-facial');
+            var tabManual = document.getElementById('tab-method-manual');
+
+            var cameraOverlay = document.getElementById('camera-icon-overlay');
+            var facialMesh = document.getElementById('facial-mesh-overlay');
+            var bounds = document.getElementById('scanner-frame-bounds');
+            var line = document.getElementById('scanner-line-elem');
+
+            var statusTxt = document.getElementById('scanner-status-text');
+            var substatusTxt = document.getElementById('scanner-substatus-text');
+
+            // Reset tab styles
+            [tabQr, tabFace, tabManual].forEach(function(t) {
+                t.className = 'flex-1 text-on-surface-variant py-2 rounded-lg text-xs font-bold hover:text-on-surface transition-all flex items-center justify-center gap-1';
+            });
+
+            // Reset camera views
+            cameraOverlay.className = 'absolute inset-0 flex items-center justify-center opacity-25';
+            facialMesh.classList.add('hidden');
+            bounds.classList.remove('hidden');
+
+            if (method === 'qr') {
+                tabQr.className = 'flex-1 bg-white text-primary py-2 rounded-lg text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1';
+                statusTxt.textContent = 'Escaneando Boleto QR...';
+                substatusTxt.textContent = 'Mantén el código en el centro';
+            } else if (method === 'facial') {
+                tabFace.className = 'flex-1 bg-white text-primary py-2 rounded-lg text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1';
+                cameraOverlay.className = 'absolute inset-0 flex items-center justify-center opacity-10';
+                facialMesh.classList.remove('hidden');
+                statusTxt.textContent = 'Buscando Rostro...';
+                substatusTxt.textContent = 'Alinee los ojos en el indicador';
+            } else if (method === 'manual') {
+                tabManual.className = 'flex-1 bg-white text-primary py-2 rounded-lg text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1';
+                bounds.classList.add('hidden');
+                cameraOverlay.className = 'absolute inset-0 flex items-center justify-center opacity-20';
+                statusTxt.textContent = 'Ingreso de Boleto Manual';
+                substatusTxt.textContent = 'Ingrese el código en la consola del terminal';
+            }
+
+            resetScannerUI();
+        }
+
+        function resetScannerUI() {
+            var frame = document.getElementById('scanner-frame-bounds');
+            var box = document.getElementById('scanner-view-box');
+            frame.style.setProperty('--laser-color', '#7ffc99');
+            box.style.borderColor = 'black';
+            
+            document.getElementById('scan-result-empty').classList.remove('hidden');
+            document.getElementById('scan-result-success').classList.add('hidden');
+            document.getElementById('scan-result-problem').classList.add('hidden');
+        }
+
+        var sampleUsers = [
+            { name: 'Mateo Rivas', id: '#4029-A92B', sector: '104', row: 'G', seat: '12', cat: 'Categoría 1', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIm7UhSK7l0ihhmPHKk0sXZ8Tl4QuaH-73F94I2e-ZIJ72_wL97nEDCFKN5xgOPPCyvFXs3eijf5SL9nPbjxIAtyWswFlmFKEaqo85BBwb6pZohmHqQh-uX7_DuZZmY7whSyWFMoK4xG_VTR3Z2k4SvNpAJ-An7hcmYUkT69vlXpp0pC6eTu0AFxXXTVYNj14EwUTafctAZpz4wZsp2ubE6br0f-XQfK8hcH08e8fBQlLN64OXyrSil1cmak54hJov_qYq9x0lWm8' },
+            { name: 'Lucía Fernández', id: '#9012-X391', sector: 'VIP-A', row: 'A', seat: '03', cat: 'FIFA Suite', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD5JKyQ3sYKdLHm0pqGQKR5ZrBCPc2sT3J17Wx0ozRcUV-fYksCdOvFHnUTWb6qB72XBj6xul0NRBEpfNWn8JKYOwjC7f7jUchuYyFgeTcwjhPzfnmzeVZWfSJMmDPWB_UnTO4RNVtO2xdJEI0eiTJqP71TCLP-I1-ekBUKx6YWljielk_ygVVsabaH77sgW6OnIIGw--bODTIG-qWbNrQyu5dcVTVxH2V-GSLlO_0y4OF1yMpt55A34kCUsZRp8xPDerQV9a7n6SY' },
+            { name: 'James Carter', id: '#1132-Y239', sector: '208', row: 'M', seat: '45', cat: 'Categoría 2', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB6b_OtVgbICfqEoiUy8iiORBU3nEfB7tBk9s80m8N-h63_fPp2bD1ZEqBkRMjfIBEVorNHGqK9jXh8hbndsdS3J685y8Wl4u2JhdQ2I50y32LncpwfxaPXYqBLgbBUiCxZvkp3wnB57cdOUAoOLVmqKYPDFouaETuEnI_y_V2_T4KXhJXUhdVJXruEzUtR2KELCVucd3erdsyjUwW3UPGPwEzvNjKlaucbj07APR8uFMRJCb5w5wJRdJcZ5xN5WI64OSe4sJTDIn0' }
+        ];
+
+        function triggerSimulatedScan(outcome) {
+            var frame = document.getElementById('scanner-frame-bounds');
+            var box = document.getElementById('scanner-view-box');
+            var empty = document.getElementById('scan-result-empty');
+            var successCard = document.getElementById('scan-result-success');
+            var problemCard = document.getElementById('scan-result-problem');
+
+            empty.classList.add('hidden');
+            successCard.classList.add('hidden');
+            problemCard.classList.add('hidden');
+
+            var currentGate = document.getElementById('access-gate-select').value;
+            var timestamp = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+
+            if (outcome === 'success') {
+                playSynthesizedSound('success');
+                frame.style.setProperty('--laser-color', '#7ffc99'); // Green laser
+                box.style.borderColor = '#005322';
+
+                // Get random user
+                var user = sampleUsers[Math.floor(Math.random() * sampleUsers.length)];
+                
+                document.getElementById('scan-success-name').textContent = user.name;
+                document.getElementById('scan-success-id').textContent = user.id;
+                document.getElementById('scan-success-cat').textContent = user.cat;
+                document.getElementById('scan-success-sector').textContent = user.sector;
+                document.getElementById('scan-success-row').textContent = user.row;
+                document.getElementById('scan-success-seat').textContent = user.seat;
+                document.getElementById('scan-success-photo').src = user.photo;
+
+                successCard.classList.remove('hidden');
+
+                // Add to table
+                addScanToTable(timestamp, activeAccessMethod.toUpperCase(), user.id, user.name, 'PERMITIDO', 'text-tertiary');
+                
+                // Update Scan KPI slightly
+                incrementScanKPI();
+
+            } else if (outcome === 'warning') {
+                playSynthesizedSound('warning');
+                frame.style.setProperty('--laser-color', '#ffb400'); // Yellow laser
+                box.style.borderColor = '#ffb400';
+
+                var title = document.getElementById('scan-prob-title');
+                var desc = document.getElementById('scan-prob-desc');
+                var badge = document.getElementById('scan-prob-badge');
+                var icon = document.getElementById('scan-prob-icon');
+                var iconBg = document.getElementById('scan-prob-icon-bg');
+
+                badge.textContent = 'Entrada Duplicada';
+                badge.className = 'bg-[#ffb400] text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2 inline-block';
+                icon.textContent = 'warning';
+                iconBg.className = 'p-4 rounded-full bg-[#ffb400]/10 text-[#ffb400] flex items-center justify-center';
+                title.textContent = 'Boleto ya Utilizado';
+                
+                var randomTicket = '#BOLET-' + Math.floor(1000 + Math.random() * 9000);
+                desc.textContent = 'Este boleto ' + randomTicket + ' ya fue escaneado en ' + currentGate + ' a las ' + new Date(Date.now() - 15 * 60000).toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'}) + '. Acceso Restringido.';
+
+                problemCard.classList.remove('hidden');
+
+                addScanToTable(timestamp, activeAccessMethod.toUpperCase(), randomTicket, 'Anónimo', 'DUPLICADO', 'text-[#ffb400]');
+
+            } else if (outcome === 'error') {
+                playSynthesizedSound('error');
+                frame.style.setProperty('--laser-color', '#bc0005'); // Red laser
+                box.style.borderColor = '#bc0005';
+
+                var title = document.getElementById('scan-prob-title');
+                var desc = document.getElementById('scan-prob-desc');
+                var badge = document.getElementById('scan-prob-badge');
+                var icon = document.getElementById('scan-prob-icon');
+                var iconBg = document.getElementById('scan-prob-icon-bg');
+
+                badge.textContent = 'Alerta de Fraude';
+                badge.className = 'bg-error text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2 inline-block';
+                icon.textContent = 'gpp_bad';
+                iconBg.className = 'p-4 rounded-full bg-error/10 text-error flex items-center justify-center';
+                title.textContent = 'Código Inválido / Alterado';
+                
+                var randomTicket = '#BOLET-' + Math.floor(1000 + Math.random() * 9000);
+                desc.textContent = 'La clave criptográfica del boleto electrónico no es válida para este partido. Se ha notificado automáticamente a las patrullas en los pasillos exteriores.';
+
+                problemCard.classList.remove('hidden');
+
+                addScanToTable(timestamp, activeAccessMethod.toUpperCase(), randomTicket, 'Desconocido', 'FRAUDE', 'text-error font-extrabold');
+            }
+        }
+
+        function addScanToTable(time, method, ticket, name, result, colorClass) {
+            var tbody = document.getElementById('recent-scans-table-body');
+            var tr = document.createElement('tr');
+            tr.className = 'border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors opacity-0 translate-x-[-15px] transition-all duration-300';
+            
+            var methodIcon = method === 'QR' ? 'qr_code' : (method === 'ROSTRO' ? 'face' : 'keyboard');
+            
+            tr.innerHTML = '<td class="py-2.5 px-2 text-on-surface-variant">' + time + '</td>' +
+                           '<td class="py-2.5 px-2 flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-outline">' + methodIcon + '</span>' + method + '</td>' +
+                           '<td class="py-2.5 px-2 font-mono">' + ticket + '</td>' +
+                           '<td class="py-2.5 px-2">' + name + '</td>' +
+                           '<td class="py-2.5 px-2 text-right font-bold ' + colorClass + '">' + result + '</td>';
+            
+            tbody.insertBefore(tr, tbody.firstChild);
+            setTimeout(function() {
+                tr.classList.remove('opacity-0', 'translate-x-[-15px]');
+            }, 50);
+
+            if (tbody.children.length > 5) {
+                tbody.lastElementChild.remove();
+            }
+        }
+
+        var currentValidatedScans = 45312;
+        var totalCapacity = 62000;
+
+        function incrementScanKPI() {
+            currentValidatedScans += Math.floor(Math.random() * 3) + 1;
+            document.getElementById('scan-progress-text').textContent = currentValidatedScans.toLocaleString() + ' / ' + totalCapacity.toLocaleString();
+            
+            var percentage = Math.round((currentValidatedScans / totalCapacity) * 100);
+            document.getElementById('scan-percentage').textContent = percentage + '%';
+            document.getElementById('scan-progress-bar').style.width = percentage + '%';
+        }
+
+        // ========================================================
+        // GESTIÓN DE INCIDENTES
+        // ========================================================
+        var incidentsList = [
+            { id: 2043, cat: 'Emergencia Médica', loc: 'Gradas Sur (Sect 204)', priority: 'Crítico', desc: 'Espectador adulto mayor con cuadro severo de deshidratación. Paramédicos requeridos en pasillo 8.', status: 'Reportado', time: '5m' },
+            { id: 2041, cat: 'Disputa / Riña', loc: 'Rampa de Acceso Este', priority: 'Medio', desc: 'Disputa de espacio en filas. Guardia 12 reporta forcejeos verbales entre fans de México y Canadá.', status: 'En camino', time: '12m' },
+            { id: 2042, cat: 'Obstrucción de Vía', loc: 'Puerta Sur 2 (Acceso)', priority: 'Bajo', desc: 'Aparcamiento temporal de coche de servicio bloqueando salida de emergencia externa. Grúa notificada.', status: 'Reportado', time: '20m' }
+        ];
+
+        function renderIncidents() {
+            var listContainer = document.getElementById('incident-feed-list');
+            listContainer.innerHTML = '';
+
+            var activeCount = 0;
+
+            incidentsList.forEach(function(inc) {
+                if (inc.status !== 'Resuelto') activeCount++;
+
+                var badgeColor = 'bg-gray-100 text-gray-800';
+                if (inc.priority === 'Crítico') badgeColor = 'bg-error text-white';
+                if (inc.priority === 'Medio') badgeColor = 'bg-[#ffb400]/20 text-[#bc0005]';
+
+                var statusBadge = 'bg-surface border border-outline text-on-surface-variant';
+                if (inc.status === 'En camino') statusBadge = 'bg-[#004788]/10 border border-primary text-primary font-bold animate-pulse';
+                if (inc.status === 'Resuelto') statusBadge = 'bg-tertiary/10 border border-tertiary text-tertiary';
+
+                var card = document.createElement('div');
+                card.className = 'p-5 border border-outline-variant/30 rounded-2xl shadow-sm flex flex-col gap-3 hover:border-primary/30 transition-colors bg-white relative';
+                
+                // Show red border if critical
+                if (inc.priority === 'Crítico' && inc.status !== 'Resuelto') {
+                    card.style.borderLeft = '4px solid #bc0005';
+                }
+
+                card.innerHTML = 
+                    '<div class="flex justify-between items-start gap-2">' +
+                        '<div class="flex items-center gap-2">' +
+                            '<span class="font-mono font-bold text-xs text-outline">#INC-' + inc.id + '</span>' +
+                            '<span class="text-xs font-bold px-2 py-0.5 rounded-full ' + badgeColor + '">' + inc.priority + '</span>' +
+                            '<span class="text-xs px-2 py-0.5 rounded-full border ' + statusBadge + '" id="inc-status-' + inc.id + '">' + inc.status + '</span>' +
+                        '</div>' +
+                        '<span class="text-xs text-outline">' + inc.time + '</span>' +
+                    '</div>' +
+                    '<div>' +
+                        '<h4 class="font-bold text-sm text-primary mb-1">' + inc.cat + ' • <span class="text-on-surface">' + inc.loc + '</span></h4>' +
+                        '<p class="text-xs text-on-surface-variant">' + inc.desc + '</p>' +
+                    '</div>' +
+                    '<div class="flex justify-end gap-2 border-t border-outline-variant/15 pt-3">' +
+                        (inc.status === 'Reportado' ? '<button onclick="assignPatrol(' + inc.id + ')" class="bg-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-primary-container transition-colors active:scale-95">Despachar Patrulla</button>' : '') +
+                        (inc.status !== 'Resuelto' ? '<button onclick="resolveIncident(' + inc.id + ')" class="bg-tertiary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:opacity-90 transition-colors active:scale-95">Marcar Resuelto</button>' : '') +
+                    '</div>';
+
+                listContainer.appendChild(card);
+            });
+
+            // Update KPIs
+            document.getElementById('kpi-incident-count').textContent = activeCount;
+            
+            var incidentIconBg = document.getElementById('kpi-incident-icon-bg');
+            var incidentIcon = document.getElementById('kpi-incident-icon');
+            if (activeCount > 0) {
+                incidentIconBg.className = 'p-3 bg-secondary/10 rounded-xl text-secondary animate-pulse';
+                incidentIcon.textContent = 'warning';
+            } else {
+                incidentIconBg.className = 'p-3 bg-tertiary/10 rounded-xl text-tertiary';
+                incidentIcon.textContent = 'verified_user';
+            }
+        }
+
+        function assignPatrol(id) {
+            var inc = incidentsList.find(function(i) { return i.id === id; });
+            if (inc) {
+                inc.status = 'En camino';
+                inc.time = '1s';
+                playSynthesizedSound('success');
+                showToast('🚨 Patrulla despachada a: ' + inc.loc, 'info');
+                renderIncidents();
+                
+                // Add dispatch to chat as simulation
+                addSimulatedChatMessage('DESPACHO', 'Unidad de seguridad despachada al incidente #INC-' + id + ' en ' + inc.loc + '. Copiar.');
+            }
+        }
+
+        function resolveIncident(id) {
+            var incIndex = incidentsList.findIndex(function(i) { return i.id === id; });
+            if (incIndex !== -1) {
+                var inc = incidentsList[incIndex];
+                inc.status = 'Resuelto';
+                // Remove or keep as resolved. Let's remove from active and move to logs
+                incidentsList.splice(incIndex, 1);
+                playSynthesizedSound('success');
+                showToast('✅ Incidente ' + inc.cat + ' marcado como RESUELTO', 'success');
+                renderIncidents();
+
+                // Add resolution log to central tactical log
+                var feed = document.getElementById('tactical-log-feed');
+                var logDiv = document.createElement('div');
+                logDiv.className = 'p-3 border-l-4 border-tertiary bg-surface rounded-r-xl text-xs flex flex-col gap-1';
+                logDiv.innerHTML = '<span class="text-tertiary font-bold">' + new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'}) + ' · Sector Resuelto</span><p class="text-on-surface">Incidente #' + inc.id + ' en ' + inc.loc + ' controlado y marcado resuelto por guardia a cargo.</p>';
+                feed.insertBefore(logDiv, feed.firstChild);
+            }
+        }
+
+        var activeFormPriority = 'Medio';
+
+        function selectFormPriority(prio) {
+            activeFormPriority = prio;
+            var low = document.getElementById('lbl-prio-bajo');
+            var med = document.getElementById('lbl-prio-medio');
+            var crit = document.getElementById('lbl-prio-critico');
+
+            [low, med, crit].forEach(function(l) {
+                l.className = 'border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container';
+            });
+
+            if (prio === 'Bajo') {
+                low.className = 'border p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold bg-[#7ffc99]/15 border-tertiary text-tertiary';
+            } else if (prio === 'Medio') {
+                med.className = 'border p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold bg-surface-container-low border-primary/50 text-primary';
+            } else if (prio === 'Crítico') {
+                crit.className = 'border p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold bg-error/15 border-error text-error';
+            }
+        }
+
+        function handleNewIncident(e) {
+            e.preventDefault();
+
+            var category = document.getElementById('inc-form-category').value;
+            var location = document.getElementById('inc-form-location').value;
+            var desc = document.getElementById('inc-form-desc').value;
+
+            var newInc = {
+                id: Math.floor(2044 + Math.random() * 1000),
+                cat: category,
+                loc: location,
+                priority: activeFormPriority,
+                desc: desc,
+                status: 'Reportado',
+                time: 'Ahora'
+            };
+
+            incidentsList.unshift(newInc);
+            playSynthesizedSound('warning');
+            showToast('🚨 NUEVO REPORTE: ' + category + ' en ' + location, 'error');
+            
+            renderIncidents();
+            
+            // Add point to SVG map if applicable
+            simulateMapIncident(newInc.loc);
+
+            // Reset form description
+            document.getElementById('inc-form-desc').value = '';
+        }
+
+        function simulateMapIncident(loc) {
+            // Draw visual pulse on Tactical map
+            var feed = document.getElementById('tactical-log-feed');
+            var logDiv = document.createElement('div');
+            var time = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+            logDiv.className = 'p-3 border-l-4 border-error bg-surface rounded-r-xl text-xs flex flex-col gap-1';
+            logDiv.innerHTML = '<span class="text-error font-bold">' + time + ' · Alerta Generada</span><p class="text-on-surface">Se reporta ' + loc + ' con prioridad alta. Equipos logísticos en alerta.</p>';
+            feed.insertBefore(logDiv, feed.firstChild);
+        }
+
+        function goToIncident(id) {
+            window.location.hash = '#incidentes';
+            // Find target element and blink it
+            setTimeout(function() {
+                var incElem = document.getElementById('inc-status-' + id);
+                if (incElem) {
+                    var card = incElem.closest('.border');
+                    card.style.backgroundColor = '#ffdad5';
+                    setTimeout(function() {
+                        card.style.backgroundColor = 'white';
+                        card.style.transition = 'background-color 0.5s ease';
+                    }, 800);
+                }
+            }, 300);
+        }
+
+        // ========================================================
+        // DIFUSIÓN DE ALERTAS / BROADCAST
+        // ========================================================
+        var activeAlertPriority = 'Op';
+        var alertHistory = [
+            { title: 'Aglomeración en Puerta Norte 1', desc: 'Acceso temporalmente regulado debido a alto tráfico. Se pide a aficionados utilizar rampa Norte 2.', target: 'Todos los Fans (App)', level: 'Op', time: '18:30' },
+            { title: 'Aviso de Clima Cálido', desc: 'Temperaturas elevadas durante el partido. Recuerde que hay 12 puntos de hidratación gratuita en pasillos interiores.', target: 'Todos los Fans (App)', level: 'Info', time: '17:45' }
+        ];
+
+        function renderAlerts() {
+            var list = document.getElementById('alert-history-list');
+            list.innerHTML = '';
+
+            alertHistory.forEach(function(al) {
+                var borderCol = 'border-l-primary';
+                var textCol = 'text-primary';
+                var lvlText = 'Informativa';
+
+                if (al.level === 'Op') {
+                    borderCol = 'border-l-[#ffb400]';
+                    textCol = 'text-[#ffb400]';
+                    lvlText = 'Operacional';
+                } else if (al.level === 'Crit') {
+                    borderCol = 'border-l-secondary';
+                    textCol = 'text-secondary';
+                    lvlText = 'Crítica / Emergencia';
+                }
+
+                var div = document.createElement('div');
+                div.className = 'p-4 bg-white border border-outline-variant/20 border-l-4 ' + borderCol + ' rounded-r-2xl shadow-sm flex flex-col gap-2';
+                div.innerHTML = 
+                    '<div class="flex justify-between items-center">' +
+                        '<span class="text-xs font-bold ' + textCol + '">' + lvlText.toUpperCase() + '</span>' +
+                        '<span class="text-xs text-outline">' + al.time + '</span>' +
+                    '</div>' +
+                    '<h4 class="font-bold text-sm text-on-surface">' + al.title + '</h4>' +
+                    '<p class="text-xs text-on-surface-variant">' + al.desc + '</p>' +
+                    '<div class="flex justify-between items-center text-[10px] text-outline-variant border-t border-outline-variant/10 pt-2">' +
+                        '<span>Canal: <strong class="text-outline">' + al.target + '</strong></span>' +
+                        '<span class="text-tertiary flex items-center gap-0.5"><span class="material-symbols-outlined text-[12px]">done_all</span>Transmitido</span>' +
+                    '</div>';
+
+                list.appendChild(div);
+            });
+        }
+
+        function selectAlertPriority(prio) {
+            activeAlertPriority = prio;
+            var info = document.getElementById('lbl-alert-info');
+            var op = document.getElementById('lbl-alert-op');
+            var crit = document.getElementById('lbl-alert-crit');
+
+            [info, op, crit].forEach(function(l) {
+                l.className = 'border border-outline-variant p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold hover:bg-surface-container';
+            });
+
+            if (prio === 'Info') {
+                info.className = 'border p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold bg-[#a7c8ff]/15 border-primary text-primary';
+            } else if (prio === 'Op') {
+                op.className = 'border p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold bg-[#ffb400]/15 border-[#ffb400] text-[#bc0005]';
+            } else if (prio === 'Crit') {
+                crit.className = 'border p-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer text-xs font-bold bg-error/15 border-error text-error';
+            }
+        }
+
+        function handleSendAlert(e) {
+            e.preventDefault();
+
+            var title = document.getElementById('alert-form-title').value;
+            var target = document.getElementById('alert-form-target').value;
+            var desc = document.getElementById('alert-form-desc').value;
+            var time = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+
+            var newAlert = {
+                title: title,
+                desc: desc,
+                target: target,
+                level: activeAlertPriority,
+                time: time
+            };
+
+            alertHistory.unshift(newAlert);
+            
+            // Synthesis sound trigger depending on critical or standard alert
+            if (activeAlertPriority === 'Crit') {
+                playSynthesizedSound('error');
+                showToast('🚨 TRANSMISIÓN CRÍTICA DIFUNDIDA A PANTALLAS', 'error');
+            } else {
+                playSynthesizedSound('success');
+                showToast('📣 Difusión transmitida correctamente', 'success');
+            }
+
+            renderAlerts();
+
+            // Clear inputs
+            document.getElementById('alert-form-title').value = '';
+            document.getElementById('alert-form-desc').value = '';
+        }
+
+        // ========================================================
+        // COMUNICACIONES Y RADIO PTT
+        // ========================================================
+        var activeChannelNum = 1;
+        var pttInterval = null;
+
+        function setActiveChannel(num) {
+            activeChannelNum = num;
+            
+            var names = {
+                1: 'Canal 1 - General',
+                2: 'Canal 2 - Accesos',
+                3: 'Canal 3 - Médico',
+                4: 'Canal 4 - Logística'
+            };
+
+            document.getElementById('ptt-channel-display').textContent = names[num];
+
+            // Reset buttons classes
+            for (var i = 1; i <= 4; i++) {
+                var btn = document.getElementById('btn-chan-' + i);
+                if (btn) {
+                    btn.className = 'bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container py-2.5 rounded-xl text-xs font-bold transition-all';
+                }
+            }
+            
+            // Highlight selected button
+            document.getElementById('btn-chan-' + num).className = 'bg-primary text-white border border-primary py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm';
+            
+            playSynthesizedSound('success');
+
+            // Add join channel message
+            addSimulatedChatMessage('SISTEMA', 'Usted se ha conectado al ' + names[num] + '.');
+        }
+
+        // Push-To-Talk Events
+        function startPTT(e) {
+            if (e) e.preventDefault(); // Stop selection or scroll
+            
+            var container = document.getElementById('audio-wave-container');
+            var triggerBtn = document.getElementById('btn-ptt-trigger');
+            var statusTxt = document.getElementById('ptt-status-text');
+
+            if (container.classList.contains('transmitting')) return; // already transmitting
+
+            playSynthesizedSound('ptt-start');
+            
+            container.classList.add('transmitting');
+            triggerBtn.classList.replace('bg-secondary', 'bg-tertiary');
+            triggerBtn.style.boxShadow = '0 0 20px rgba(0,83,34,0.4)';
+            statusTxt.textContent = 'TRANSMITIENDO EN VIVO...';
+            statusTxt.className = 'text-xs font-bold text-tertiary mt-6 uppercase tracking-wider text-center animate-pulse';
+        }
+
+        function endPTT(e) {
+            var container = document.getElementById('audio-wave-container');
+            var triggerBtn = document.getElementById('btn-ptt-trigger');
+            var statusTxt = document.getElementById('ptt-status-text');
+
+            if (!container.classList.contains('transmitting')) return;
+
+            playSynthesizedSound('ptt-end');
+            
+            container.classList.remove('transmitting');
+            triggerBtn.classList.replace('bg-tertiary', 'bg-secondary');
+            triggerBtn.style.boxShadow = '';
+            statusTxt.textContent = 'MANTÉN PRESIONADO PARA HABLAR';
+            statusTxt.className = 'text-xs font-bold text-outline-variant mt-6 uppercase tracking-wider text-center';
+
+            // Simulate voice transcript appending to the chat
+            var randomTranscripts = [
+                "Oficial Torres en posición. Puerta Norte 1 operando a ritmo alto pero estable.",
+                "Recibido, procediendo al control de aglomeración perimetral.",
+                "Patrulla central reporta pasillo 4 despejado para paso de ambulancia.",
+                "Copiado. Falla de validación controlada manualmente."
+            ];
+
+            var phrase = randomTranscripts[Math.floor(Math.random() * randomTranscripts.length)];
+            setTimeout(function() {
+                addChatMessage('Sofía Torres (Mi Voz)', phrase, 'right');
+            }, 300);
+        }
+
+        // Secure Chat Log
+        var chatMessages = [
+            { sender: 'Oficial Vargas', msg: 'Puerta Norte 2 reporta retrasos de lectura con la app de fans. Pasando a QR dinámico local offline.', time: '18:50', align: 'left' },
+            { sender: 'Despacho Central', msg: 'Recibido Vargas. Se autoriza validación por QR offline en terminales 4 y 5.', time: '18:51', align: 'left' },
+            { sender: 'Oficial Mendoza', msg: 'Paramédicos en ruta a Gradas Sur por reporte de insolación. ETA: 2 minutos.', time: '18:55', align: 'left' }
+        ];
+
+        function renderChat() {
+            var feed = document.getElementById('dispatch-chat-feed');
+            feed.innerHTML = '';
+
+            chatMessages.forEach(function(m) {
+                var bubbleDiv = document.createElement('div');
+                
+                if (m.align === 'right') {
+                    // My message
+                    bubbleDiv.className = 'flex flex-col items-end gap-1 text-right';
+                    bubbleDiv.innerHTML = 
+                        '<span class="text-[10px] text-outline font-bold">' + m.sender + ' · ' + m.time + '</span>' +
+                        '<div class="bg-primary text-white p-3 rounded-2xl rounded-tr-none text-xs max-w-[80%] shadow-sm">' + m.msg + '</div>';
+                } else if (m.sender === 'SISTEMA') {
+                    // System message
+                    bubbleDiv.className = 'flex justify-center text-center py-1';
+                    bubbleDiv.innerHTML = '<span class="text-[10px] bg-outline-variant/35 text-on-surface-variant px-3 py-1 rounded-full font-bold">' + m.msg + '</span>';
+                } else {
+                    // Other guards
+                    bubbleDiv.className = 'flex flex-col items-start gap-1 text-left';
+                    bubbleDiv.innerHTML = 
+                        '<span class="text-[10px] text-outline font-bold text-primary">' + m.sender + ' · ' + m.time + '</span>' +
+                        '<div class="bg-surface-container text-on-surface p-3 rounded-2xl rounded-tl-none text-xs max-w-[80%] shadow-sm">' + m.msg + '</div>';
+                }
+
+                feed.appendChild(bubbleDiv);
+            });
+
+            // Scroll to bottom
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function addChatMessage(sender, text, align) {
+            var time = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+            chatMessages.push({
+                sender: sender,
+                msg: text,
+                time: time,
+                align: align
+            });
+            renderChat();
+        }
+
+        function addSimulatedChatMessage(sender, text) {
+            var time = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+            chatMessages.push({
+                sender: sender,
+                msg: text,
+                time: time,
+                align: 'left'
+            });
+            renderChat();
+        }
+
+        function handleSendChatMessage(e) {
+            e.preventDefault();
+            var input = document.getElementById('chat-input-text');
+            var val = input.value.trim();
+            if (!val) return;
+
+            addChatMessage('Sofía Torres (Mi Voz)', val, 'right');
+            input.value = '';
+            
+            playSynthesizedSound('success');
+            
+            // Simular respuesta rápida de despacho central a los 2 segundos
+            setTimeout(function() {
+                var replies = ["Entendido. Comunicado al supervisor.", "Enterado. Patrullas enteradas del mensaje.", "Copiado. Procedemos según protocolo."];
+                addSimulatedChatMessage('Despacho Central', replies[Math.floor(Math.random() * replies.length)]);
+            }, 1800);
+        }
+
+        function sendQuickMessage(text) {
+            addChatMessage('Sofía Torres (Mi Voz)', text, 'right');
+            playSynthesizedSound('success');
+
+            setTimeout(function() {
+                addSimulatedChatMessage('Despacho Central', 'Copiado y registrado.');
+            }, 1500);
+        }
+
+        // ========================================================
+        // INICIALIZADOR GENERAL
+        // ========================================================
+        window.addEventListener('DOMContentLoaded', function() {
+            renderIncidents();
+            renderAlerts();
+            renderChat();
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA 2026™ | Control de Afluencia</title>
+  <script src="auth.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config={darkMode:"class",theme:{extend:{colors:{
+      "primary":"#004788","primary-container":"#0b5fb0","secondary":"#bc0005",
+      "tertiary":"#005322","surface":"#f9f9ff","surface-container":"#ecedf5",
+      "surface-container-low":"#f2f3fb","on-surface":"#191c21",
+      "on-surface-variant":"#424751","outline":"#727783","outline-variant":"#c2c6d3","error":"#ba1a1a"
+    },fontFamily:{"headline-lg":["Sora"],"headline-md":["Sora"],"label-md":["Noto Sans"],"body-md":["Noto Sans"]}}}}
+  </script>
+  <style>
+    .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+    .la-ola-strip{height:4px;width:100%;background:linear-gradient(90deg,#004788,#bc0005,#11A14A);border-radius:4px 4px 0 0;}
+    /* CSS Bar Chart */
+    .chart-bar{display:flex;align-items:flex-end;gap:6px;height:180px;padding-bottom:0;}
+    .bar{flex:1;border-radius:6px 6px 0 0;transition:all .3s ease;cursor:pointer;position:relative;}
+    .bar:hover{opacity:.8;}
+    .bar::after{content:attr(data-val);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#191c21;white-space:nowrap;}
+    /* Gate capacity bars */
+    .gate-fill{height:8px;border-radius:4px;transition:width .5s ease;}
+    @keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:.4;}}
+    .pulse{animation:pulse-dot 1.5s infinite;}
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-x-hidden min-h-screen">
+
+  <main class="pt-8 pb-16 px-6 md:px-10 max-w-[1600px] mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <a href="code_admin.html" class="text-on-surface-variant hover:text-primary transition-colors text-sm">Dashboard</a>
+          <span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+          <span class="text-primary font-bold text-sm">Control de Afluencia</span>
+        </div>
+        <h1 class="font-headline-lg text-3xl text-on-surface mb-1">Control de Afluencia</h1>
+        <p class="text-on-surface-variant">Estadio Azteca, CDMX · <span class="text-tertiary font-bold">● En vivo</span> · Partido 48 — MEX vs CAN</p>
+      </div>
+      <div class="flex gap-3 items-center">
+        <select class="border border-outline-variant rounded-lg px-4 py-2 text-sm bg-white focus:outline-none focus:border-primary">
+          <option>Estadio Azteca (CDMX)</option>
+          <option>MetLife Stadium (NJ)</option>
+          <option>Rose Bowl (CA)</option>
+          <option>BC Place (Vancouver)</option>
+        </select>
+        <button onclick="showToast('Exportando informe de afluencia...','info')" class="flex items-center gap-2 px-5 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary-container transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">download</span> Informe
+        </button>
+      </div>
+    </div>
+
+    <!-- Live KPIs -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5 relative overflow-hidden">
+        <div class="la-ola-strip absolute top-0 left-0"></div>
+        <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Aforo Total</p>
+        <p class="text-4xl font-bold text-primary font-headline-md" id="kpi-aforo">68,235</p>
+        <p class="text-xs font-bold text-tertiary mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">trending_up</span> 78% de 87,523</p>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+        <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Ingresos / min</p>
+        <p class="text-4xl font-bold text-on-surface font-headline-md" id="kpi-rpm">342</p>
+        <p class="text-xs text-on-surface-variant mt-1">Ritmo estable · Puerta N1-S2</p>
+      </div>
+      <div class="bg-error/10 rounded-xl border border-error/20 shadow-sm p-5">
+        <p class="text-error text-xs font-bold uppercase mb-1">Puertas en Alerta</p>
+        <p class="text-4xl font-bold text-error font-headline-md">3</p>
+        <p class="text-xs text-error font-bold mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">warning</span> Saturación detectada</p>
+      </div>
+      <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-5">
+        <p class="text-on-surface-variant text-xs font-bold uppercase mb-1">Tiempo Pico (IA)</p>
+        <p class="text-4xl font-bold text-on-surface font-headline-md">17:45</p>
+        <p class="text-xs text-on-surface-variant mt-1">Predicción máx. afluencia</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6 mb-6">
+      <!-- Hourly Chart -->
+      <div class="col-span-12 lg:col-span-8 bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h2 class="font-headline-md text-lg font-bold">Flujo de Ingresos por Hora</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5">Comparativo: hoy vs. promedio histórico</p>
+          </div>
+          <div class="flex gap-3 text-xs font-bold">
+            <span class="flex items-center gap-1"><span style="width:12px;height:12px;border-radius:2px;background:#004788;display:inline-block"></span> Hoy</span>
+            <span class="flex items-center gap-1"><span style="width:12px;height:12px;border-radius:2px;background:#c2c6d3;display:inline-block"></span> Histórico</span>
+          </div>
+        </div>
+        <div class="chart-bar" id="hourly-chart"></div>
+        <div class="flex justify-between text-xs text-on-surface-variant mt-2 px-1" id="hour-labels"></div>
+      </div>
+
+      <!-- AI Predictor -->
+      <div class="col-span-12 lg:col-span-4 bg-primary/5 rounded-xl border border-primary/20 shadow-sm p-6 flex flex-col">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="material-symbols-outlined text-primary">auto_awesome</span>
+          <h2 class="font-bold text-primary">Predicción IA</h2>
+          <span class="ml-auto text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">ACTIVO</span>
+        </div>
+        <div class="space-y-4 flex-1">
+          <div class="bg-white rounded-xl p-4 border border-primary/10">
+            <p class="text-xs font-bold text-primary mb-1">PICO ESTIMADO</p>
+            <p class="text-2xl font-bold text-on-surface">17:30 – 18:00</p>
+            <p class="text-xs text-on-surface-variant mt-1">+8,400 personas en 30 min</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-primary/10">
+            <p class="text-xs font-bold text-tertiary mb-1">RECOMENDACIÓN</p>
+            <p class="text-sm text-on-surface">Abrir puertas E3 y E4 a las 17:15. Redirigir tráfico de Puerta Sur 3.</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-error/20">
+            <p class="text-xs font-bold text-error mb-1">RIESGO DETECTADO</p>
+            <p class="text-sm text-on-surface">Zona VIP al 94%. Considerar control de acceso diferenciado.</p>
+          </div>
+        </div>
+        <button onclick="showToast('Aplicando recomendaciones de IA...','success')" class="mt-4 w-full py-2.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary-container transition-colors">Aplicar Recomendaciones</button>
+      </div>
+    </div>
+
+    <!-- Gate Control -->
+    <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6 mb-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="font-headline-md text-lg font-bold">Estado de Puertas — Tiempo Real</h2>
+        <span class="text-xs text-on-surface-variant bg-surface-container px-3 py-1 rounded-full font-bold">Actualizado hace <span id="update-time">2</span>s</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="gates-grid"></div>
+    </div>
+
+    <!-- Entry Log -->
+    <div class="bg-white rounded-xl border border-outline-variant/30 shadow-sm p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="font-headline-md text-lg font-bold">Registro de Entradas Recientes</h2>
+        <button onclick="showToast('Cargando historial completo...','info')" class="text-primary text-sm font-bold hover:underline">Ver todo</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-xs text-on-surface-variant font-bold uppercase bg-surface-container-low">
+            <tr>
+              <th class="text-left px-4 py-2.5 rounded-tl-lg">Hora</th>
+              <th class="text-left px-4 py-2.5">Puerta</th>
+              <th class="text-left px-4 py-2.5">Método</th>
+              <th class="text-right px-4 py-2.5">Ingresos</th>
+              <th class="text-center px-4 py-2.5 rounded-tr-lg">Estado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/20">
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-4 py-3 font-bold">17:52:30</td>
+              <td class="px-4 py-3 text-on-surface-variant">Norte 1</td>
+              <td class="px-4 py-3"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">qr_code_2</span> QR</span></td>
+              <td class="px-4 py-3 text-right font-bold">48</td>
+              <td class="px-4 py-3 text-center"><span class="text-[10px] bg-tertiary/10 text-tertiary font-bold px-2 py-0.5 rounded-full">Normal</span></td>
+            </tr>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-4 py-3 font-bold">17:52:15</td>
+              <td class="px-4 py-3 text-on-surface-variant">Sur 3</td>
+              <td class="px-4 py-3"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-secondary">qr_code_2</span> QR</span></td>
+              <td class="px-4 py-3 text-right font-bold text-error">127</td>
+              <td class="px-4 py-3 text-center"><span class="text-[10px] bg-error/10 text-error font-bold px-2 py-0.5 rounded-full">Saturado</span></td>
+            </tr>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-4 py-3 font-bold">17:52:02</td>
+              <td class="px-4 py-3 text-on-surface-variant">Este 2</td>
+              <td class="px-4 py-3"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-tertiary">face_recognition</span> Facial</span></td>
+              <td class="px-4 py-3 text-right font-bold">31</td>
+              <td class="px-4 py-3 text-center"><span class="text-[10px] bg-tertiary/10 text-tertiary font-bold px-2 py-0.5 rounded-full">Normal</span></td>
+            </tr>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-4 py-3 font-bold">17:51:48</td>
+              <td class="px-4 py-3 text-on-surface-variant">VIP Norte</td>
+              <td class="px-4 py-3"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">badge</span> Manual</span></td>
+              <td class="px-4 py-3 text-right font-bold">12</td>
+              <td class="px-4 py-3 text-center"><span class="text-[10px] bg-surface-container text-on-surface-variant font-bold px-2 py-0.5 rounded-full">Alto</span></td>
+            </tr>
+            <tr class="hover:bg-surface-container-low transition-colors">
+              <td class="px-4 py-3 font-bold">17:51:33</td>
+              <td class="px-4 py-3 text-on-surface-variant">Norte 2</td>
+              <td class="px-4 py-3"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">qr_code_2</span> QR</span></td>
+              <td class="px-4 py-3 text-right font-bold">63</td>
+              <td class="px-4 py-3 text-center"><span class="text-[10px] bg-tertiary/10 text-tertiary font-bold px-2 py-0.5 rounded-full">Normal</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+<script>
+// Hourly data
+const hours = ['12','13','14','15','16','17','18'];
+const today = [800,1200,3400,7800,14200,21500,9000];
+const hist  = [600,1000,2800,6500,12000,19000,8000];
+const max = Math.max(...today,...hist);
+
+function buildChart(){
+  const chart = document.getElementById('hourly-chart');
+  const labels = document.getElementById('hour-labels');
+  chart.innerHTML = hours.map((_,i)=>`
+    <div style="flex:1;display:flex;align-items:flex-end;gap:3px;">
+      <div class="bar" data-val="${today[i].toLocaleString()}" style="height:${Math.round((today[i]/max)*100)}%;background:#004788;border-radius:4px 4px 0 0;flex:1"></div>
+      <div class="bar" data-val="${hist[i].toLocaleString()}" style="height:${Math.round((hist[i]/max)*100)}%;background:#c2c6d3;border-radius:4px 4px 0 0;flex:1"></div>
+    </div>
+  `).join('');
+  labels.innerHTML = hours.map(h=>`<span>${h}:00</span>`).join('');
+}
+
+// Gates
+const GATES = [
+  {name:'Norte 1', pct:65, estado:'normal'},
+  {name:'Norte 2', pct:72, estado:'normal'},
+  {name:'Sur 3',   pct:95, estado:'critico'},
+  {name:'Sur 4',   pct:88, estado:'alto'},
+  {name:'Este 2',  pct:55, estado:'normal'},
+  {name:'Oeste 1', pct:40, estado:'normal'},
+  {name:'VIP Norte', pct:94, estado:'alto'},
+  {name:'Prensa',  pct:30, estado:'normal'},
+];
+
+function gateColor(e){ return e==='critico'?'#bc0005':e==='alto'?'#f59e0b':'#005322'; }
+function gateLabel(e){ return e==='critico'?'Saturado':e==='alto'?'Alto Tráfico':'Normal'; }
+function gateBgLabel(e){ return e==='critico'?'bg-error/10 text-error':e==='alto'?'bg-yellow-100 text-yellow-700':'bg-tertiary/10 text-tertiary'; }
+
+function buildGates(){
+  document.getElementById('gates-grid').innerHTML = GATES.map(g=>`
+    <div class="border border-outline-variant/20 rounded-xl p-4 ${g.estado==='critico'?'bg-error/5 border-error/30':''}">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs" style="background:${gateColor(g.estado)}22;color:${gateColor(g.estado)}">${g.name.split(' ')[1]||g.name[0]}</span>
+          <span class="font-bold text-sm">Puerta ${g.name}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${gateBgLabel(g.estado)}">${gateLabel(g.estado)}</span>
+          ${g.estado==='critico'?'<button onclick="showToast(\'Redirigiendo tráfico de Puerta '+g.name+'...\',\'success\')" class="text-[11px] bg-error text-white px-2 py-0.5 rounded-full font-bold hover:opacity-90">Redirigir</button>':''}
+        </div>
+      </div>
+      <div class="flex justify-between text-xs mb-1.5">
+        <span class="text-on-surface-variant">Flujo actual</span>
+        <span class="font-bold" style="color:${gateColor(g.estado)}">${g.pct}%</span>
+      </div>
+      <div style="height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${g.pct}%;background:${gateColor(g.estado)};border-radius:4px;transition:width .5s"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Live update simulation
+let tick = 2;
+setInterval(()=>{
+  tick = tick>0?tick-1:2;
+  document.getElementById('update-time').textContent=tick;
+  // Jitter KPI
+  const n = 68235 + Math.round((Math.random()-.5)*80);
+  document.getElementById('kpi-aforo').textContent = n.toLocaleString();
+  document.getElementById('kpi-rpm').textContent = 320+Math.round(Math.random()*60);
+}, 1000);
+
+buildChart();
+buildGates();
+</script>
+</body>
+</html>

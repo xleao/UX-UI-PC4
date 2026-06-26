@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA 2026™ | Logística y Transporte</title>
+    <script src="auth.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004788",
+                        "primary-container": "#0b5fb0",
+                        "secondary": "#bc0005",
+                        "tertiary": "#005322",
+                        "surface": "#f9f9ff",
+                        "on-surface": "#191c21",
+                        "surface-container": "#ecedf5",
+                        "surface-container-low": "#f2f3fb",
+                        "on-surface-variant": "#424751",
+                        "error": "#ba1a1a",
+                        "outline": "#727783",
+                        "outline-variant": "#c2c6d3"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "label-md": ["Noto Sans"],
+                        "body-md": ["Noto Sans"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        
+        /* heatmap styles */
+        .heatmap-bg {
+            background-color: #f4f6fa;
+            background-image: 
+                radial-gradient(rgba(0, 83, 34, 0.05) 1.5px, transparent 1.5px), 
+                linear-gradient(rgba(0, 71, 136, 0.015) 1px, transparent 1px), 
+                linear-gradient(90deg, rgba(0, 71, 136, 0.015) 1px, transparent 1px);
+            background-size: 20px 20px, 40px 40px, 40px 40px;
+            background-position: 0 0, 0 0, 0 0;
+            position: relative;
+            border: 1px solid rgba(0, 83, 34, 0.08);
+        }
+        .heat-blob {
+            position: absolute; 
+            border-radius: 50%; 
+            filter: blur(28px); 
+            opacity: 0.65;
+            transition: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: translate(-50%, -50%);
+            mix-blend-mode: multiply;
+        }
+        .dark .heat-blob {
+            mix-blend-mode: screen;
+            opacity: 0.55;
+        }
+
+        .la-ola-strip {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #004788, #bc0005, #11A14A);
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* SVG Route Pulsing */
+        @keyframes strokePulse {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -40; }
+        }
+        .active-route-line {
+            stroke-dasharray: 8, 4;
+            animation: strokePulse 2s linear infinite;
+        }
+
+        /* View sections transition */
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .view-section.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative transition-all duration-500">
+
+    <main class="w-full max-w-[1600px] mx-auto p-4 md:p-8 flex-1 flex flex-col justify-start">
+        
+        <!-- Persistent Simulation Control Banner -->
+        <div class="w-full bg-white dark:bg-slate-900 border border-outline-variant/40 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4 mb-6 transition-all duration-300">
+            <div class="flex items-center gap-3">
+                <span class="relative flex h-3.5 w-3.5">
+                    <span id="sim-status-pulse" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                    <span id="sim-status-dot" class="relative inline-flex rounded-full h-3.5 w-3.5 bg-secondary"></span>
+                </span>
+                <div>
+                    <h3 class="font-bold text-xs uppercase text-on-surface tracking-wider flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-primary">sensors</span>
+                        Consola de Simulación de Telemetría FIFA
+                    </h3>
+                    <p class="text-[11px] text-on-surface-variant" id="sim-status-text"><strong>🔴 SIMULACIÓN EN VIVO ACTIVA:</strong> Flujo de datos y mapas variando dinámicamente.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <div class="flex items-center gap-1.5 bg-surface-container rounded-xl px-3 py-2.5 text-xs font-semibold text-on-surface-variant">
+                    <span>Velocidad:</span>
+                    <select id="sim-speed-select" onchange="changeSimSpeed(this.value)" class="bg-transparent border-none p-0 text-xs font-bold text-primary focus:ring-0 cursor-pointer">
+                        <option value="1200" selected>Rápida (1.2s)</option>
+                        <option value="2500">Normal (2.5s)</option>
+                        <option value="4000">Lenta (4.0s)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ======================================================== -->
+        <!-- VIEW 1: DASHBOARD / GENERAL (#dashboard o vacío) -->
+        <!-- ======================================================== -->
+        <section id="view-dashboard" class="view-section active flex-col gap-6">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-tertiary font-bold tracking-tight">Logística y Movilidad</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1.5">
+                        <span class="inline-block w-2.5 h-2.5 bg-tertiary rounded-full animate-pulse"></span>
+                        Estadio Azteca • Centro de Control de Transporte • Partido 48 (MEX vs CAN)
+                    </p>
+                </div>
+                
+                <!-- Quick date tag -->
+                <div class="bg-white px-4 py-2 rounded-xl border border-outline-variant/30 shadow-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-tertiary">calendar_today</span>
+                    <span class="text-xs font-bold text-on-surface-variant uppercase">DÍA DE PARTIDO • 11 JUN 2026</span>
+                </div>
+            </div>
+
+            <!-- KPIs de Movilidad -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Afluencia General -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-tertiary/10 rounded-xl text-tertiary">
+                        <span class="material-symbols-outlined text-3xl">groups</span>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Viajeros Estimados</span>
+                        <div class="flex justify-between items-baseline mb-1">
+                            <span class="text-xl font-bold text-on-surface" id="dash-pax-count">45,312 / 62,000</span>
+                            <span class="text-xs text-tertiary font-bold" id="dash-pax-pct">73%</span>
+                        </div>
+                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-tertiary h-full rounded-full transition-all duration-500" id="dash-pax-bar" style="width: 73%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Autobuses Activos -->
+                <a href="#flota" class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden hover:scale-[1.02] transition-transform group">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-primary/10 rounded-xl text-primary">
+                        <span class="material-symbols-outlined text-3xl">directions_bus</span>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Flota Activa</span>
+                        <div class="flex justify-between items-baseline mb-1">
+                            <span class="text-xl font-bold text-on-surface" id="dash-active-bus-text">24 / 30 Buses</span>
+                            <span class="text-xs text-outline">En ruta</span>
+                        </div>
+                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full rounded-full transition-all duration-500" id="dash-active-bus-bar" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+                </a>
+
+                <!-- Tiempo Promedio de Viaje -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-primary/10 rounded-xl text-primary">
+                        <span class="material-symbols-outlined text-3xl">schedule</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Tiempo Prom. de Ruta</span>
+                        <h3 class="text-xl font-bold text-on-surface" id="dash-travel-time">32 min</h3>
+                        <span class="text-[10px] text-tertiary font-bold flex items-center gap-0.5 mt-1">
+                            <span class="material-symbols-outlined text-[12px]">check_circle</span>Óptimo
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Emisiones / Huella de Carbono -->
+                <div class="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm flex items-center gap-4 relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    <div class="p-3 bg-tertiary/10 rounded-xl text-tertiary">
+                        <span class="material-symbols-outlined text-3xl">eco</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-on-surface-variant uppercase font-bold tracking-wider">Ahorro CO₂ (vs Auto)</span>
+                        <h3 class="text-xl font-bold text-tertiary">-34% Toneladas</h3>
+                        <span class="text-[10px] text-outline mt-1 block">Gracias a buses compartidos y metro</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento Secciones Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Insight Predictivo de IA -->
+                <div class="bg-tertiary/5 p-6 rounded-3xl border border-tertiary/20 shadow-sm lg:col-span-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="material-symbols-outlined text-tertiary">auto_awesome</span>
+                            <h2 class="font-headline-md text-lg text-tertiary font-bold">Insight de IA de Movilidad</h2>
+                        </div>
+                        <p class="text-sm text-on-surface-variant mb-4 leading-relaxed">
+                            El análisis predictivo del aforo indica un pico de llegada del <strong>45% de los aficionados</strong> por la estación del metro <em>Universidad</em> entre las 16:00 y 17:30.
+                        </p>
+                        <div class="bg-white p-4 rounded-2xl border border-tertiary/15 shadow-sm mb-4">
+                            <span class="text-[10px] font-bold text-tertiary uppercase block mb-1">Recomendación Automatizada</span>
+                            <span class="text-xs text-on-surface font-semibold">Reducir el intervalo del Tren Ligero a 2.5 min e inyectar 4 buses de reserva en ruta Fan Zone.</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="optimizeRoutesWithAI()" class="flex-1 bg-tertiary text-white py-3 rounded-xl font-bold text-xs hover:opacity-90 active:scale-95 transition-all shadow-md">Aplicar Optimización</button>
+                        <a href="#coordinacion" class="bg-white border border-outline-variant text-on-surface-variant hover:bg-surface-container py-3 px-4 rounded-xl font-bold text-xs transition-colors flex items-center justify-center">Ver Consola</a>
+                    </div>
+                </div>
+
+                <!-- Estado del Tránsito Destacado (Centro) -->
+                <div class="bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm lg:col-span-5 flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">route</span>
+                        Corredores de Movilidad Críticos
+                    </h3>
+                    <div class="space-y-4 flex-1 flex flex-col justify-center">
+                        <div class="flex justify-between items-center p-3 border border-outline-variant/20 rounded-xl bg-surface">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-outline">train</span>
+                                <div>
+                                    <p class="font-bold text-xs">Línea Tren Ligero (Estadio)</p>
+                                    <p class="text-[10px] text-on-surface-variant">Intervalo: 3.5 min</p>
+                                </div>
+                            </div>
+                            <span class="bg-[#bc0005] text-white px-2 py-1 rounded text-[10px] font-bold" id="status-lite-train">Bajo Demanda</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 border border-outline-variant/20 rounded-xl bg-surface">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-outline">directions_bus</span>
+                                <div>
+                                    <p class="font-bold text-xs">Ruta Lanzadera Fan Zone</p>
+                                    <p class="text-[10px] text-on-surface-variant">Capacidad Ocupada: 82%</p>
+                                </div>
+                            </div>
+                            <span class="bg-[#ffb400] text-white px-2 py-1 rounded text-[10px] font-bold" id="status-shuttle">Congestión Media</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 border border-outline-variant/20 rounded-xl bg-surface">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-outline">local_taxi</span>
+                                <div>
+                                    <p class="font-bold text-xs">Zona de Descenso Rideshares</p>
+                                    <p class="text-[10px] text-on-surface-variant">Puertas 3 y 4 • Flujo Continuo</p>
+                                </div>
+                            </div>
+                            <span class="bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold" id="status-rideshare">Óptimo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Avisos Recientes de Tráfico -->
+                <div class="bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm lg:col-span-3 flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">notifications_active</span>
+                        Historial de Alertas
+                    </h3>
+                    <div class="space-y-3 flex-1 overflow-y-auto max-h-[220px]" id="dash-log-feed">
+                        <div class="p-2.5 bg-surface border-l-4 border-tertiary rounded-r-xl text-[11px]">
+                            <span class="text-outline font-bold">18:40 • Lanzaderas</span>
+                            <p class="text-on-surface mt-0.5">Buses 12 y 14 despachados de reserva para ruta Fan Zone.</p>
+                        </div>
+                        <div class="p-2.5 bg-surface border-l-4 border-[#ffb400] rounded-r-xl text-[11px]">
+                            <span class="text-outline font-bold">18:15 • Metro CDMX</span>
+                            <p class="text-on-surface mt-0.5">Línea 3 aumenta frecuencia a solicitud de FIFA Logística.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 2: RUTAS (Estado de Red e Interactivo) -->
+        <!-- ======================================================== -->
+        <section id="view-rutas" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-tertiary font-bold tracking-tight">Red de Rutas y Tránsito</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-tertiary">route</span>
+                        Supervisión de corredores de transporte de aficionados y planificación.
+                    </p>
+                </div>
+                
+                <button onclick="optimizeRoutesWithAI()" class="bg-tertiary text-white px-6 py-2.5 rounded-xl font-bold text-xs shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">auto_awesome</span> Optimizar Red con IA
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Mapa de Rutas SVG (Izquierda) -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">map</span>
+                        Esquema de Red de Transporte (Estadio Azteca)
+                    </h3>
+                    
+                    <div class="flex-1 bg-surface-container-low rounded-2xl p-4 flex items-center justify-center min-h-[400px] relative overflow-hidden">
+                        <!-- SVG de Red de Transporte -->
+                        <svg viewBox="0 0 600 400" class="w-full max-w-[500px] h-auto drop-shadow-sm">
+                            <!-- Fondo del Estadio -->
+                            <rect x="250" y="160" width="100" height="80" rx="20" fill="#ecedf5" stroke="#c2c6d3" stroke-width="2" />
+                            <text x="275" y="205" font-size="12" font-weight="bold" fill="#004788">ESTADIO</text>
+                            
+                            <!-- Estación Metro Universidad -->
+                            <rect x="50" y="50" width="120" height="40" rx="8" fill="#ffffff" stroke="#005322" stroke-width="2" />
+                            <text x="60" y="75" font-size="10" font-weight="bold" fill="#005322">Metro Universidad</text>
+                            
+                            <!-- Fan Zone Centro -->
+                            <rect x="420" y="50" width="120" height="40" rx="8" fill="#ffffff" stroke="#bc0005" stroke-width="2" />
+                            <text x="445" y="75" font-size="10" font-weight="bold" fill="#bc0005">Fan Zone Centro</text>
+
+                            <!-- Zona Aeropuerto -->
+                            <rect x="420" y="310" width="120" height="40" rx="8" fill="#ffffff" stroke="#004788" stroke-width="2" />
+                            <text x="440" y="335" font-size="10" font-weight="bold" fill="#004788">Ruta Aeropuerto</text>
+                            
+                            <!-- Corredores / Conexiones -->
+                            <!-- Ruta Metro -> Estadio (Tren Ligero) -->
+                            <path id="route-train" d="M170,70 L250,180" fill="none" stroke="#bc0005" stroke-width="4" class="active-route-line cursor-pointer" onclick="showRouteDetails('Tren Ligero Metro-Estadio', '24 km/h (Tráfico alto)', '18 min', 'Bajo Demanda')" />
+                            
+                            <!-- Ruta Fan Zone -> Estadio (Buses) -->
+                            <path id="route-shuttle" d="M420,70 L350,180" fill="none" stroke="#ffb400" stroke-width="4" class="active-route-line cursor-pointer" onclick="showRouteDetails('Lanzadera Fan Zone', '38 km/h (Tránsito moderado)', '15 min', 'Congestión Media')" />
+
+                            <!-- Ruta Aeropuerto -> Estadio (Rideshare) -->
+                            <path id="route-airport" d="M420,330 L350,220" fill="none" stroke="#005322" stroke-width="4" class="active-route-line cursor-pointer" onclick="showRouteDetails('Ruta Aeropuerto Express', '62 km/h (Tránsito fluido)', '25 min', 'Óptimo')" />
+                            
+                            <!-- Legend Text labels on paths -->
+                            <text x="180" y="115" font-size="9" fill="#191c21" font-weight="bold" transform="rotate(40, 180, 115)">TREN</text>
+                            <text x="385" y="125" font-size="9" fill="#191c21" font-weight="bold" transform="rotate(-40, 385, 125)">BUS</text>
+                            <text x="390" y="275" font-size="9" fill="#191c21" font-weight="bold" transform="rotate(40, 390, 275)">TAXI</text>
+                        </svg>
+
+                        <!-- Route detail panel overlay -->
+                        <div id="route-details-panel" class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md p-4 rounded-xl shadow-lg border border-outline-variant/30 flex items-center justify-between text-sm hidden">
+                            <div>
+                                <h4 class="font-bold text-primary" id="det-route-name">Tren Ligero Metro-Estadio</h4>
+                                <p class="text-xs text-on-surface-variant">Velocidad: <span class="font-bold text-on-surface" id="det-route-speed">24 km/h</span> · Tiempo Prom.: <span class="font-bold text-primary" id="det-route-time">18 min</span> · Estado: <span class="font-bold" id="det-route-status">Crítico</span></p>
+                            </div>
+                            <button onclick="document.getElementById('route-details-panel').classList.add('hidden')" class="p-1 bg-surface-container rounded-full text-on-surface-variant hover:bg-outline-variant/20 transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Corredores (Derecha) -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">list_alt</span>
+                            Estado de Corredores
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 border border-outline-variant/20 rounded-2xl flex flex-col gap-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-on-surface">Corredor Norte (Insurgentes)</span>
+                                    <span class="px-2 py-0.5 bg-tertiary/10 text-tertiary rounded text-[10px] font-bold">FLUIDO</span>
+                                </div>
+                                <p class="text-[11px] text-on-surface-variant">Velocidad promedio de 42 km/h. Sin accidentes registrados.</p>
+                            </div>
+
+                            <div class="p-4 border border-outline-variant/20 rounded-2xl flex flex-col gap-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-on-surface">Acceso Tlalpan (Sur)</span>
+                                    <span class="px-2 py-0.5 bg-secondary/10 text-secondary rounded text-[10px] font-bold">RETENIDOS</span>
+                                </div>
+                                <p class="text-[11px] text-on-surface-variant">Tráfico pesado por embotellamiento en salida de Puerta 1. Patrulla dirigiendo.</p>
+                            </div>
+
+                            <div class="p-4 border border-outline-variant/20 rounded-2xl flex flex-col gap-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-on-surface">Circuito Estadio Poniente</span>
+                                    <span class="px-2 py-0.5 bg-[#ffb400]/20 text-[#bc0005] rounded text-[10px] font-bold">FLUJO MEDIO</span>
+                                </div>
+                                <p class="text-[11px] text-on-surface-variant">Desvío de vehículos particulares activo para agilizar autobuses oficiales.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-surface p-4 rounded-2xl border border-outline-variant/20 text-center mt-6">
+                        <span class="text-[10px] text-outline uppercase font-bold tracking-wider block mb-1">Última optimización</span>
+                        <span class="text-xs font-semibold text-primary" id="route-last-opt-text">Optimizador IA ejecutado hace 5 min</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 3: FLOTA (Despacho e inventario) -->
+        <!-- ======================================================== -->
+        <section id="view-flota" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-tertiary font-bold tracking-tight">Gestión de Flotas FIFA</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-tertiary">local_shipping</span>
+                        Monitoreo de autobuses lanzadera, asignación de chóferes y despacho de reserva.
+                    </p>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button onclick="dispatchReserveBus()" class="bg-tertiary text-white px-6 py-2.5 rounded-xl font-bold text-xs shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span> Despachar Reserva
+                    </button>
+                    <button onclick="simulateBusBreakdown()" class="bg-error/15 text-error border border-error/25 px-4 py-2.5 rounded-xl font-bold text-xs hover:bg-error/20 transition-all flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">report</span> Simular Falla
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flota Bento grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Lista de Flota de Buses (Izquierda) -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">directions_bus</span>
+                        Estado Operativo de Unidades Lanzadera
+                    </h3>
+                    
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="border-b border-outline-variant/40 text-outline uppercase font-bold text-[10px] tracking-wider">
+                                    <th class="py-3 px-2">Unidad</th>
+                                    <th class="py-3 px-2">Conductor</th>
+                                    <th class="py-3 px-2">Ruta Asignada</th>
+                                    <th class="py-3 px-2 text-center">Capacidad</th>
+                                    <th class="py-3 px-2">Estado</th>
+                                    <th class="py-3 px-2 text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bus-fleet-table-body">
+                                <!-- Rendered dynamically by javascript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Detalle / Control de Despacho (Derecha) -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="la-ola-strip absolute top-0 left-0"></div>
+                    
+                    <div>
+                        <h3 class="font-headline-md text-lg text-primary font-bold mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">analytics</span>
+                            Métricas de Flota
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-surface p-4 rounded-2xl border border-outline-variant/20 flex justify-between items-center">
+                                <div>
+                                    <span class="text-[10px] text-outline uppercase font-bold">Total Flotilla</span>
+                                    <p class="text-2xl font-bold text-primary">30 Buses</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-outline uppercase font-bold">En Servicio</span>
+                                    <p class="text-2xl font-bold text-tertiary" id="flota-metrics-active">24</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-surface p-4 rounded-2xl border border-outline-variant/20 flex justify-between items-center">
+                                <div>
+                                    <span class="text-[10px] text-outline uppercase font-bold">Unidades de Reserva</span>
+                                    <p class="text-2xl font-bold text-on-surface" id="flota-metrics-reserve">6</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-outline uppercase font-bold">Fuera de Servicio</span>
+                                    <p class="text-2xl font-bold text-secondary" id="flota-metrics-inactive">0</p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border border-outline-variant/20 rounded-2xl flex flex-col gap-1.5">
+                                <span class="text-[10px] text-outline uppercase font-bold block mb-1">Rendimiento Operativo</span>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Tasa de Ocupación Promedio:</span>
+                                    <span class="font-bold text-primary">78%</span>
+                                </div>
+                                <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+                                    <div class="bg-tertiary h-full rounded-full" style="width: 78%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-container p-4 rounded-2xl text-xs text-on-surface-variant flex items-center gap-2 mt-6">
+                        <span class="material-symbols-outlined text-tertiary animate-pulse text-[20px]">info</span>
+                        <span>Las unidades de reserva tardan aproximadamente 5-8 minutos en inyectarse al circuito.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 4: AFLUENCIA (Mapa térmico predictivo) -->
+        <!-- ======================================================== -->
+        <section id="view-afluencia" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-tertiary font-bold tracking-tight">Demanda y Afluencia</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-tertiary">groups</span>
+                        Predicción de aglomeraciones e inyección inteligente de vehículos por intervalos de tiempo.
+                    </p>
+                </div>
+                
+                <!-- Time Selector Slider controls -->
+                <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-outline-variant/30 shadow-sm text-xs font-bold">
+                    <span class="text-on-surface-variant">Intervalo Táctico:</span>
+                    <span class="text-primary font-bold text-sm" id="time-slider-display">16:30 Hrs</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Heatmap View (Izquierda) -->
+                <div class="lg:col-span-8 bg-white rounded-3xl border border-outline-variant/30 shadow-sm overflow-hidden h-[550px] flex flex-col">
+                    <div class="p-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-low">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-tertiary">map</span>
+                            <h2 class="font-bold">Mapa Térmico Predictivo de Viajeros</h2>
+                        </div>
+                        <span class="px-3 py-1 bg-tertiary/10 rounded-full text-xs font-bold text-tertiary flex items-center gap-1"><span class="material-symbols-outlined text-[12px] animate-spin">sync</span>Predicción IA Activa</span>
+                    </div>
+
+                    <div class="flex-1 heatmap-bg overflow-hidden relative">
+                        <!-- Technical SVG Blueprint Map Overlay -->
+                        <svg viewBox="0 0 800 500" class="absolute inset-0 w-full h-full pointer-events-none opacity-40 dark:opacity-30" preserveAspectRatio="xMidYMid slice">
+                            <!-- Grid lines -->
+                            <defs>
+                                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#005322" stroke-width="0.5" opacity="0.1"/>
+                                </pattern>
+                            </defs>
+                            <rect width="100%" height="100%" fill="url(#grid)" />
+                            
+                            <!-- Outer Corridors (Roads and Tracks) -->
+                            <!-- Metro Tracks (Norte) -->
+                            <path d="M 100 0 C 120 100, 300 80, 400 120" fill="none" stroke="#004788" stroke-width="3" stroke-dasharray="10 5" opacity="0.4"/>
+                            <text x="120" y="40" font-size="10" font-weight="bold" fill="#004788" class="opacity-60 dark:fill-white">LÍNEA METRO / TREN LIGERO</text>
+                            
+                            <!-- Shuttle Route (Sur) -->
+                            <path d="M 100 500 C 150 420, 250 440, 400 380" fill="none" stroke="#ffb400" stroke-width="4" opacity="0.3"/>
+                            <text x="120" y="460" font-size="10" font-weight="bold" fill="#ffb400" class="opacity-60 dark:fill-white">RUTA DE AUTOBUSES (LANZADERAS)</text>
+                            
+                            <!-- Rideshare Loop (Oriente) -->
+                            <path d="M 800 250 C 700 250, 600 280, 520 250" fill="none" stroke="#005322" stroke-width="3" opacity="0.3"/>
+                            <text x="610" y="235" font-size="10" font-weight="bold" fill="#005322" class="opacity-60 dark:fill-white">ZONA RIDESHARE & TAXI</text>
+
+                            <!-- Connection Walks (Gates) -->
+                            <!-- Metro Walkway to Acceso Norte -->
+                            <path d="M 400 120 L 400 180" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" opacity="0.03"/>
+                            <path d="M 400 120 L 400 180" fill="none" stroke="#004788" stroke-width="2" stroke-dasharray="5 3" opacity="0.5"/>
+                            
+                            <!-- Shuttle Walkway to Acceso Sur -->
+                            <path d="M 400 380 L 400 320" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" opacity="0.03"/>
+                            <path d="M 400 380 L 400 320" fill="none" stroke="#ffb400" stroke-width="2" stroke-dasharray="5 3" opacity="0.5"/>
+                            
+                            <!-- Rideshare Walkway to Acceso Oriente -->
+                            <path d="M 520 250 L 470 250" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" opacity="0.03"/>
+                            <path d="M 520 250 L 470 250" fill="none" stroke="#005322" stroke-width="2" stroke-dasharray="5 3" opacity="0.5"/>
+
+                            <!-- Estadio Azteca (Center) -->
+                            <ellipse cx="400" cy="250" rx="90" ry="70" fill="#ffffff" stroke="#c2c6d3" stroke-width="3" class="dark:fill-slate-900" />
+                            <ellipse cx="400" cy="250" rx="75" ry="55" fill="#ecedf5" stroke="#727783" stroke-width="1.5" class="dark:fill-slate-800" />
+                            <ellipse cx="400" cy="250" rx="55" ry="38" fill="#11A14A" stroke="#005322" stroke-width="1" opacity="0.15" />
+                            
+                            <!-- Pitch Lines -->
+                            <rect x="375" y="230" width="50" height="40" fill="none" stroke="#005322" stroke-width="1" opacity="0.2"/>
+                            <circle cx="400" cy="250" r="8" fill="none" stroke="#005322" stroke-width="1" opacity="0.2"/>
+
+                            <!-- Estadio Text Label -->
+                            <text x="400" y="254" font-size="11" font-weight="bold" fill="#005322" text-anchor="middle" letter-spacing="1" class="dark:fill-white">ESTADIO AZTECA</text>
+                            
+                            <!-- Access Gate Icons/Labels -->
+                            <!-- Acceso Norte -->
+                            <circle cx="400" cy="180" r="12" fill="#ffffff" stroke="#004788" stroke-width="2" class="dark:fill-slate-900" />
+                            <text x="400" y="184" font-size="10" font-weight="bold" fill="#004788" text-anchor="middle" class="dark:fill-white">N</text>
+                            <text x="400" y="162" font-size="9" font-weight="bold" fill="#004788" text-anchor="middle" class="dark:fill-white">ACCESO NORTE</text>
+
+                            <!-- Acceso Sur -->
+                            <circle cx="400" cy="320" r="12" fill="#ffffff" stroke="#ffb400" stroke-width="2" class="dark:fill-slate-900" />
+                            <text x="400" y="324" font-size="10" font-weight="bold" fill="#ffb400" text-anchor="middle" class="dark:fill-white">S</text>
+                            <text x="400" y="342" font-size="9" font-weight="bold" fill="#ffb400" text-anchor="middle" class="dark:fill-white">ACCESO SUR</text>
+
+                            <!-- Acceso Oriente -->
+                            <circle cx="470" cy="250" r="12" fill="#ffffff" stroke="#005322" stroke-width="2" class="dark:fill-slate-900" />
+                            <text x="470" y="254" font-size="10" font-weight="bold" fill="#005322" text-anchor="middle" class="dark:fill-white">O</text>
+                            <text x="525" y="253" font-size="9" font-weight="bold" fill="#005322" text-anchor="start" class="dark:fill-white">ACCESO ORIENTE</text>
+                        </svg>
+
+                        <!-- Dynamic heat blobs controlled by JS -->
+                        <div id="heat-blob-1" class="heat-blob bg-secondary w-48 h-48 top-[120px] left-[150px] z-10"></div>
+                        <div id="heat-blob-2" class="heat-blob bg-[#ffb400] w-64 h-64 top-[180px] left-[260px] z-10"></div>
+                        <div id="heat-blob-3" class="heat-blob bg-tertiary w-32 h-32 bottom-[100px] right-[100px] z-10"></div>
+                        
+                        <!-- Overlay Legend -->
+                        <div class="absolute bottom-6 left-6 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-4 rounded-2xl shadow-lg border border-outline-variant/30 z-20">
+                            <h3 class="font-bold text-xs mb-2 text-primary dark:text-white">Leyenda de Demanda</h3>
+                            <div class="flex items-center gap-2 text-[10px] mb-1.5 dark:text-gray-300"><div class="w-2.5 h-2.5 bg-secondary rounded-full"></div> Crítica (>8,000 pax/hr)</div>
+                            <div class="flex items-center gap-2 text-[10px] mb-1.5 dark:text-gray-300"><div class="w-2.5 h-2.5 bg-[#ffb400] rounded-full"></div> Alta (4,000-8,000 pax/hr)</div>
+                            <div class="flex items-center gap-2 text-[10px] dark:text-gray-300"><div class="w-2.5 h-2.5 bg-tertiary rounded-full"></div> Estable (<4,000 pax/hr)</div>
+                        </div>
+                    </div>
+
+                    <!-- Slider Control Bar at bottom of map (Premium Snap-Step Timeline) -->
+                    <div class="p-6 border-t border-outline-variant/20 bg-surface flex flex-col gap-4">
+                        <div class="relative flex items-center justify-between mt-2 px-4">
+                            <!-- Background track -->
+                            <div class="absolute left-4 right-4 h-1.5 bg-surface-container rounded-full pointer-events-none"></div>
+                            <!-- Fill progress track -->
+                            <div id="timeline-progress-bar" class="absolute left-4 h-1.5 bg-tertiary rounded-full pointer-events-none transition-all duration-500" style="width: 50%;"></div>
+                            
+                            <!-- Step 1 -->
+                            <button onclick="setTimelineStep(1)" class="relative z-10 flex flex-col items-center group focus:outline-none">
+                                <div id="timeline-node-1" class="w-6 h-6 rounded-full border-2 border-outline-variant bg-white transition-all duration-300 flex items-center justify-center group-hover:scale-110">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-transparent transition-all duration-300"></div>
+                                </div>
+                                <span class="text-[11px] font-semibold text-outline-variant mt-2 group-hover:text-primary transition-colors">14:00</span>
+                                <span class="text-[9px] text-outline mt-0.5 opacity-80 hidden md:block">Apertura</span>
+                            </button>
+                            <!-- Step 2 -->
+                            <button onclick="setTimelineStep(2)" class="relative z-10 flex flex-col items-center group focus:outline-none">
+                                <div id="timeline-node-2" class="w-6 h-6 rounded-full border-2 border-outline-variant bg-white transition-all duration-300 flex items-center justify-center group-hover:scale-110">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-transparent transition-all duration-300"></div>
+                                </div>
+                                <span class="text-[11px] font-semibold text-outline-variant mt-2 group-hover:text-primary transition-colors">15:15</span>
+                                <span class="text-[9px] text-outline mt-0.5 opacity-80 hidden md:block">Primer Flujo</span>
+                            </button>
+                            <!-- Step 3 -->
+                            <button onclick="setTimelineStep(3)" class="relative z-10 flex flex-col items-center group focus:outline-none">
+                                <div id="timeline-node-3" class="w-6 h-6 rounded-full border-2 border-outline-variant bg-white transition-all duration-300 flex items-center justify-center group-hover:scale-110">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-transparent transition-all duration-300"></div>
+                                </div>
+                                <span class="text-[11px] font-semibold text-outline-variant mt-2 group-hover:text-primary transition-colors">16:30</span>
+                                <span class="text-[9px] text-outline mt-0.5 opacity-80 hidden md:block">Afluencia Pico</span>
+                            </button>
+                            <!-- Step 4 -->
+                            <button onclick="setTimelineStep(4)" class="relative z-10 flex flex-col items-center group focus:outline-none">
+                                <div id="timeline-node-4" class="w-6 h-6 rounded-full border-2 border-outline-variant bg-white transition-all duration-300 flex items-center justify-center group-hover:scale-110">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-transparent transition-all duration-300"></div>
+                                </div>
+                                <span class="text-[11px] font-semibold text-outline-variant mt-2 group-hover:text-primary transition-colors">17:45</span>
+                                <span class="text-[9px] text-outline mt-0.5 opacity-80 hidden md:block">Previo Partido</span>
+                            </button>
+                            <!-- Step 5 -->
+                            <button onclick="setTimelineStep(5)" class="relative z-10 flex flex-col items-center group focus:outline-none">
+                                <div id="timeline-node-5" class="w-6 h-6 rounded-full border-2 border-outline-variant bg-white transition-all duration-300 flex items-center justify-center group-hover:scale-110">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-transparent transition-all duration-300"></div>
+                                </div>
+                                <span class="text-[11px] font-semibold text-outline-variant mt-2 group-hover:text-primary transition-colors">19:00</span>
+                                <span class="text-[9px] text-outline mt-0.5 opacity-80 hidden md:block">Inicio Partido</span>
+                            </button>
+                        </div>
+                        <input id="heatmap-time-slider" type="hidden" min="1" max="5" value="3">
+                    </div>
+                </div>
+
+                <!-- Detalles de Afluencia (Derecha) -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">analytics</span>
+                            Distribución de Accesos
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 border border-outline-variant/20 rounded-2xl flex flex-col gap-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span>Acceso Norte (Metro)</span>
+                                    <span class="text-tertiary font-bold" id="inf-north-gate">45% de carga</span>
+                                </div>
+                                <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+                                    <div class="bg-secondary h-full rounded-full transition-all duration-500" id="bar-north-gate" style="width: 45%"></div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border border-outline-variant/20 rounded-2xl flex flex-col gap-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span>Acceso Sur (Lanzaderas)</span>
+                                    <span class="text-on-surface-variant font-bold" id="inf-south-gate">28% de carga</span>
+                                </div>
+                                <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+                                    <div class="bg-primary h-full rounded-full transition-all duration-500" id="bar-south-gate" style="width: 28%"></div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border border-outline-variant/20 rounded-2xl flex flex-col gap-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span>Acceso Oriente (Rideshare)</span>
+                                    <span class="text-on-surface-variant font-bold" id="inf-east-gate">18% de carga</span>
+                                </div>
+                                <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+                                    <div class="bg-primary h-full rounded-full transition-all duration-500" id="bar-east-gate" style="width: 18%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-tertiary/5 p-4 rounded-2xl border border-tertiary/20 flex flex-col gap-2 mt-6">
+                        <span class="text-xs font-bold text-tertiary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">health_and_safety</span>Consejo Operativo</span>
+                        <p class="text-[11px] text-on-surface-variant leading-relaxed">
+                            Los datos indican que redirigir un 10% de autobuses lanzadera hacia el acceso Oriente aliviará la carga de la puerta Norte.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 5: COORDINACIÓN (Inter-agencias y Avisos) -->
+        <!-- ======================================================== -->
+        <section id="view-coordinacion" class="view-section flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="font-headline-lg text-3xl text-tertiary font-bold tracking-tight">Centro de Coordinación</h1>
+                    <p class="text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-tertiary">sync</span>
+                        Operación coordinada con Metro de la Ciudad, Tránsito Local y Conductores FIFA.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bento de Coordinación -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel Central de Despacho Rápido (Izquierda) -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-primary mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">hub</span>
+                        Operaciones Multimodales
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1">
+                        <!-- Metro/Tren -->
+                        <div class="p-5 bg-tertiary/5 border border-tertiary/20 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-symbols-outlined text-tertiary">train</span>
+                                    <span class="font-bold text-xs">Línea Metro 3</span>
+                                </div>
+                                <p class="text-2xl font-bold text-tertiary mb-1" id="coord-metro-interval">Intervalo: 3.5m</p>
+                                <p class="text-[10px] text-on-surface-variant leading-relaxed">Frecuencia optimizada para absorber el pico del aforo.</p>
+                            </div>
+                            
+                            <div class="mt-4 space-y-2">
+                                <label class="block text-[9px] font-bold text-outline uppercase">Frecuencia Requerida</label>
+                                <select id="select-metro-frequency" class="w-full bg-white border border-outline rounded-lg px-2 py-1.5 text-xs outline-none font-semibold text-primary">
+                                    <option value="2.5m">2.5 min (Pico)</option>
+                                    <option value="3.5m" selected>3.5 min (Estable)</option>
+                                    <option value="5.0m">5.0 min (Baja)</option>
+                                </select>
+                                <button onclick="coordinateMetro()" class="w-full py-2 bg-tertiary text-white rounded-xl text-[10px] font-bold hover:opacity-90 active:scale-95 transition-all">Sincronizar Metro</button>
+                            </div>
+                        </div>
+
+                        <!-- Lanzaderas FIFA -->
+                        <div class="p-5 bg-primary/5 border border-primary/20 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-symbols-outlined text-primary">directions_bus</span>
+                                    <span class="font-bold text-xs">Lanzaderas FIFA</span>
+                                </div>
+                                <p class="text-2xl font-bold text-primary mb-1" id="coord-shuttle-active">24 Activos</p>
+                                <p class="text-[10px] text-on-surface-variant leading-relaxed">Autobuses lanzando aficionados entre Fan Zone y Estadio.</p>
+                            </div>
+                            
+                            <div class="mt-4 space-y-2">
+                                <button onclick="dispatchReserveBus()" class="w-full py-2 bg-primary text-white rounded-xl text-[10px] font-bold hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">add_circle</span> Despachar Unidad
+                                </button>
+                                <button onclick="simulateBusBreakdown()" class="w-full py-2 bg-white border border-outline-variant text-on-surface-variant rounded-xl text-[10px] font-bold hover:bg-surface-container transition-colors">Reportar Falla</button>
+                            </div>
+                        </div>
+
+                        <!-- Rideshares / Taxi -->
+                        <div class="p-5 bg-secondary/5 border border-secondary/20 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-symbols-outlined text-secondary">local_taxi</span>
+                                    <span class="font-bold text-xs">Rideshares / Uber</span>
+                                </div>
+                                <p class="text-2xl font-bold text-secondary mb-1">1,240 Vehículos</p>
+                                <p class="text-[10px] text-on-surface-variant leading-relaxed" id="coord-rideshare-status">Acceso Tlalpan cargado: velocidad 15km/h.</p>
+                            </div>
+                            
+                            <div class="mt-4 space-y-2">
+                                <button id="btn-exclusive-lane" onclick="toggleExclusiveLane()" class="w-full py-2 bg-secondary text-white rounded-xl text-[10px] font-bold hover:opacity-90 active:scale-95 transition-all">
+                                    Habilitar Carril Bus/Taxi
+                                </button>
+                                <button onclick="showToast('Coordenadas de descenso enviadas a plataformas Uber/DiDi.', 'info')" class="w-full py-2 bg-white border border-outline-variant text-on-surface-variant rounded-xl text-[10px] font-bold hover:bg-surface-container transition-colors">Ver Zona Descenso</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Avisos y Radio a Conductores (Derecha) -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-outline-variant/30 shadow-sm flex flex-col h-[400px]">
+                    <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">campaign</span>
+                        Mensajes a Conductores
+                    </h3>
+                    
+                    <!-- Dispatch Radio Feed -->
+                    <div class="flex-1 overflow-y-auto space-y-3 mb-4 pr-2 text-xs" id="driver-announcements-feed">
+                        <div class="p-2.5 bg-surface border-l-4 border-primary rounded-r-xl">
+                            <span class="text-outline font-bold">18:12 • Operador Central</span>
+                            <p class="text-on-surface mt-0.5">Atención unidades Lanzadera: Reducir velocidad en incorporación a Puerta 4 debido a afluencia peatonal.</p>
+                        </div>
+                    </div>
+
+                    <!-- Dispatch Input -->
+                    <form onsubmit="handleSendDriverAnnouncement(event)" class="flex gap-2 border-t border-outline-variant/15 pt-3">
+                        <input id="announcement-input" type="text" placeholder="Emitir aviso a todos los conductores..." class="flex-1 bg-surface-container border border-outline-variant rounded-xl px-4 outline-none text-xs" required>
+                        <button type="submit" class="bg-tertiary text-white p-2.5 rounded-xl hover:opacity-90 transition-all flex items-center justify-center active:scale-95">
+                            <span class="material-symbols-outlined text-[18px]">send</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- JS de Transporte -->
+    <script>
+        // ========================================================
+        // ENRUTADOR BASADO EN HASHES
+        // ========================================================
+        var viewSections = {
+            '': 'view-dashboard',
+            '#': 'view-dashboard',
+            '#dashboard': 'view-dashboard',
+            '#rutas': 'view-rutas',
+            '#flota': 'view-flota',
+            '#afluencia': 'view-afluencia',
+            '#coordinacion': 'view-coordinacion'
+        };
+
+        function switchViews() {
+            var hash = window.location.hash || '#dashboard';
+            var targetId = viewSections[hash] || 'view-dashboard';
+
+            document.querySelectorAll('.view-section').forEach(function(sec) {
+                sec.classList.remove('active');
+            });
+
+            var targetSec = document.getElementById(targetId);
+            if (targetSec) {
+                targetSec.classList.add('active');
+            }
+
+            updateNavbarActiveLink();
+        }
+
+        function updateNavbarActiveLink() {
+            var currentHash = window.location.hash || '#dashboard';
+            
+            // Sync desktop links
+            document.querySelectorAll('#fn-links .fn-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if (currentHash === '#dashboard' && href === 'code_transporte.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#dashboard') {
+                    isTarget = true;
+                }
+                
+                if (isTarget) {
+                    link.classList.add('fn-active');
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.classList.remove('fn-active');
+                    link.setAttribute('aria-current', 'false');
+                }
+            });
+
+            // Sync mobile links
+            document.querySelectorAll('#fn-mobile .fn-mob-link').forEach(function(link) {
+                var href = link.getAttribute('href') || '';
+                var isTarget = false;
+                if (currentHash === '#dashboard' && href === 'code_transporte.html') {
+                    isTarget = true;
+                } else if (href.indexOf(currentHash) !== -1 && currentHash !== '#dashboard') {
+                    isTarget = true;
+                }
+
+                if (isTarget) {
+                    link.style.background = 'rgba(0, 83, 34, 0.1)';
+                    link.style.color = '#005322';
+                    link.style.fontWeight = 'bold';
+                } else {
+                    link.style.background = '';
+                    link.style.color = '';
+                    link.style.fontWeight = '';
+                }
+            });
+        }
+
+        window.addEventListener('hashchange', switchViews);
+        window.addEventListener('load', function() {
+            setTimeout(switchViews, 100);
+        });
+
+        // ========================================================
+        // WEB AUDIO API - EFECTOS DE SONIDO SINTETIZADOS
+        // ========================================================
+        function playSynthesizedSound(type) {
+            try {
+                var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (type === 'success') {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    osc.start();
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'warning') {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.frequency.setValueAtTime(290, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    osc.start();
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                    osc.stop(ctx.currentTime + 0.5);
+                } else if (type === 'optimize') {
+                    // Chime ascendente
+                    var now = ctx.currentTime;
+                    var notes = [440, 554.37, 659.25, 880]; // A4, C#5, E5, A5
+                    notes.forEach(function(freq, index) {
+                        var osc = ctx.createOscillator();
+                        var gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                        gain.gain.setValueAtTime(0.06, now + index * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.25);
+                        osc.start(now + index * 0.08);
+                        osc.stop(now + index * 0.08 + 0.3);
+                    });
+                }
+            } catch(e) {
+                console.log("AudioContext blocked or not supported", e);
+            }
+        }
+
+        // ========================================================
+        // RUTAS & OPTIMIZACIÓN CON IA
+        // ========================================================
+        function showRouteDetails(name, speed, time, status) {
+            var panel = document.getElementById('route-details-panel');
+            document.getElementById('det-route-name').textContent = name;
+            document.getElementById('det-route-speed').textContent = speed;
+            document.getElementById('det-route-time').textContent = time;
+            document.getElementById('det-route-status').textContent = status;
+            
+            var colClass = status === 'Bajo Demanda' || status === 'Crítico' ? 'text-secondary' : (status === 'Congestión Media' ? 'text-[#ffb400]' : 'text-tertiary');
+            document.getElementById('det-route-status').className = 'font-bold ' + colClass;
+
+            panel.classList.remove('hidden');
+        }
+
+        function optimizeRoutesWithAI() {
+            playSynthesizedSound('optimize');
+            showToast('Optimización de rutas por Inteligencia Artificial en curso...', 'info');
+            
+            var mapTrain = document.getElementById('route-train');
+            var mapShuttle = document.getElementById('route-shuttle');
+            var mapAirport = document.getElementById('route-airport');
+            
+            if (mapTrain && mapShuttle) {
+                // Change stroke colors to mock optimization results
+                mapTrain.setAttribute('stroke', '#005322'); // Optimizado a verde
+                mapShuttle.setAttribute('stroke', '#005322'); // Optimizado a verde
+                
+                // Update labels inside dashboard if present
+                var trStatus = document.getElementById('status-lite-train');
+                var shStatus = document.getElementById('status-shuttle');
+                if (trStatus && shStatus) {
+                    trStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    trStatus.textContent = 'Optimizado (2.5m)';
+                    shStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    shStatus.textContent = 'Fluido';
+                }
+
+                // Update travel time average
+                document.getElementById('dash-travel-time').textContent = '26 min';
+                
+                // Add log to lists
+                var feed = document.getElementById('dash-log-feed');
+                if (feed) {
+                    var log = document.createElement('div');
+                    log.className = 'p-2.5 bg-surface border-l-4 border-tertiary rounded-r-xl text-[11px]';
+                    log.innerHTML = '<span class="text-outline font-bold">' + new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'}) + ' • IA Logística</span><p class="text-on-surface mt-0.5">Optimización de semáforos y despacho ferroviario en curso. Tiempo de viaje reducido un 18%.</p>';
+                    feed.insertBefore(log, feed.firstChild);
+                }
+
+                document.getElementById('route-last-opt-text').textContent = 'Optimizador IA ejecutado hace 0 min';
+
+                setTimeout(function() {
+                    showToast('Optimización IA Aplicada: Intervalos reducidos y rutas despejadas.', 'success');
+                }, 1000);
+            }
+        }
+
+        // ========================================================
+        // METRICAS DE FLOTA & DESPACHO
+        // ========================================================
+        var activeBuses = 24;
+        var reserveBuses = 6;
+        var inactiveBuses = 0;
+
+        var fleetList = [
+            { id: 'BUS-104', driver: 'Juan Pérez', route: 'Lanzadera Fan Zone', capacity: '82%', status: 'En Servicio' },
+            { id: 'BUS-108', driver: 'Sofía Martínez', route: 'Metro Universidad', capacity: '90%', status: 'En Servicio' },
+            { id: 'BUS-112', driver: 'Carlos Gándara', route: 'Ruta Aeropuerto', capacity: '45%', status: 'En Servicio' },
+            { id: 'BUS-115', driver: 'Ana Lilia', route: 'Lanzadera Fan Zone', capacity: '78%', status: 'En Servicio' },
+            { id: 'BUS-121', driver: 'Pedro Castillo', route: 'Metro Universidad', capacity: '94%', status: 'En Servicio' }
+        ];
+
+        function renderFleet() {
+            var tbody = document.getElementById('bus-fleet-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            fleetList.forEach(function(bus) {
+                var statusCol = bus.status === 'En Servicio' ? 'text-tertiary' : (bus.status === 'Fuera de Servicio' ? 'text-secondary font-bold' : 'text-primary');
+                var tr = document.createElement('tr');
+                tr.className = 'border-b border-outline-variant/20 hover:bg-surface-container-low transition-colors';
+                tr.innerHTML = 
+                    '<td class="py-3 px-2 font-mono font-bold text-primary">' + bus.id + '</td>' +
+                    '<td class="py-3 px-2 font-semibold text-on-surface">' + bus.driver + '</td>' +
+                    '<td class="py-3 px-2 text-on-surface-variant">' + bus.route + '</td>' +
+                    '<td class="py-3 px-2 text-center font-bold">' + bus.capacity + '</td>' +
+                    '<td class="py-3 px-2 ' + statusCol + '">' + bus.status + '</td>' +
+                    '<td class="py-3 px-2 text-right">' +
+                        (bus.status === 'En Servicio' ? '<button onclick="reassignBusRoute(\'' + bus.id + '\')" class="bg-surface border border-outline hover:bg-surface-container text-on-surface-variant px-2.5 py-1 rounded text-[10px] font-bold transition-all">Reasignar</button>' : '<span class="text-outline text-[10px] font-bold">Mantenimiento</span>') +
+                    '</td>';
+                tbody.appendChild(tr);
+            });
+
+            // Update Metrics Cards
+            document.getElementById('flota-metrics-active').textContent = activeBuses;
+            document.getElementById('flota-metrics-reserve').textContent = reserveBuses;
+            document.getElementById('flota-metrics-inactive').textContent = inactiveBuses;
+
+            // Sync Dashboard cards if visible
+            var dashText = document.getElementById('dash-active-bus-text');
+            var dashBar = document.getElementById('dash-active-bus-bar');
+            if (dashText && dashBar) {
+                dashText.textContent = activeBuses + ' / 30 Buses';
+                dashBar.style.width = Math.round((activeBuses / 30) * 100) + '%';
+            }
+        }
+
+        function dispatchReserveBus() {
+            if (reserveBuses <= 0) {
+                playSynthesizedSound('warning');
+                showToast('Error: No quedan unidades de reserva disponibles en el hangar.', 'error');
+                return;
+            }
+
+            playSynthesizedSound('success');
+            reserveBuses--;
+            activeBuses++;
+
+            var newBusId = 'BUS-' + (122 + Math.floor(Math.random() * 50));
+            var drivers = ['Marcos Silva', 'Lucía Robles', 'Daniel Santos', 'Gabriela H.'];
+            var routes = ['Lanzadera Fan Zone', 'Metro Universidad', 'Ruta Aeropuerto'];
+
+            var newBus = {
+                id: newBusId,
+                driver: drivers[Math.floor(Math.random() * drivers.length)],
+                route: routes[Math.floor(Math.random() * routes.length)],
+                capacity: '0% (Vacio)',
+                status: 'En Servicio'
+            };
+
+            fleetList.unshift(newBus);
+            showToast('✅ Unidad de Reserva ' + newBusId + ' despachada a ' + newBus.route, 'success');
+            
+            renderFleet();
+
+            // Append driver log
+            addDriverAnnouncementLog('Despacho FIFA', 'Unidad ' + newBusId + ' inyectada a la ruta ' + newBus.route + '.');
+            
+            // Increment active bus count in coordination
+            var coordShuttleText = document.getElementById('coord-shuttle-active');
+            if (coordShuttleText) {
+                coordShuttleText.textContent = activeBuses + ' Activos';
+            }
+        }
+
+        function simulateBusBreakdown() {
+            var activeBus = fleetList.find(function(b) { return b.status === 'En Servicio'; });
+            if (!activeBus) return;
+
+            playSynthesizedSound('warning');
+            activeBus.status = 'Fuera de Servicio';
+            activeBus.capacity = 'N/A';
+            activeBuses--;
+            inactiveBuses++;
+
+            showToast('🚨 ALERTA: Falla mecánica reportada en unidad ' + activeBus.id + '. Pasajeros transbordando.', 'error');
+            renderFleet();
+
+            addDriverAnnouncementLog('Central Operativa', 'Unidad ' + activeBus.id + ' detenida en Tlalpan. Soporte mecánico enviado.');
+            
+            var coordShuttleText = document.getElementById('coord-shuttle-active');
+            if (coordShuttleText) {
+                coordShuttleText.textContent = activeBuses + ' Activos';
+            }
+        }
+
+        function reassignBusRoute(busId) {
+            var bus = fleetList.find(function(b) { return b.id === busId; });
+            if (!bus) return;
+
+            var routes = ['Lanzadera Fan Zone', 'Metro Universidad', 'Ruta Aeropuerto'];
+            var curIndex = routes.indexOf(bus.route);
+            var nextIndex = (curIndex + 1) % routes.length;
+            bus.route = routes[nextIndex];
+            
+            playSynthesizedSound('success');
+            showToast('🔄 Unidad ' + busId + ' reasignada a: ' + bus.route, 'info');
+            renderFleet();
+        }
+
+        // ========================================================
+        // AFLUENCIA - SLIDER DE TIEMPO Y MAPAS TÉRMICOS
+        // ========================================================
+        var timeSliderLabels = {
+            1: '14:00 Hrs (Apertura Puertas)',
+            2: '15:15 Hrs (Primer Flujo)',
+            3: '16:30 Hrs (Afluencia Pico)',
+            4: '17:45 Hrs (Previo Partido)',
+            5: '19:00 Hrs (Inicio del Match)'
+        };
+
+        var sliderHeatmapData = {
+            1: {
+                blob1: { w: '48px', h: '48px', top: '12%', left: '50%', color: 'bg-tertiary' },
+                blob2: { w: '48px', h: '48px', top: '85%', left: '50%', color: 'bg-tertiary' },
+                blob3: { w: '48px', h: '48px', top: '50%', left: '70%', color: 'bg-tertiary' },
+                north: '12%', south: '10%', east: '8%'
+            },
+            2: {
+                blob1: { w: '70px', h: '70px', top: '22%', left: '50%', color: 'bg-tertiary' },
+                blob2: { w: '64px', h: '64px', top: '76%', left: '50%', color: 'bg-tertiary' },
+                blob3: { w: '56px', h: '56px', top: '50%', left: '64%', color: 'bg-tertiary' },
+                north: '24%', south: '18%', east: '12%'
+            },
+            3: {
+                blob1: { w: '110px', h: '110px', top: '36%', left: '50%', color: 'bg-[#ffb400]' },
+                blob2: { w: '80px', h: '80px', top: '64%', left: '50%', color: 'bg-tertiary' },
+                blob3: { w: '70px', h: '70px', top: '50%', left: '58%', color: 'bg-tertiary' },
+                north: '45%', south: '28%', east: '18%'
+            },
+            4: {
+                blob1: { w: '150px', h: '150px', top: '36%', left: '50%', color: 'bg-secondary' },
+                blob2: { w: '120px', h: '120px', top: '64%', left: '50%', color: 'bg-[#ffb400]' },
+                blob3: { w: '100px', h: '100px', top: '50%', left: '58%', color: 'bg-[#ffb400]' },
+                north: '84%', south: '65%', east: '42%'
+            },
+            5: {
+                blob1: { w: '220px', h: '220px', top: '50%', left: '50%', color: 'bg-secondary' }, // Inside Stadium
+                blob2: { w: '40px', h: '40px', top: '36%', left: '50%', color: 'bg-tertiary' }, // North cleared
+                blob3: { w: '40px', h: '40px', top: '64%', left: '50%', color: 'bg-tertiary' }, // South cleared
+                north: '92%', south: '89%', east: '75%'
+            }
+        };
+
+        var isInitialLoad = true;
+
+        // ========================================================
+        // SIMULADOR DE TELEMETRÍA EN VIVO
+        // ========================================================
+        var simIntervalId = null;
+        var simSpeed = 1200;
+
+        function changeSimSpeed(val) {
+            simSpeed = parseInt(val);
+            if (simIntervalId) {
+                clearInterval(simIntervalId);
+                simIntervalId = setInterval(runSimulationStep, simSpeed);
+            }
+        }
+
+        function toggleLiveSimulation() {
+            var btn = document.getElementById('btn-toggle-sim');
+            var pulse = document.getElementById('sim-status-pulse');
+            var dot = document.getElementById('sim-status-dot');
+            var text = document.getElementById('sim-status-text');
+
+            if (!btn || !pulse || !dot || !text) return;
+
+            if (simIntervalId === null) {
+                simIntervalId = setInterval(runSimulationStep, simSpeed);
+                
+                btn.className = 'flex-1 md:flex-none bg-secondary text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md hover:bg-secondary/95 active:scale-95 transition-all flex items-center justify-center gap-2';
+                btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Pausar Simulación';
+                
+                pulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75';
+                dot.className = 'relative inline-flex rounded-full h-3.5 w-3.5 bg-secondary';
+                text.innerHTML = '<strong>🔴 SIMULACIÓN EN VIVO ACTIVA:</strong> Flujo de datos y mapas variando dinámicamente.';
+                
+                showToast('Simulación de Telemetría en Vivo Iniciada', 'info');
+                playSynthesizedSound('optimize');
+            } else {
+                clearInterval(simIntervalId);
+                simIntervalId = null;
+                
+                btn.className = 'flex-1 md:flex-none bg-primary text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md hover:bg-primary-container active:scale-95 transition-all flex items-center justify-center gap-2';
+                btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">play_arrow</span> Iniciar Simulación en Vivo';
+                
+                pulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-outline opacity-75';
+                dot.className = 'relative inline-flex rounded-full h-3.5 w-3.5 bg-outline';
+                text.textContent = 'Simulación inactiva. Los datos muestran lecturas estáticas.';
+                
+                showToast('Simulación de Telemetría Pausada', 'info');
+                playSynthesizedSound('warning');
+            }
+        }
+
+        function runSimulationStep() {
+            var currentVal = parseInt(document.getElementById('heatmap-time-slider').value) || 3;
+            var nextVal = currentVal + 1;
+            if (nextVal > 5) nextVal = 1;
+            
+            setTimelineStep(nextVal);
+            
+            var change = Math.floor(Math.random() * 3) - 1;
+            activeBuses += change;
+            if (activeBuses < 18) activeBuses = 18;
+            if (activeBuses > 29) activeBuses = 29;
+            reserveBuses = 30 - activeBuses - inactiveBuses;
+            
+            fleetList.forEach(function(bus) {
+                if (bus.status === 'En Servicio') {
+                    var capInt = parseInt(bus.capacity) || 0;
+                    capInt += Math.floor(Math.random() * 15) - 7;
+                    capInt = Math.max(10, Math.min(98, capInt));
+                    bus.capacity = capInt + '%';
+                }
+            });
+            renderFleet();
+            
+            if (Math.random() < 0.3) {
+                var events = [
+                    'SISTEMA: Carga de pasajeros incrementándose en Acceso Norte.',
+                    'Despacho: Unidad de refuerzo inyectada a la ruta Fan Zone.',
+                    'Conductores: Tránsito denso reportado en corredor Insurgentes.',
+                    'Metro CDMX: Línea 3 operando en frecuencia pico a solicitud.',
+                    'SISTEMA: Acceso Oriente libre. Redirigiendo taxis oficiales.'
+                ];
+                var randEvent = events[Math.floor(Math.random() * events.length)];
+                addDriverAnnouncementLog('SISTEMA', randEvent);
+            }
+        }
+
+        function updateLiveLogicals(step) {
+            var times = { 1: '18 min', 2: '24 min', 3: '32 min', 4: '42 min', 5: '22 min' };
+            var tt = document.getElementById('dash-travel-time');
+            if (tt) tt.textContent = times[step];
+
+            var trStatus = document.getElementById('status-lite-train');
+            var shStatus = document.getElementById('status-shuttle');
+            var riStatus = document.getElementById('status-rideshare');
+
+            if (trStatus && shStatus && riStatus) {
+                if (step == 1) {
+                    trStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    trStatus.textContent = 'Óptimo (5m)';
+                    shStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    shStatus.textContent = 'Fluido';
+                    riStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    riStatus.textContent = 'Óptimo';
+                } else if (step == 2) {
+                    trStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    trStatus.textContent = 'Óptimo (4m)';
+                    shStatus.className = 'bg-[#ffb400] text-white px-2 py-1 rounded text-[10px] font-bold';
+                    shStatus.textContent = 'Tránsito Moderado';
+                    riStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    riStatus.textContent = 'Óptimo';
+                } else if (step == 3) {
+                    trStatus.className = 'bg-[#ffb400] text-white px-2 py-1 rounded text-[10px] font-bold';
+                    trStatus.textContent = 'Bajo Demanda';
+                    shStatus.className = 'bg-[#ffb400] text-white px-2 py-1 rounded text-[10px] font-bold';
+                    shStatus.textContent = 'Congestión Media';
+                    riStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    riStatus.textContent = 'Óptimo';
+                } else if (step == 4) {
+                    trStatus.className = 'bg-[#bc0005] text-white px-2 py-1 rounded text-[10px] font-bold';
+                    trStatus.textContent = 'CRÍTICO (2.5m)';
+                    shStatus.className = 'bg-[#bc0005] text-white px-2 py-1 rounded text-[10px] font-bold';
+                    shStatus.textContent = 'Congestión Crítica';
+                    riStatus.className = 'bg-[#ffb400] text-white px-2 py-1 rounded text-[10px] font-bold';
+                    riStatus.textContent = 'Flujo Lento';
+                } else if (step == 5) {
+                    trStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    trStatus.textContent = 'Estable (3m)';
+                    shStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    shStatus.textContent = 'Despejado';
+                    riStatus.className = 'bg-tertiary text-white px-2 py-1 rounded text-[10px] font-bold';
+                    riStatus.textContent = 'Óptimo';
+                }
+            }
+
+            var paxData = {
+                1: { text: '8,400 / 62,000', pct: '13%', width: '13%' },
+                2: { text: '19,200 / 62,000', pct: '31%', width: '31%' },
+                3: { text: '45,312 / 62,000', pct: '73%', width: '73%' },
+                4: { text: '58,400 / 62,000', pct: '94%', width: '94%' },
+                5: { text: '61,850 / 62,000', pct: '99%', width: '99%' }
+            };
+            var pCount = document.getElementById('dash-pax-count');
+            var pPct = document.getElementById('dash-pax-pct');
+            var pBar = document.getElementById('dash-pax-bar');
+            if (pCount && pPct && pBar) {
+                pCount.textContent = paxData[step].text;
+                pPct.textContent = paxData[step].pct;
+                pBar.style.width = paxData[step].width;
+            }
+        }
+
+        var isInitialLoad = true;
+
+        function updateBarColor(barId, valStr, labelId) {
+            var bar = document.getElementById(barId);
+            var label = document.getElementById(labelId);
+            if (!bar) return;
+            var pct = parseInt(valStr);
+            
+            bar.classList.remove('bg-secondary', 'bg-[#ffb400]', 'bg-tertiary', 'bg-primary');
+            if (label) {
+                label.classList.remove('text-secondary', 'text-[#ffb400]', 'text-tertiary', 'text-on-surface-variant');
+            }
+            
+            if (pct < 30) {
+                bar.classList.add('bg-tertiary');
+                if (label) label.classList.add('text-tertiary');
+            } else if (pct < 70) {
+                bar.classList.add('bg-[#ffb400]');
+                if (label) label.classList.add('text-[#ffb400]');
+            } else {
+                bar.classList.add('bg-secondary');
+                if (label) label.classList.add('text-secondary');
+            }
+        }
+
+        function setTimelineStep(val) {
+            var slider = document.getElementById('heatmap-time-slider');
+            if (slider) slider.value = val;
+            
+            var prog = document.getElementById('timeline-progress-bar');
+            if (prog) {
+                prog.style.width = ((val - 1) * 25) + '%';
+            }
+            
+            for (var i = 1; i <= 5; i++) {
+                var node = document.getElementById('timeline-node-' + i);
+                if (node) {
+                    var dot = node.querySelector('div');
+                    if (i == val) {
+                        node.classList.remove('border-outline-variant', 'bg-white');
+                        node.classList.add('border-tertiary', 'bg-tertiary', 'shadow-[0_0_12px_rgba(0,83,34,0.4)]', 'scale-110');
+                        if (dot) {
+                            dot.classList.remove('bg-transparent');
+                            dot.classList.add('bg-white');
+                        }
+                        var label = node.querySelector('span') || node.nextElementSibling;
+                        if (label) {
+                            label.classList.remove('text-outline-variant');
+                            label.classList.add('text-tertiary', 'font-bold');
+                        }
+                    } else {
+                        node.classList.remove('border-tertiary', 'bg-tertiary', 'shadow-[0_0_12px_rgba(0,83,34,0.4)]', 'scale-110');
+                        node.classList.add('border-outline-variant', 'bg-white');
+                        if (dot) {
+                            dot.classList.remove('bg-white');
+                            dot.classList.add('bg-transparent');
+                        }
+                        var label = node.querySelector('span') || node.nextElementSibling;
+                        if (label) {
+                            label.classList.remove('text-tertiary', 'font-bold');
+                            label.classList.add('text-outline-variant');
+                        }
+                    }
+                }
+            }
+            
+            handleTimeSliderChange(val);
+        }
+
+        function handleTimeSliderChange(val) {
+            document.getElementById('time-slider-display').textContent = timeSliderLabels[val];
+            
+            if (!isInitialLoad) {
+                playSynthesizedSound('success');
+            }
+
+            var data = sliderHeatmapData[val];
+            var b1 = document.getElementById('heat-blob-1');
+            var b2 = document.getElementById('heat-blob-2');
+            var b3 = document.getElementById('heat-blob-3');
+
+            b1.className = 'heat-blob transition-all duration-500 ' + data.blob1.color;
+            b1.style.width = data.blob1.w;
+            b1.style.height = data.blob1.h;
+            b1.style.top = data.blob1.top;
+            b1.style.left = data.blob1.left;
+
+            b2.className = 'heat-blob transition-all duration-500 ' + data.blob2.color;
+            b2.style.width = data.blob2.w;
+            b2.style.height = data.blob2.h;
+            b2.style.top = data.blob2.top;
+            b2.style.left = data.blob2.left;
+
+            b3.className = 'heat-blob transition-all duration-500 ' + data.blob3.color;
+            b3.style.width = data.blob3.w;
+            b3.style.height = data.blob3.h;
+            b3.style.top = data.blob3.top;
+            b3.style.left = data.blob3.left;
+
+            document.getElementById('inf-north-gate').textContent = data.north + ' de carga';
+            document.getElementById('bar-north-gate').style.width = data.north;
+            updateBarColor('bar-north-gate', data.north, 'inf-north-gate');
+            
+            document.getElementById('inf-south-gate').textContent = data.south + ' de carga';
+            document.getElementById('bar-south-gate').style.width = data.south;
+            updateBarColor('bar-south-gate', data.south, 'inf-south-gate');
+
+            document.getElementById('inf-east-gate').textContent = data.east + ' de carga';
+            document.getElementById('bar-east-gate').style.width = data.east;
+            updateBarColor('bar-east-gate', data.east, 'inf-east-gate');
+
+            // Dynamic logic dashboard updates matching timeline steps
+            updateLiveLogicals(val);
+        }
+
+        // ========================================================
+        // COORDINACIÓN & INTER-AGENCIAS
+        // ========================================================
+        var isExclusiveLaneActive = false;
+
+        function coordinateMetro() {
+            var selectedFreq = document.getElementById('select-metro-frequency').value;
+            playSynthesizedSound('success');
+            
+            showToast('Sincronizando frecuencias con puesto de control Metro CDMX...', 'info');
+
+            setTimeout(function() {
+                document.getElementById('coord-metro-interval').textContent = 'Intervalo: ' + selectedFreq;
+                showToast('Frecuencia del Metro coordinada a: ' + selectedFreq, 'success');
+                
+                // Add log
+                addDriverAnnouncementLog('Coordinador Metro', 'Metro Línea 3 operando en intervalo de: ' + selectedFreq + '.');
+            }, 1200);
+        }
+
+        function toggleExclusiveLane() {
+            playSynthesizedSound('success');
+            var btn = document.getElementById('btn-exclusive-lane');
+            var rStatus = document.getElementById('coord-rideshare-status');
+
+            isExclusiveLaneActive = !isExclusiveLaneActive;
+
+            if (isExclusiveLaneActive) {
+                btn.textContent = 'Deshabilitar Carril Exclusivo';
+                btn.className = 'w-full py-2 bg-tertiary text-white rounded-xl text-[10px] font-bold hover:opacity-90 active:scale-95 transition-all animate-pulse';
+                rStatus.textContent = 'Carril bus habilitado. Acceso Tlalpan agilizado: 38km/h.';
+                showToast('Carril Exclusivo habilitado en Calzada de Tlalpan para buses y taxis oficiales.', 'success');
+                
+                addDriverAnnouncementLog('Tránsito Local', 'Carril bus exclusivo activo en Tlalpan. Tránsito regulado.');
+            } else {
+                btn.textContent = 'Habilitar Carril Bus/Taxi';
+                btn.className = 'w-full py-2 bg-secondary text-white rounded-xl text-[10px] font-bold hover:opacity-90 active:scale-95 transition-all';
+                rStatus.textContent = 'Acceso Tlalpan cargado: velocidad 15km/h.';
+                showToast('Carril Exclusivo deshabilitado. Regresando a flujo convencional.', 'info');
+                
+                addDriverAnnouncementLog('Tránsito Local', 'Carril bus finalizado. Flujo habitual.');
+            }
+        }
+
+        // Driver Announcements Messages
+        var announcementsList = [
+            { sender: 'Operador Central', text: 'Atención unidades Lanzadera: Reducir velocidad en incorporación a Puerta 4 debido a afluencia peatonal.', time: '18:12' },
+            { sender: 'Puesto Control', text: 'Lanzadera BUS-108 reporta arribo completo a puerta Sur. 90 personas desembarcadas.', time: '18:24' }
+        ];
+
+        function renderAnnouncements() {
+            var container = document.getElementById('driver-announcements-feed');
+            if (!container) return;
+            container.innerHTML = '';
+
+            announcementsList.forEach(function(msg) {
+                var div = document.createElement('div');
+                div.className = 'p-2.5 bg-surface border-l-4 border-primary rounded-r-xl';
+                
+                // system logs use green border
+                if (msg.sender === 'SISTEMA' || msg.sender === 'Despacho FIFA') {
+                    div.style.borderLeftColor = '#005322';
+                }
+
+                div.innerHTML = '<span class="text-outline font-bold">' + msg.time + ' • ' + msg.sender + '</span>' +
+                                '<p class="text-on-surface mt-0.5">' + msg.text + '</p>';
+                container.appendChild(div);
+            });
+
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addDriverAnnouncementLog(sender, text) {
+            var time = new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'});
+            announcementsList.push({
+                sender: sender,
+                text: text,
+                time: time
+            });
+            renderAnnouncements();
+        }
+
+        function handleSendDriverAnnouncement(e) {
+            e.preventDefault();
+            var input = document.getElementById('announcement-input');
+            var val = input.value.trim();
+            if (!val) return;
+
+            addDriverAnnouncementLog('Roberto Paz (Mí)', val);
+            input.value = '';
+            
+            playSynthesizedSound('success');
+            showToast('Aviso transmitido a terminales de conductores.', 'success');
+        }
+
+        // ========================================================
+        // INICIALIZADOR GENERAL
+        // ========================================================
+        window.addEventListener('DOMContentLoaded', function() {
+            renderFleet();
+            renderAnnouncements();
+            setTimelineStep(3);
+            
+            // Iniciar simulación automáticamente
+            simIntervalId = setInterval(runSimulationStep, simSpeed);
+            
+            isInitialLoad = false;
+        });
+    </script>
+</body>
+</html>

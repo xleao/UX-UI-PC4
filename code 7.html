@@ -1,0 +1,372 @@
+<!DOCTYPE html><html class="light" lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>FIFA 2026™ | Planificador de Viaje</title>
+<script src="auth.js"></script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .la-ola-gradient {
+            background: linear-gradient(135deg, #004788 0%, #0b5fb0 50%, #11A14A 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+        .timeline-line {
+            background: repeating-linear-gradient(to bottom, #d1d5db 0px, #d1d5db 4px, transparent 4px, transparent 8px);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0b5fb0;
+            border-radius: 10px;
+        }
+    </style>
+<!-- TAILWIND CONFIG -->
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-low": "#f2f3fb",
+                      "on-primary": "#ffffff",
+                      "surface-tint": "#095eaf",
+                      "tertiary-fixed": "#7ffc99",
+                      "primary-fixed-dim": "#a7c8ff",
+                      "on-tertiary-container": "#75f290",
+                      "inverse-surface": "#2e3036",
+                      "error": "#ba1a1a",
+                      "tertiary-container": "#006e2f",
+                      "on-secondary": "#ffffff",
+                      "primary-container": "#0b5fb0",
+                      "primary": "#004788",
+                      "on-error": "#ffffff",
+                      "on-primary-container": "#c6daff",
+                      "surface-container-high": "#e7e8ef",
+                      "outline": "#727783",
+                      "on-secondary-container": "#fffbff",
+                      "on-background": "#191c21",
+                      "secondary-fixed": "#ffdad5",
+                      "surface-container-lowest": "#ffffff",
+                      "outline-variant": "#c2c6d3",
+                      "inverse-on-surface": "#eff0f8",
+                      "error-container": "#ffdad6",
+                      "surface": "#f9f9ff",
+                      "background": "#f9f9ff",
+                      "surface-container-highest": "#e1e2e9",
+                      "on-surface": "#191c21",
+                      "primary-fixed": "#d5e3ff",
+                      "on-primary-fixed-variant": "#004788",
+                      "on-secondary-fixed": "#410000",
+                      "surface-bright": "#f9f9ff",
+                      "on-error-container": "#93000a",
+                      "tertiary": "#005322",
+                      "on-surface-variant": "#424751",
+                      "on-tertiary": "#ffffff",
+                      "tertiary-fixed-dim": "#62df7f",
+                      "surface-variant": "#e1e2e9",
+                      "inverse-primary": "#a7c8ff",
+                      "on-tertiary-fixed-variant": "#005321",
+                      "surface-container": "#ecedf5",
+                      "secondary-container": "#e3241a",
+                      "secondary-fixed-dim": "#ffb4a9",
+                      "on-primary-fixed": "#001c3b",
+                      "on-tertiary-fixed": "#002109",
+                      "on-secondary-fixed-variant": "#930003",
+                      "surface-dim": "#d8dae1",
+                      "secondary": "#bc0005",
+                      "gold-reminders": "#DAA520"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "md": "16px",
+                      "margin-desktop": "40px",
+                      "margin-mobile": "16px",
+                      "gutter": "24px",
+                      "base": "8px",
+                      "xs": "4px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "sm": "8px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Sora"],
+                      "label-sm": ["Noto Sans"],
+                      "body-md": ["Noto Sans"],
+                      "body-lg": ["Noto Sans"],
+                      "headline-md": ["Sora"],
+                      "label-md": ["Noto Sans"]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/30 shadow-sm">
+<div class="flex items-center gap-8">
+<span class="font-headline-md text-headline-md font-bold text-primary tracking-tight">FIFA 2026™</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="code.html">Partidos</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="code 6.html">Sedes</a>
+<a class="text-primary border-b-2 border-primary font-bold pb-1 font-label-md text-label-md" href="code 7.html">Viajes</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="code 2.html">Entradas</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<a href="code 8.html" class="p-2 hover:bg-surface-container-high/50 rounded-full transition-all active:scale-95 duration-150 block">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</a>
+<a href="code 9.html" class="p-2 hover:bg-surface-container-high/50 rounded-full transition-all active:scale-95 duration-150 block">
+<span class="material-symbols-outlined text-primary">account_circle</span>
+</a>
+</div>
+</header>
+<!-- Main Content -->
+<main class="pt-24 px-margin-mobile md:px-margin-desktop pb-24">
+<!-- Summary Card with La Ola Gradient -->
+<section class="mb-10">
+<div class="la-ola-gradient rounded-2xl p-8 text-white shadow-lg relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+<!-- Abstract "La Ola" Pattern as background overlay -->
+<div class="absolute inset-0 opacity-20 pointer-events-none">
+
+</div>
+<div class="relative z-10">
+<h1 class="font-headline-lg text-headline-lg mb-2">Tu Viaje a la Copa Mundial</h1>
+<div class="flex items-center gap-4 text-white/90">
+<span class="flex items-center gap-2 font-label-md"><span class="material-symbols-outlined">calendar_month</span> Jun 15 - Jun 25, 2026</span>
+<span class="flex items-center gap-2 font-label-md"><span class="material-symbols-outlined">location_on</span> Ciudad de México • Monterrey</span>
+</div>
+</div>
+<div class="relative z-10 flex gap-4">
+<div class="bg-white/10 backdrop-blur-md rounded-xl p-4 border border-white/20">
+<p class="text-xs uppercase font-bold tracking-widest text-white/70 mb-1">Días Restantes</p>
+<p class="text-3xl font-extrabold">428</p>
+</div>
+<div class="bg-white/10 backdrop-blur-md rounded-xl p-4 border border-white/20">
+<p class="text-xs uppercase font-bold tracking-widest text-white/70 mb-1">Tickets Listos</p>
+<p class="text-3xl font-extrabold">3/3</p>
+</div>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Timeline (Left Column) -->
+<div class="lg:col-span-8">
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-headline-md text-headline-md text-primary">Cronograma de Viaje</h2>
+<div class="flex gap-2">
+<span class="bg-tertiary-fixed/20 text-tertiary font-label-md px-3 py-1 rounded-full border border-tertiary/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">check_circle</span> OK
+                        </span>
+<span class="bg-primary-fixed text-primary font-label-md px-3 py-1 rounded-full border border-primary/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">confirmation_number</span> Ticket
+                        </span>
+<span class="bg-[#DAA520]/10 text-[#DAA520] font-label-md px-3 py-1 rounded-full border border-[#DAA520]/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">auto_awesome</span> AI
+                        </span>
+</div>
+</div>
+<div class="relative pl-8">
+<!-- Vertical Line -->
+<div class="absolute left-4 top-2 bottom-2 w-0.5 timeline-line opacity-30"></div>
+<!-- Entry 1: Flight -->
+<div class="relative mb-8 group">
+<div class="absolute -left-8 top-1 bg-white border-2 border-primary w-8 h-8 rounded-full flex items-center justify-center z-10 shadow-sm transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-primary text-lg">flight_takeoff</span>
+</div>
+<div class="glass-card p-6 rounded-xl shadow-sm border-l-4 border-l-primary">
+<div class="flex justify-between items-start">
+<div>
+<p class="font-label-sm text-outline mb-1 uppercase tracking-tighter">15 JUN • 10:30 AM</p>
+<h3 class="font-headline-md text-on-surface mb-2">Vuelo Internacional MX452</h3>
+<p class="text-on-surface-variant font-body-md">Madrid (MAD) → Ciudad de México (MEX)</p>
+</div>
+<div class="text-right">
+<span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full font-label-sm">Asiento 12A</span>
+<button class="block mt-4 text-primary font-label-md hover:underline">Ver detalles del vuelo</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Entry 2: Hotel -->
+<div class="relative mb-8 group">
+<div class="absolute -left-8 top-1 bg-white border-2 border-tertiary w-8 h-8 rounded-full flex items-center justify-center z-10 shadow-sm transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-tertiary text-lg">hotel</span>
+</div>
+<div class="glass-card p-6 rounded-xl shadow-sm border-l-4 border-l-tertiary">
+<div class="flex justify-between items-start">
+<div>
+<p class="font-label-sm text-outline mb-1 uppercase tracking-tighter">15 JUN - 20 JUN</p>
+<h3 class="font-headline-md text-on-surface mb-2">Hotel Hilton Santa Fe</h3>
+<p class="text-on-surface-variant font-body-md">Reserva #WC2026-X892</p>
+</div>
+<div class="text-right">
+<span class="bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded-full font-label-sm">Confirmado</span>
+<p class="mt-4 text-sm text-on-surface-variant">5 noches • 2 adultos</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Entry 3: Match -->
+<div class="relative mb-8 group">
+<div class="absolute -left-8 top-1 bg-white border-2 border-secondary w-8 h-8 rounded-full flex items-center justify-center z-10 shadow-sm transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-secondary text-lg">sports_soccer</span>
+</div>
+<div class="glass-card p-6 rounded-xl shadow-sm border-l-4 border-l-secondary relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 la-ola-gradient"></div>
+<div class="flex justify-between items-start">
+<div>
+<p class="font-label-sm text-outline mb-1 uppercase tracking-tighter">17 JUN • 19:00</p>
+<h3 class="font-headline-md text-on-surface mb-1">México vs. Alemania</h3>
+<p class="text-on-surface-variant font-body-md">Estadio Azteca, CDMX</p>
+</div>
+<div class="text-right">
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-sm">Cat 1 • Puerta 4</span>
+<div class="mt-4 flex items-center gap-2 justify-end">
+<span class="material-symbols-outlined text-secondary">qr_code</span>
+<a href="code 4.html" class="bg-primary text-on-primary px-4 py-2 rounded-lg font-label-md hover:bg-primary/90 transition-colors inline-block">Ver Ticket Digital</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Entry 4: AI Suggestion / Transport -->
+<div class="relative mb-8 group">
+<div class="absolute -left-8 top-1 bg-[#DAA520] w-8 h-8 rounded-full flex items-center justify-center z-10 shadow-md transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-white text-lg" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="bg-[#DAA520]/5 p-6 rounded-xl border border-[#DAA520]/20 shadow-sm border-l-4 border-l-[#DAA520]">
+<h3 class="font-headline-md text-[#DAA520] mb-2 flex items-center gap-2">Sugerencia AI: Transporte al Estadio</h3>
+<p class="text-on-surface-variant font-body-md mb-4 leading-relaxed">
+                                Basado en el tráfico esperado para el día 17, te recomendamos utilizar el **FIFA Shuttle Express** que sale desde tu hotel 3 horas antes del partido.
+                            </p>
+<div class="flex gap-4">
+<button class="bg-[#DAA520] text-white px-4 py-2 rounded-lg font-label-md hover:bg-[#B8860B] transition-colors">Reservar Shuttle</button>
+<button class="text-[#DAA520] font-label-md border border-[#DAA520] px-4 py-2 rounded-lg hover:bg-[#DAA520]/10">Ver otras rutas</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Booking & Map (Right Column) -->
+<div class="lg:col-span-4 space-y-8">
+<!-- Local Experience Card -->
+<div class="glass-card rounded-2xl p-6 shadow-sm overflow-hidden relative">
+<h3 class="font-headline-md text-primary mb-4">Servicios Asociados</h3>
+<div class="space-y-4">
+<div class="flex items-center gap-4 p-4 rounded-xl bg-surface-container hover:bg-surface-container-high transition-all cursor-pointer border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary p-2 bg-white rounded-lg">directions_car</span>
+<div>
+<p class="font-label-md text-on-surface">Alquiler de Coche</p>
+<p class="text-xs text-on-surface-variant">Partners oficiales con descuento</p>
+</div>
+</div>
+<div class="flex items-center gap-4 p-4 rounded-xl bg-surface-container hover:bg-surface-container-high transition-all cursor-pointer border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary p-2 bg-white rounded-lg">restaurant</span>
+<div>
+<p class="font-label-md text-on-surface">Fan Gastronomy</p>
+<p class="text-xs text-on-surface-variant">Reserva en restaurantes oficiales</p>
+</div>
+</div>
+<div class="flex items-center gap-4 p-4 rounded-xl bg-surface-container hover:bg-surface-container-high transition-all cursor-pointer border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary p-2 bg-white rounded-lg">museum</span>
+<div>
+<p class="font-label-md text-on-surface">City Tours FIFA</p>
+<p class="text-xs text-on-surface-variant">Explora CDMX en tus días libres</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Destination Map Preview -->
+<div class="glass-card rounded-2xl p-6 shadow-sm overflow-hidden">
+<h3 class="font-headline-md text-primary mb-4">Tu Hub: Ciudad de México</h3>
+<div class="relative h-48 rounded-xl overflow-hidden mb-4 border border-outline-variant/30">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A top-down stylized architectural map of Mexico City featuring key landmarks like the Zócalo and Estadio Azteca, rendered in a professional, clean UI style with primary blue and green accents. The aesthetic is modern and geographic, with soft shadows and clear navigational routes." data-location="Mexico City" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAvxZDuPSIY6kKYh1eKYeFhID3IQyQwSlnJtJ-k2Uj33c-D8Nsgckt58jAhE-xYe691NHhIATOKDFlghgbSJih84I9MixJ9i-BjY7NH3n2mIiu6uZiB4xo1BMoSNkKdDaswbDlF7CYqvVQO4V0UHytm4Jzz_wv7-F9I6BnDluiJpvrOWn00P90iXcZa-S66ZIW3TyCMhEJR0OyCcGeJj8Fy4opc5dMdHYM3T0vaO3FH9-2_DTxYTK2reazDrcfJvAHTskwP9AdEdas')"></div>
+<div class="absolute bottom-2 right-2 bg-white px-3 py-1 rounded-full shadow-md">
+<span class="text-xs font-bold text-primary">Mapa Interactivo</span>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center text-sm">
+<span class="text-on-surface-variant">Clima previsto:</span>
+<span class="font-bold flex items-center gap-1">24°C <span class="material-symbols-outlined text-yellow-500 text-sm" style="font-variation-settings: 'FILL' 1;">wb_sunny</span></span>
+</div>
+<div class="flex justify-between items-center text-sm">
+<span class="text-on-surface-variant">Transporte público:</span>
+<span class="font-bold text-tertiary">Activo • Fan Pass</span>
+</div>
+</div>
+</div>
+<!-- Reminders Bento -->
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-container-low p-4 rounded-2xl border border-outline-variant/20">
+<span class="material-symbols-outlined text-secondary mb-2">medical_services</span>
+<p class="font-label-sm text-on-surface">Seguro de Viaje</p>
+<p class="text-[10px] text-on-surface-variant mt-1">Activo hasta 30 Jun</p>
+</div>
+<div class="bg-surface-container-low p-4 rounded-2xl border border-outline-variant/20">
+<span class="material-symbols-outlined text-primary mb-2">sim_card</span>
+<p class="font-label-sm text-on-surface">eSIM Global</p>
+<p class="text-[10px] text-on-surface-variant mt-1">20GB Disponibles</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<!-- Micro-interaction Script -->
+<script>
+    // Toast system
+    function showToast(msg, type='success') {
+      const icons = { success:'check_circle', error:'error', info:'info' };
+      const colors = { success:'#005322', error:'#bc0005', info:'#004788' };
+      const t = document.createElement('div');
+      t.style.cssText = `position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:16px;background:${colors[type]};color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.2);transition:all 0.4s ease;white-space:nowrap;max-width:90vw;`;
+      t.innerHTML = `<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0">${icons[type]}</span><span>${msg}</span>`;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; setTimeout(() => t.remove(),400); }, 2800);
+    }
+
+    document.querySelectorAll('.glass-card').forEach(card => {
+        card.addEventListener('mouseenter', () => { card.style.transform='translateY(-2px)'; card.style.transition='all 0.3s ease-out'; });
+        card.addEventListener('mouseleave', () => { card.style.transform='translateY(0)'; });
+    });
+
+    // "Añadir elemento" buttons
+    document.querySelectorAll('button').forEach(btn => {
+        const txt = btn.textContent.trim();
+        if(txt.includes('Añadir') || txt.includes('añadir') || txt.includes('add') || btn.querySelector('.material-symbols-outlined')?.textContent === 'add') {
+            btn.addEventListener('click', () => {
+                const addItems = ['Vuelo agregado al itinerario ✓','Hotel agregado al itinerario ✓','Traslado agregado ✓','Actividad agregada ✓'];
+                showToast(addItems[Math.floor(Math.random()*addItems.length)],'success');
+            });
+        }
+        if(txt.includes('Reservar') || txt.includes('reservar')) {
+            btn.addEventListener('click', () => showToast('Reserva confirmada — revisa tu email','success'));
+        }
+    });
+
+    // Map preview click
+    const mapPreview = document.querySelector('[data-location]');
+    if(mapPreview) mapPreview.addEventListener('click', () => window.location.href='code 6.html');
+    </script>
+</body></html>

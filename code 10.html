@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA 2026™ | Bienvenida</title>
+    <script src="auth.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004788",
+                        "primary-container": "#0b5fb0",
+                        "secondary": "#bc0005",
+                        "tertiary": "#005322",
+                        "surface": "#f9f9ff",
+                        "on-surface": "#191c21",
+                        "on-surface-variant": "#424751",
+                        "outline": "#727783",
+                        "outline-variant": "#c2c6d3"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "display-26": ["Sora"],
+                        "label-md": ["Noto Sans"],
+                        "body-md": ["Noto Sans"],
+                        "body-lg": ["Noto Sans"]
+                    },
+                    fontSize: {
+                        "headline-lg": ["32px", { lineHeight: "1.2", fontWeight: "700" }],
+                        "headline-md": ["24px", { lineHeight: "1.3", fontWeight: "600" }],
+                        "display-26": ["64px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "800" }],
+                        "label-md": ["14px", { lineHeight: "1.4", letterSpacing: "0.05em", fontWeight: "600" }],
+                        "body-md": ["16px", { lineHeight: "1.5", fontWeight: "400" }],
+                        "body-lg": ["18px", { lineHeight: "1.6", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .la-ola-gradient {
+            background: linear-gradient(135deg, #004788 0%, #0b5fb0 50%, #bc0005 100%);
+        }
+        .slide-transition {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dot-active {
+            background-color: #ffffff;
+            width: 24px;
+        }
+        .dot-inactive {
+            background-color: rgba(255, 255, 255, 0.4);
+            width: 8px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md h-screen w-screen overflow-hidden flex flex-col la-ola-gradient relative">
+    
+    <!-- Abstract 26 Seal Background -->
+    <div class="absolute inset-0 z-0 flex items-center justify-center opacity-10 pointer-events-none">
+        <span class="font-display-26 text-[300px] font-black text-white">26</span>
+    </div>
+
+    <!-- Top Navigation: Language Selector -->
+    <header class="relative z-10 p-6 flex justify-end">
+        <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-white/30 text-white hover:bg-white/10 transition-colors font-label-md">
+            <span class="material-symbols-outlined text-sm">translate</span>
+            Español (ES)
+            <span class="material-symbols-outlined text-sm">expand_more</span>
+        </button>
+    </header>
+
+    <!-- Main Carousel Area -->
+    <main class="relative z-10 flex-1 flex flex-col justify-end pb-12 overflow-hidden">
+        
+        <!-- Slides Container -->
+        <div id="slider" class="flex w-full h-[60%] slide-transition">
+            
+            <!-- Slide 1 -->
+            <div class="w-full flex-shrink-0 flex flex-col items-center justify-center px-8 text-center text-white">
+                <div class="flex gap-4 mb-8">
+                    <!-- Canadian Flag placeholder -->
+                    <div class="w-16 h-12 bg-white rounded shadow-lg flex items-center justify-center overflow-hidden">
+                        <div class="w-4 h-full bg-[#E2231A]"></div>
+                        <div class="flex-1 h-full bg-white flex items-center justify-center">
+                            <span class="text-[#E2231A] text-2xl">🍁</span>
+                        </div>
+                        <div class="w-4 h-full bg-[#E2231A]"></div>
+                    </div>
+                    <!-- Mexican Flag placeholder -->
+                    <div class="w-16 h-12 bg-white rounded shadow-lg flex items-center overflow-hidden">
+                        <div class="w-1/3 h-full bg-[#11A14A]"></div>
+                        <div class="w-1/3 h-full bg-white flex items-center justify-center">
+                            <span class="text-[10px]">🦅</span>
+                        </div>
+                        <div class="w-1/3 h-full bg-[#bc0005]"></div>
+                    </div>
+                    <!-- USA Flag placeholder -->
+                    <div class="w-16 h-12 bg-white rounded shadow-lg flex flex-col overflow-hidden">
+                        <div class="h-1/2 w-full flex">
+                            <div class="w-1/2 h-full bg-[#0B5FB0] text-white flex items-center justify-center text-[8px]">★</div>
+                            <div class="w-1/2 h-full flex flex-col">
+                                <div class="h-1/3 w-full bg-[#bc0005]"></div>
+                                <div class="h-1/3 w-full bg-white"></div>
+                                <div class="h-1/3 w-full bg-[#bc0005]"></div>
+                            </div>
+                        </div>
+                        <div class="h-1/2 w-full flex flex-col">
+                                <div class="h-1/3 w-full bg-white"></div>
+                                <div class="h-1/3 w-full bg-[#bc0005]"></div>
+                                <div class="h-1/3 w-full bg-white"></div>
+                        </div>
+                    </div>
+                </div>
+                <h1 class="font-headline-lg text-3xl mb-4">Tres países, una pasión</h1>
+                <p class="font-body-lg text-white/80 max-w-sm">
+                    Vive la Copa Mundial de la FIFA 2026™ recorriendo Norteamérica.
+                </p>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="w-full flex-shrink-0 flex flex-col items-center justify-center px-8 text-center text-white">
+                <span class="material-symbols-outlined text-[80px] mb-6">confirmation_number</span>
+                <h1 class="font-headline-lg text-3xl mb-4">Todo en un solo lugar</h1>
+                <p class="font-body-lg text-white/80 max-w-sm">
+                    Tus boletos, información de sedes, vuelos y hospedaje reunidos para tu comodidad.
+                </p>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="w-full flex-shrink-0 flex flex-col items-center justify-center px-8 text-center text-white">
+                <span class="material-symbols-outlined text-[80px] mb-6">face_recognition</span>
+                <h1 class="font-headline-lg text-3xl mb-4">Acceso rápido y seguro</h1>
+                <p class="font-body-lg text-white/80 max-w-sm">
+                    Ingresa a los estadios sin filas utilizando tecnología biométrica y códigos QR dinámicos.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Pagination Dots -->
+        <div class="flex justify-center items-center gap-2 mt-4 mb-10">
+            <button onclick="goToSlide(0)" class="h-2 rounded-full dot-active transition-all" id="dot-0" aria-label="Ir a diapositiva 1"></button>
+            <button onclick="goToSlide(1)" class="h-2 rounded-full dot-inactive transition-all" id="dot-1" aria-label="Ir a diapositiva 2"></button>
+            <button onclick="goToSlide(2)" class="h-2 rounded-full dot-inactive transition-all" id="dot-2" aria-label="Ir a diapositiva 3"></button>
+        </div>
+
+        <!-- Call to Action Buttons -->
+        <div class="px-6 w-full max-w-md mx-auto flex flex-col gap-4">
+            <a href="code 3.html" class="w-full bg-white text-primary font-headline-md text-center py-4 rounded-xl hover:bg-surface-container-low active:scale-[0.98] transition-all shadow-lg text-lg">
+                Crear mi cuenta
+            </a>
+            <a href="code 3.html" class="w-full bg-transparent border-2 border-white text-white font-headline-md text-center py-4 rounded-xl hover:bg-white/10 active:scale-[0.98] transition-all text-lg">
+                Ya tengo cuenta
+            </a>
+        </div>
+    </main>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 3;
+        const slider = document.getElementById('slider');
+
+        function updateDots() {
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i === currentSlide) {
+                    dot.classList.remove('dot-inactive');
+                    dot.classList.add('dot-active');
+                } else {
+                    dot.classList.remove('dot-active');
+                    dot.classList.add('dot-inactive');
+                }
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            updateDots();
+        }
+
+        // Auto-advance slides every 5 seconds
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            goToSlide(currentSlide);
+        }, 5000);
+
+    // Toast system
+    function showToast(msg, type='success') {
+      const icons = { success:'check_circle', error:'error', info:'info' };
+      const colors = { success:'#005322', error:'#bc0005', info:'rgba(255,255,255,0.2)' };
+      const t = document.createElement('div');
+      t.style.cssText = `position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:16px;background:${colors[type]};color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.3);transition:all 0.4s ease;white-space:nowrap;max-width:90vw;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.2);`;
+      t.innerHTML = `<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0">${icons[type]}</span><span>${msg}</span>`;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; setTimeout(() => t.remove(),400); }, 2800);
+    }
+
+    // Language selector
+    const langBtn = document.querySelector('header button');
+    const languages = [
+        {code:'ES', label:'Español (ES)'},
+        {code:'EN', label:'English (EN)'},
+        {code:'FR', label:'Français (FR)'},
+        {code:'PT', label:'Português (PT)'},
+        {code:'DE', label:'Deutsch (DE)'}
+    ];
+    let langOpen = false, langDrop = null;
+    if(langBtn) {
+        langBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if(langDrop) { langDrop.remove(); langDrop=null; langOpen=false; return; }
+            langOpen=true;
+            langDrop = document.createElement('div');
+            langDrop.style.cssText = 'position:absolute;top:calc(100% + 8px);right:0;background:rgba(255,255,255,0.15);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.3);border-radius:16px;overflow:hidden;min-width:200px;z-index:200;box-shadow:0 16px 40px rgba(0,0,0,0.3);';
+            languages.forEach(lang => {
+                const opt = document.createElement('div');
+                opt.style.cssText='padding:12px 16px;cursor:pointer;color:white;font-size:14px;font-weight:500;transition:background 0.15s;';
+                opt.textContent = lang.label;
+                opt.onmouseenter = () => opt.style.background='rgba(255,255,255,0.15)';
+                opt.onmouseleave = () => opt.style.background='';
+                opt.onclick = () => {
+                    langBtn.childNodes[2] && (langBtn.childNodes[2].textContent = ' '+lang.label);
+                    Array.from(langBtn.childNodes).forEach(n => { if(n.nodeType===3 && n.textContent.trim()) n.textContent = ' '+lang.label; });
+                    langBtn.innerHTML = `<span class="material-symbols-outlined text-sm">translate</span> ${lang.label} <span class="material-symbols-outlined text-sm">expand_more</span>`;
+                    showToast(`Idioma: ${lang.label}`,'success');
+                    langDrop.remove(); langDrop=null; langOpen=false;
+                };
+                langDrop.appendChild(opt);
+            });
+            langBtn.style.position='relative';
+            langBtn.appendChild(langDrop);
+        });
+        document.addEventListener('click', () => { if(langDrop){langDrop.remove();langDrop=null;langOpen=false;} });
+    }
+
+        // Touch swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        slider.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        slider.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const minSwipeDistance = 50;
+            if (touchEndX < touchStartX - minSwipeDistance) {
+                // Swiped left
+                if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+            }
+            if (touchEndX > touchStartX + minSwipeDistance) {
+                // Swiped right
+                if (currentSlide > 0) goToSlide(currentSlide - 1);
+            }
+        }
+    </script>
+</body>
+</html>
