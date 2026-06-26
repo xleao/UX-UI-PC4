@@ -1,0 +1,312 @@
+<!DOCTYPE html><html class="light" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>FIFA 2026™ | Mapa Interactivo</title>
+<script src="auth.js"></script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-container-low": "#f2f3fb",
+                "on-primary": "#ffffff",
+                "surface-tint": "#095eaf",
+                "tertiary-fixed": "#7ffc99",
+                "primary-fixed-dim": "#a7c8ff",
+                "on-tertiary-container": "#75f290",
+                "inverse-surface": "#2e3036",
+                "error": "#ba1a1a",
+                "tertiary-container": "#006e2f",
+                "on-secondary": "#ffffff",
+                "primary-container": "#0b5fb0",
+                "primary": "#004788",
+                "on-error": "#ffffff",
+                "on-primary-container": "#c6daff",
+                "surface-container-high": "#e7e8ef",
+                "outline": "#727783",
+                "on-secondary-container": "#fffbff",
+                "on-background": "#191c21",
+                "secondary-fixed": "#ffdad5",
+                "surface-container-lowest": "#ffffff",
+                "outline-variant": "#c2c6d3",
+                "inverse-on-surface": "#eff0f8",
+                "error-container": "#ffdad6",
+                "surface": "#f9f9ff",
+                "background": "#f9f9ff",
+                "surface-container-highest": "#e1e2e9",
+                "on-surface": "#191c21",
+                "primary-fixed": "#d5e3ff",
+                "on-primary-fixed-variant": "#004788",
+                "on-secondary-fixed": "#410000",
+                "surface-bright": "#f9f9ff",
+                "on-error-container": "#93000a",
+                "tertiary": "#005322",
+                "on-surface-variant": "#424751",
+                "on-tertiary": "#ffffff",
+                "tertiary-fixed-dim": "#62df7f",
+                "surface-variant": "#e1e2e9",
+                "inverse-primary": "#a7c8ff",
+                "on-tertiary-fixed-variant": "#005321",
+                "surface-container": "#ecedf5",
+                "secondary-container": "#e3241a",
+                "secondary-fixed-dim": "#ffb4a9",
+                "on-primary-fixed": "#001c3b",
+                "on-tertiary-fixed": "#002109",
+                "on-secondary-fixed-variant": "#930003",
+                "surface-dim": "#d8dae1",
+                "secondary": "#bc0005"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "md": "16px",
+                "margin-desktop": "40px",
+                "margin-mobile": "16px",
+                "gutter": "24px",
+                "base": "8px",
+                "xs": "4px",
+                "lg": "24px",
+                "xl": "32px",
+                "sm": "8px"
+            },
+            "fontFamily": {
+                "headline-lg": ["Sora"],
+                "display-26": ["Sora"],
+                "label-sm": ["Noto Sans"],
+                "body-md": ["Noto Sans"],
+                "body-lg": ["Noto Sans"],
+                "headline-md": ["Sora"],
+                "label-md": ["Noto Sans"]
+            },
+            "fontSize": {
+                "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                "display-26": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                "label-sm": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .filled-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        .la-ola-gradient {
+            background: linear-gradient(90deg, #004788 0%, #0B5FB0 50%, #11A14A 100%);
+            height: 4px;
+            width: 100%;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        @keyframes pulse-blue {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(11, 95, 176, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(11, 95, 176, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(11, 95, 176, 0); }
+        }
+        .user-dot {
+            animation: pulse-blue 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-md border-b border-outline-variant/30 shadow-sm">
+<div class="flex items-center gap-4">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed tracking-tight">FIFA 2026™</h1>
+<nav class="hidden md:flex items-center gap-6 ml-8">
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-label-md" href="code.html">Partidos</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-label-md" href="code 6.html">Sedes</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-label-md" href="code 7.html">Viajes</a>
+<a class="text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed transition-colors font-label-md" href="code 2.html">Entradas</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<a href="code 8.html" class="p-2 rounded-full hover:bg-surface-container-high/50 transition-all block">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</a>
+<a href="code 9.html" class="p-2 rounded-full hover:bg-surface-container-high/50 transition-all block">
+<span class="material-symbols-outlined text-primary">account_circle</span>
+</a>
+</div>
+</header>
+<!-- Side Navigation (Web) -->
+<!-- Main Content: Map Interface -->
+<main class="relative bg-[#F4F7FB]" style="padding-top: 0 !important; height: calc(100vh - 64px) !important;">
+<!-- Map Canvas -->
+<div class="absolute inset-0 z-0 overflow-hidden" data-location="Mexico City" style="transform: scale(1.05) translate(-4.5px, 0.195312px);">
+<div class="w-full h-full bg-cover bg-center" data-alt="A highly detailed 3D architectural map of the Estadio Azteca and its surrounding Mexico City neighborhood. The map features a modern, clean UI aesthetic with soft lighting, subtle drop shadows on buildings, and a vibrant color palette of blues and greens. The stadium is the central focus, surrounded by intricate street patterns, parks, and parking areas, all rendered in a sophisticated glassmorphism style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBhNzel2h2nnF5T_ZQYXlz1Y8VNXezL92ExV32phEbwIkSlfhwKPEq7Zgg-_BXUY6JpOljAglJcvtSmgjqVgB0pa6mhbW9tECTZ6EblKAje3VQYnijwxwZ5x5wUuoON1LB8fuEoyURI5cdmJR6-rtFkWH5215FpGkDWmdNYvyGSt9HtqghH-XS-mEtpXOtBJ13hzsnW_2IIaB-Q4KILXNIRVE50_A1DYob17a3W630NuEEFR11y721EyHaJYH9cIXxoo0c5h0MQb1A');">
+<!-- Map UI Elements Overlay -->
+<!-- User Position Dot -->
+<div class="absolute left-1/2 bottom-[20%] -translate-x-1/2 -translate-y-1/2 z-10">
+<div class="w-6 h-6 bg-primary-container border-4 border-white rounded-full shadow-lg user-dot"></div>
+</div>
+<!-- Target Seat Marker -->
+</div>
+</div>
+<!-- Filter Chips (Floating) -->
+<div class="absolute top-20 left-0 w-full z-20 flex items-center gap-2 px-4 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] md:justify-center">
+<button class="flex-shrink-0 glass-panel flex items-center gap-1.5 px-3 py-1.5 md:px-5 md:py-2.5 rounded-full shadow-md border border-white/40 hover:bg-white transition-all text-on-surface text-xs md:text-sm font-semibold group">
+<span class="material-symbols-outlined text-primary text-[18px] md:text-[22px] group-hover:scale-110 transition-transform">wc</span>
+<span class="">Baños</span>
+</button>
+<button class="flex-shrink-0 glass-panel flex items-center gap-1.5 px-3 py-1.5 md:px-5 md:py-2.5 rounded-full shadow-md border border-white/40 hover:bg-white transition-all text-on-surface text-xs md:text-sm font-semibold group">
+<span class="material-symbols-outlined text-primary text-[18px] md:text-[22px] group-hover:scale-110 transition-transform">restaurant</span>
+<span class="">Comida</span>
+</button>
+<button class="flex-shrink-0 glass-panel flex items-center gap-1.5 px-3 py-1.5 md:px-5 md:py-2.5 rounded-full shadow-md border border-white/40 hover:bg-white transition-all text-on-surface text-xs md:text-sm font-semibold group">
+<span class="material-symbols-outlined text-primary text-[18px] md:text-[22px] group-hover:scale-110 transition-transform">logout</span>
+<span class="">Salidas</span>
+</button>
+<button class="flex-shrink-0 bg-primary text-on-primary flex items-center gap-1.5 px-3 py-1.5 md:px-5 md:py-2.5 rounded-full shadow-md border border-primary transition-all text-xs md:text-sm font-semibold group">
+<span class="material-symbols-outlined text-[18px] md:text-[22px] group-hover:scale-110 transition-transform filled-icon" style="font-variation-settings: 'FILL' 1;">accessibility_new</span>
+<span class="">Accesibilidad</span>
+</button>
+</div>
+<!-- Navigation Status Card -->
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4">
+<div class="bg-surface rounded-2xl shadow-xl overflow-hidden border border-outline-variant/30">
+<div class="la-ola-gradient"></div>
+<div class="p-4 md:p-6">
+<div class="flex justify-between items-start mb-3 md:mb-4 gap-2">
+<div>
+<h3 class="text-sm md:text-lg text-primary font-bold mb-1 leading-tight">Hacia tu asiento: Sector A4, Fila 12</h3>
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="bg-primary-container text-on-primary-container px-1.5 py-0.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider">Ruta Accesible</span>
+<span class="text-on-surface-variant text-[11px] md:text-sm font-medium">Sin escaleras • Elevadores</span>
+</div>
+</div>
+<div class="text-right shrink-0">
+<div class="text-lg md:text-2xl font-bold text-primary leading-none mb-0.5">8 min</div>
+<div class="text-on-surface-variant text-[10px] md:text-xs font-semibold">450 metros</div>
+</div>
+</div>
+<div class="flex gap-2.5 items-center">
+<button class="flex-grow bg-primary hover:bg-[#003d75] text-on-primary py-2.5 md:py-3.5 rounded-xl font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-md">
+<span class="material-symbols-outlined text-[16px] md:text-[18px]">navigation</span>
+                            Iniciar Navegación
+                        </button>
+<button class="p-2.5 md:p-3.5 bg-surface-container rounded-xl text-primary hover:bg-surface-container-high transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] md:text-[18px]">share</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Map Controls -->
+<div class="absolute right-4 md:right-8 top-[40%] -translate-y-1/2 z-20 flex flex-col gap-1.5">
+<button class="w-9 h-9 md:w-12 md:h-12 bg-surface hover:bg-surface-container-high rounded-xl shadow-lg border border-outline-variant/30 flex items-center justify-center text-primary transition-all active:scale-90">
+<span class="material-symbols-outlined text-[20px] md:text-[24px]">add</span>
+</button>
+<button class="w-9 h-9 md:w-12 md:h-12 bg-surface hover:bg-surface-container-high rounded-xl shadow-lg border border-outline-variant/30 flex items-center justify-center text-primary transition-all active:scale-90">
+<span class="material-symbols-outlined text-[20px] md:text-[24px]">remove</span>
+</button>
+<div class="h-2"></div>
+<button class="w-9 h-9 md:w-12 md:h-12 bg-surface hover:bg-surface-container-high rounded-xl shadow-lg border border-outline-variant/30 flex items-center justify-center text-primary transition-all active:scale-90">
+<span class="material-symbols-outlined text-[20px] md:text-[24px]">my_location</span>
+</button>
+<button class="w-9 h-9 md:w-12 md:h-12 bg-surface hover:bg-surface-container-high rounded-xl shadow-lg border border-outline-variant/30 flex items-center justify-center text-primary transition-all active:scale-90">
+<span class="material-symbols-outlined text-[20px] md:text-[24px]">layers</span>
+</button>
+</div>
+</main>
+<script>
+        // Simple Interaction Logic
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.95)';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = 'scale(1)';
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'scale(1)';
+            });
+        });
+
+        // Map parallax
+        const mapContainer = document.querySelector('[data-location]');
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX / window.innerWidth - 0.5) * 10;
+            const moveY = (e.clientY / window.innerHeight - 0.5) * 10;
+            if(mapContainer) mapContainer.style.transform = `scale(1.05) translate(${moveX}px, ${moveY}px)`;
+        });
+
+    // Toast system
+    function showToast(msg, type='success') {
+      const icons = { success:'check_circle', error:'error', info:'info' };
+      const colors = { success:'#005322', error:'#bc0005', info:'#004788' };
+      const t = document.createElement('div');
+      t.style.cssText = `position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:16px;background:${colors[type]};color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.2);transition:all 0.4s ease;white-space:nowrap;max-width:90vw;`;
+      t.innerHTML = `<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0">${icons[type]}</span><span>${msg}</span>`;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; setTimeout(() => t.remove(),400); }, 2800);
+    }
+
+    // Filter chip active state
+    const filterChips = document.querySelectorAll('button.glass-panel, button.bg-primary');
+    filterChips.forEach(chip => {
+        chip.addEventListener('click', function() {
+            const label = this.textContent.trim().split('\n')[0].trim();
+            const wasActive = this.classList.contains('bg-primary');
+            // Reset all filter chips to glass
+            filterChips.forEach(c => {
+                if(!c.classList.contains('bg-primary') || c === this) return;
+            });
+            if(!wasActive) {
+                showToast(`Filtro activo: ${label}`,'info');
+            }
+        });
+    });
+
+    // "Iniciar Navegación" button
+    const navBtn = document.querySelector('button.flex-grow.bg-primary, button[class*="Iniciar"]');
+    if(navBtn) {
+        navBtn.addEventListener('click', () => {
+            navBtn.innerHTML = `<span class="material-symbols-outlined animate-spin">sync</span> Calculando ruta...`;
+            setTimeout(() => {
+                navBtn.innerHTML = `<span class="material-symbols-outlined">navigation</span> Navegación iniciada`;
+                navBtn.classList.replace('bg-primary','bg-[#005322]');
+                showToast('Ruta iniciada — 340m hasta Puerta G12','success');
+            }, 1500);
+        });
+    }
+
+    // My location button
+    document.querySelectorAll('button').forEach(btn => {
+        if(btn.querySelector && btn.querySelector('.material-symbols-outlined')?.textContent === 'my_location') {
+            btn.addEventListener('click', () => showToast('Ubicación actualizada','success'));
+        }
+        if(btn.querySelector && btn.querySelector('.material-symbols-outlined')?.textContent === 'layers') {
+            btn.addEventListener('click', () => showToast('Vista de capas activada','info'));
+        }
+    });
+
+    // Search input
+    const searchInput = document.querySelector('input[type="search"], input[placeholder*="Buscar"], input[placeholder*="buscar"]');
+    if(searchInput) {
+        searchInput.addEventListener('keypress', e => {
+            if(e.key === 'Enter') showToast(`Buscando: "${searchInput.value}"`, 'info');
+        });
+    }
+    </script>
+</body></html>

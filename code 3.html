@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA 2026™ — Iniciar Sesión</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<script>tailwind.config={theme:{extend:{colors:{"primary":"#004788","secondary":"#bc0005","tertiary":"#005322","surface":"#f9f9ff"},fontFamily:{"sora":["Sora"],"sans":["Noto Sans","system-ui","sans-serif"]}}}}</script>
+<style>
+  .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}
+  body{background:#f4f7fb;font-family:'Noto Sans',system-ui,sans-serif;padding-top:0!important;}
+  .la-ola{background:linear-gradient(135deg,#004788 0%,#0B5FB0 45%,#BC0005 100%);}
+  .role-card{cursor:pointer;border:2px solid #e5e7eb;border-radius:12px;padding:14px 16px;transition:all .18s;background:#fff;display:flex;align-items:center;gap:12px;}
+  .role-card:hover{border-color:var(--rc);box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateY(-1px);}
+  .role-card.selected{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 6%,white);}
+  .role-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0;}
+  input:focus{outline:none;border-color:#004788;box-shadow:0 0 0 3px rgba(0,71,136,.12);}
+  .btn-login{background:linear-gradient(135deg,#004788,#0B5FB0);color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;width:100%;transition:all .18s;font-family:'Noto Sans',sans-serif;}
+  .btn-login:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,71,136,.35);}
+  .btn-login:active{transform:translateY(0);}
+  .form-field{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:12px 14px;font-size:15px;font-family:'Noto Sans',sans-serif;background:#fff;transition:border-color .15s,box-shadow .15s;}
+  .eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;padding:4px;}
+  .eye-btn:hover{color:#374151;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .fade-up{animation:fadeUp .4s ease forwards;}
+  .fade-up-d1{animation-delay:.05s;opacity:0;}
+  .fade-up-d2{animation-delay:.1s;opacity:0;}
+  .fade-up-d3{animation-delay:.15s;opacity:0;}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.05em;text-transform:uppercase;}
+  #fn-bar{display:none!important;}
+</style>
+</head>
+<body>
+
+<!-- HERO HEADER -->
+<div class="la-ola w-full px-6 py-10 text-center">
+  <a href="index.html" class="flex items-center justify-center gap-3 mb-3 hover:opacity-95 transition-opacity inline-flex">
+    <img src="logo.png" alt="FIFA Logo" class="h-10 w-auto object-contain">
+    <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:26px;color:#fff">FIFA 2026™</span>
+  </a>
+  <p style="color:rgba(255,255,255,.8);font-size:14px;font-weight:500">Sistema de Gestión de Sedes — Portal Unificado</p>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+    <span style="width:8px;height:8px;border-radius:50%;background:#0B5FB0;border:2px solid rgba(255,255,255,.5)"></span>
+    <span style="width:8px;height:8px;border-radius:50%;background:#E2231A;border:2px solid rgba(255,255,255,.5)"></span>
+    <span style="width:8px;height:8px;border-radius:50%;background:#11A14A;border:2px solid rgba(255,255,255,.5)"></span>
+  </div>
+</div>
+
+<div class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+
+  <!-- COLUMNA IZQUIERDA: Cuentas demo -->
+  <div class="fade-up fade-up-d1">
+    <h2 style="font-family:'Sora',sans-serif;font-weight:700;font-size:18px;color:#1e293b;margin-bottom:6px">
+      Selecciona un rol para ingresar
+    </h2>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:20px">Haz clic en cualquier cuenta para autocompletar el formulario</p>
+
+    <div style="display:flex;flex-direction:column;gap:10px" id="role-cards">
+
+      <div class="role-card" style="--rc:#004788" data-email="mateo@fan.com" data-pass="fan123" onclick="selectAccount(this)">
+        <div class="role-avatar" style="background:#004788">MR</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px;color:#1e293b">Mateo Rivas</div>
+          <div style="font-size:12px;color:#6b7280">mateo@fan.com</div>
+        </div>
+        <div>
+          <span class="badge" style="background:#004788;color:#fff">Fan</span>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px;text-align:right">fan123</div>
+        </div>
+      </div>
+
+      <div class="role-card" style="--rc:#0B5FB0" data-email="admin@fifa26.com" data-pass="admin123" onclick="selectAccount(this)">
+        <div class="role-avatar" style="background:#0B5FB0">CM</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px;color:#1e293b">Carlos Méndez</div>
+          <div style="font-size:12px;color:#6b7280">admin@fifa26.com</div>
+        </div>
+        <div>
+          <span class="badge" style="background:#0B5FB0;color:#fff">Admin</span>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px;text-align:right">admin123</div>
+        </div>
+      </div>
+
+      <div class="role-card" style="--rc:#bc0005" data-email="seguridad@fifa26.com" data-pass="seg123" onclick="selectAccount(this)">
+        <div class="role-avatar" style="background:#bc0005">ST</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px;color:#1e293b">Sofía Torres</div>
+          <div style="font-size:12px;color:#6b7280">seguridad@fifa26.com</div>
+        </div>
+        <div>
+          <span class="badge" style="background:#bc0005;color:#fff">Seguridad</span>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px;text-align:right">seg123</div>
+        </div>
+      </div>
+
+      <div class="role-card" style="--rc:#005322" data-email="transporte@fifa26.com" data-pass="trans123" onclick="selectAccount(this)">
+        <div class="role-avatar" style="background:#005322">RP</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px;color:#1e293b">Roberto Paz</div>
+          <div style="font-size:12px;color:#6b7280">transporte@fifa26.com</div>
+        </div>
+        <div>
+          <span class="badge" style="background:#005322;color:#fff">Transporte</span>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px;text-align:right">trans123</div>
+        </div>
+      </div>
+
+      <div class="role-card" style="--rc:#C8902A" data-email="sponsor@brand26.com" data-pass="sponsor123" onclick="selectAccount(this)">
+        <div class="role-avatar" style="background:#C8902A">DC</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px;color:#1e293b">Daniela Cruz</div>
+          <div style="font-size:12px;color:#6b7280">sponsor@brand26.com</div>
+        </div>
+        <div>
+          <span class="badge" style="background:#C8902A;color:#fff">Sponsor</span>
+          <div style="font-size:11px;color:#9ca3af;margin-top:2px;text-align:right">sponsor123</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Permisos por rol -->
+    <div id="role-perms" style="margin-top:20px;padding:14px 16px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;display:none">
+      <div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Acceso de este rol</div>
+      <div id="perms-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+  </div>
+
+  <!-- COLUMNA DERECHA: Formulario de login -->
+  <div class="fade-up fade-up-d2">
+    <div class="bg-white rounded-2xl p-6 md:p-8 shadow-lg border border-gray-200">
+      <h2 style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#1e293b;margin-bottom:6px">Iniciar Sesión</h2>
+      <p style="font-size:13px;color:#6b7280;margin-bottom:28px">Ingresa tus credenciales o selecciona un rol</p>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <!-- Email -->
+        <div style="margin-bottom:18px">
+          <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px">Correo electrónico</label>
+          <div style="position:relative">
+            <span class="material-symbols-outlined" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px">alternate_email</span>
+            <input id="email-input" type="email" class="form-field" placeholder="usuario@ejemplo.com"
+              style="padding-left:42px" autocomplete="email" required>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div style="margin-bottom:24px">
+          <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px">Contraseña</label>
+          <div style="position:relative">
+            <span class="material-symbols-outlined" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:20px">lock</span>
+            <input id="pass-input" type="password" class="form-field" placeholder="••••••••"
+              style="padding-left:42px;padding-right:44px" autocomplete="current-password" required>
+            <button type="button" class="eye-btn" id="eye-btn" onclick="togglePwd()">
+              <span class="material-symbols-outlined" id="eye-icon" style="font-size:20px">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error msg -->
+        <div id="login-error" style="display:none;background:#fff5f5;border:1px solid #fca5a5;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13px;color:#dc2626;display:none;align-items:center;gap:8px">
+          <span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0">error</span>
+          <span>Correo o contraseña incorrectos. Revisa las cuentas de la izquierda.</span>
+        </div>
+
+        <button type="submit" class="btn-login" id="submit-btn">
+          <span id="btn-text">Ingresar al Sistema</span>
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div style="display:flex;align-items:center;gap:12px;margin:24px 0">
+        <div style="flex:1;height:1px;background:#e5e7eb"></div>
+        <span style="font-size:12px;color:#9ca3af">o acceso rápido</span>
+        <div style="flex:1;height:1px;background:#e5e7eb"></div>
+      </div>
+
+      <!-- Quick access buttons -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" onclick="quickLogin('mateo@fan.com','fan123')"
+          style="padding:10px;border-radius:8px;border:1.5px solid #004788;background:#004788;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s"
+          onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle">sports_soccer</span> Fan
+        </button>
+        <button type="button" onclick="quickLogin('admin@fifa26.com','admin123')"
+          style="padding:10px;border-radius:8px;border:1.5px solid #0B5FB0;background:#0B5FB0;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s"
+          onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle">admin_panel_settings</span> Admin
+        </button>
+        <button type="button" onclick="quickLogin('seguridad@fifa26.com','seg123')"
+          style="padding:10px;border-radius:8px;border:1.5px solid #bc0005;background:#bc0005;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s"
+          onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle">security</span> Seguridad
+        </button>
+        <button type="button" onclick="quickLogin('transporte@fifa26.com','trans123')"
+          style="padding:10px;border-radius:8px;border:1.5px solid #005322;background:#005322;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s"
+          onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle">directions_bus</span> Transporte
+        </button>
+        <button type="button" onclick="quickLogin('sponsor@brand26.com','sponsor123')"
+          style="grid-column:span 2;padding:10px;border-radius:8px;border:1.5px solid #C8902A;background:#C8902A;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s"
+          onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle">storefront</span> Patrocinador / Marca
+        </button>
+      </div>
+
+      <!-- Footer info -->
+      <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:20px">
+        Sistema de demostración. Los datos son ficticios.
+      </p>
+    </div>
+
+    <!-- Leyenda de roles -->
+    <div class="fade-up fade-up-d3" style="margin-top:20px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px">
+      <div style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">Roles del Sistema</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#004788">sports_soccer</span>
+          <div><strong>Aficionado / Fan</strong> — App completa: entradas, billetera, mapa, viaje</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#0B5FB0">admin_panel_settings</span>
+          <div><strong>Admin. de Operaciones</strong> — Control de puertas, afluencia, KPIs</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#bc0005">security</span>
+          <div><strong>Seguridad Táctica</strong> — Scanner QR/facial, incidentes, alertas</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#005322">directions_bus</span>
+          <div><strong>Logística y Transporte</strong> — Rutas, flota, mapa térmico predictivo</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#C8902A">storefront</span>
+          <div><strong>Patrocinador / Marca</strong> — Campañas, analytics, activaciones digitales</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Mobile responsive handled by Tailwind classes -->
+
+<script>
+var ROLE_PERMS = {
+  'mateo@fan.com':       ['Inicio','Entradas','Billetera QR','Mapa','Viaje','Avisos','Perfil'],
+  'admin@fifa26.com':    ['Dashboard','Sedes','Afluencia','Reportes','Configuración'],
+  'seguridad@fifa26.com':['Tactical Board','Accesos','Incidentes','Alertas','Comms'],
+  'transporte@fifa26.com':['Dashboard','Rutas','Flota','Afluencia','Coordinación'],
+  'sponsor@brand26.com': ['Dashboard','Campañas','Analytics','Activaciones','Beneficios']
+};
+
+function selectAccount(card) {
+  document.querySelectorAll('.role-card').forEach(function(c){ c.classList.remove('selected'); });
+  card.classList.add('selected');
+  document.getElementById('email-input').value = card.dataset.email;
+  document.getElementById('pass-input').value  = card.dataset.pass;
+  showPerms(card.dataset.email);
+  document.getElementById('login-error').style.display = 'none';
+}
+
+function showPerms(email) {
+  var perms = ROLE_PERMS[email] || [];
+  var box = document.getElementById('role-perms');
+  var list = document.getElementById('perms-list');
+  list.innerHTML = perms.map(function(p){
+    return '<span style="font-size:11px;padding:3px 9px;background:#eff6ff;color:#004788;border-radius:20px;font-weight:600">' + p + '</span>';
+  }).join('');
+  box.style.display = 'block';
+}
+
+function togglePwd() {
+  var inp = document.getElementById('pass-input');
+  var icon = document.getElementById('eye-icon');
+  if (inp.type === 'password') { inp.type = 'text'; icon.textContent = 'visibility_off'; }
+  else                          { inp.type = 'password'; icon.textContent = 'visibility'; }
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  var email = document.getElementById('email-input').value.trim();
+  var pass  = document.getElementById('pass-input').value;
+  var errEl = document.getElementById('login-error');
+  var btn   = document.getElementById('submit-btn');
+  var btnTxt= document.getElementById('btn-text');
+
+  btnTxt.textContent = 'Verificando...';
+  btn.disabled = true;
+
+  setTimeout(function(){
+    var user = loginUser(email, pass);
+    if (!user) {
+      errEl.style.display = 'flex';
+      btnTxt.textContent = 'Ingresar al Sistema';
+      btn.disabled = false;
+      return;
+    }
+    errEl.style.display = 'none';
+    btnTxt.textContent = '✓ Redirigiendo...';
+    setTimeout(function(){ window.location.href = user.home; }, 400);
+  }, 350);
+}
+
+function quickLogin(email, pass) {
+  document.getElementById('email-input').value = email;
+  document.getElementById('pass-input').value  = pass;
+  // Find and highlight the card
+  document.querySelectorAll('.role-card').forEach(function(c){
+    if (c.dataset.email === email) { selectAccount(c); }
+  });
+  document.getElementById('login-form').dispatchEvent(new Event('submit'));
+}
+</script>
+</body>
+</html>
